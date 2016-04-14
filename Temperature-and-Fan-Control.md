@@ -1,0 +1,127 @@
+##### Table of Contents
+1. [Hardware Monitoring](#hwmon)
+  1. [Using `sysfs`](#sysfs)
+  2. [Using `lm_sensors`](#lm_sensors)
+
+<a name="hwmon"/>
+Hardware Monitoring
+-------------------
+
+Temperature monitoring and fan control is implemented using a standard kernel
+interface called [`hwmon`][1].
+
+<a name="sysfs"/>
+#### Using `sysfs`
+
+`sysfs` files may be accessed directly to monitor temperature and control fans.
+
+Drivers that want to use the kernel sysfs interface create a hwmon instance
+under the /sys/class/hwmon/ directory. To check if a `hwmon` instance is of the
+`mlxsw` driver:
+```
+$ cat /sys/class/hwmon/hwmon1/name 
+mlxsw
+```
+
+To query the ASIC for current and highest temperature:
+
+```
+$ cat /sys/class/hwmon/hwmon1/temp1_input 
+38000
+$ cat /sys/class/hwmon/hwmon1/temp1_highest 
+39000
+```
+
+Values are in milli-degrees Celsius.
+
+To query the RPM of a fan:
+
+```
+$ cat /sys/class/hwmon/hwmon1/fan1_input
+12335
+```
+
+Or of all the fans in the system:
+
+```
+$ cat /sys/class/hwmon/hwmon1/fan*_input 
+13043
+10775
+12798
+10691
+12562
+10861
+12335
+10948
+```
+
+Regulating the speed of a fan is done by altering the PWM value:
+
+```
+$ cat /sys/class/hwmon/hwmon1/pwm1 
+153
+$ echo "255" > /sys/class/hwmon/hwmon1/pwm1 
+$ cat /sys/class/hwmon/hwmon1/fan1_input
+21459
+$ echo "100" > /sys/class/hwmon/hwmon1/pwm1
+$ cat /sys/class/hwmon/hwmon1/fan1_input
+8187
+```
+
+Range is `0-255`.
+
+<a name="lm_sensors"/>
+#### Using `lm_sensors`
+
+Instead of using `sysfs` it is possible to monitor the temperature and fans
+using the [`lm_sensors` package][2]:
+
+```
+$ sensors
+...
+mlxsw-pci-0300
+Adapter: PCI adapter
+fan1:        12679 RPM
+fan2:        10691 RPM
+fan3:        12798 RPM
+fan4:        10691 RPM
+fan5:        12562 RPM
+fan6:        10861 RPM
+fan7:        12448 RPM
+fan8:        10775 RPM
+temp1:        +38.0°C  (highest = +39.0°C)
+```
+
+For automatic fan regulation `fancontrol` (part of `lm_sensors`) can be used.
+However, it is first needed to create `/etc/fancontrol`. It is recommended to
+use the `pwmconfig` in order to generate it:
+
+```
+$ pwmconfig
+... Will generate /etc/fancontrol ...
+```
+
+On `systemd` based systems start `fancontrol` by:
+
+```
+$ systemctl start fancontrol
+```
+
+And enable it on boot by:
+
+```
+$ systemctl enable fancontrol
+```
+
+<a name="resources"/>
+Further Resources
+-----------------
+
+1. man sensors
+2. man pwmconfig
+3. man fancontrol
+4. [Fan speed control on Arch Linux Wiki][3]
+
+[1]: https://www.kernel.org/doc/Documentation/hwmon/sysfs-interface
+[2]: https://en.wikipedia.org/wiki/Lm_sensors
+[3]: https://wiki.archlinux.org/index.php/Fancontrol

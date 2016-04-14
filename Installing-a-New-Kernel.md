@@ -1,0 +1,188 @@
+##### Table of Contents
+
+1. [The Kernel Development Process](#kernel_dev)
+2. [Updating Kernel Using `dnf`](#update_dnf)
+  1. [Using Stable Kernels](#stable_kernels)
+3. [Building Kernels From Source](#build_kernel)
+4. [Further Resources](#resources)
+
+<a name="kernel_dev"/>
+The Kernel Development Process
+------------------------------
+
+Knowing what to expect from each new kernel version first requires understanding
+of the kernel's development process. The [netdev-FAQ][1] in the
+kernel's documentation already does a good job explaining that:
+
+```
+Each new release starts off with a two week "merge window" where the main
+maintainers feed their new stuff to Linus for merging into the mainline tree.
+After the two weeks, the merge window is closed, and it is called/tagged "-rc1".
+No new features get mainlined after this -- only fixes to the rc1 content are
+expected.  After roughly a week of collecting fixes to the rc1 content, rc2 is
+released.  This repeats on a roughly weekly basis until rc7 (typically;
+sometimes rc6 if things are quiet, or rc8 if things are in a state of churn),
+and a week after the last vX.Y-rcN was done, the official "vX.Y" is released.
+
+Relating that to netdev:  At the beginning of the 2-week merge window, the
+net-next tree will be closed - no new changes/features.  The accumulated new
+content of the past ~10 weeks will be passed onto mainline/Linus via a pull
+request for vX.Y -- at the same time, the "net" tree will start accumulating
+fixes for this pulled content relating to vX.Y
+
+...
+
+Shortly after the two weeks have passed (and vX.Y-rc1 is released), the tree for
+net-next reopens to collect content for the next (vX.Y+1) release.
+
+...
+
+The "net" tree continues to collect fixes for the vX.Y content, and is fed back
+to Linus at regular (~weekly) intervals.  Meaning that the focus for "net" is on
+stabilization and bugfixes.
+
+Finally, the vX.Y gets released, and the whole cycle starts over.
+```
+
+The [`net-next` tree][2] mentioned above is the git repository to which
+new features in the driver and networking infrastructure are submitted to before
+showing up in the [`mainline` tree][3]. Similarly, the [`net` tree][4]
+accumulates related fixes.
+
+<a name="update_dnf"/>
+Updating Kernel Using `dnf`
+---------------------------
+
+The Linux distribution shipped with the switch is a [Fedora Remix][5]
+with a Fedora [Rawhide][6] [Kernel][7]. Rawhide kernels are built by
+the Fedora kernel team on an almost daily basis and track the `mainline` tree.
+Using the `mainline` tree provides the best balance between new features and
+stability. Remember that new features were already present in the `net-next`
+tree for a few weeks prior to their inclusion in `mainline`.
+
+[`dnf`][8] is the package manager used in the Fedora project. It allows
+managing and updating different packages, including the kernel.
+
+To update to a newer version of the Rawhide kernel the following `dnf`
+package repository is needed:
+
+```
+$ dnf config-manager --add-repo=http://alt.fedoraproject.org/pub/alt/rawhide-kernel-nodebug/fedora-rawhide-kernel-nodebug.repo
+```
+
+To update the kernel:
+
+```
+$ dnf update kernel
+$ reboot
+```
+
+<a name="stable_kernels"/>
+#### Using Stable Kernels
+
+In addition to the `mainline` tree, which the Rawhide kernel tracks, there is
+also a [stable tree][9] used for stable versions of the kernel.
+Whenever `mainline` is released (after the last release candidate), it is
+considered stable. Bug fixes sent to the `mainline` tree are backported and
+applied to the stable tree. See this [page][10] for more
+information about Linux kernel releases.
+
+Stable kernels can be obtained from several places:
+* The Fedora Linux kernel available in the [`fedora`][11] and
+[`updates`][12] package repositories.
+* From the `linux-stable` tree by [building it from source](#build_kernel).
+* From an unofficial [package repository][13] for vanilla
+kernels.
+
+**Note:** The features described in these documents refer to the `mainline`
+tree. Not all features are present in stable kernels. Refer to the
+[Overview](Overview) page for features by version.
+
+<a name="build_kernel"/>
+Building Kernels From Source
+----------------------------
+
+As mentioned above, bug fixes sent to the `net` tree are sent on a weekly basis
+to the `mainline` tree. However, if a critical bug was found and a fix is not
+yet available in `mainline`, it is possible to apply the patch on the currently
+running kernel.
+
+The following instructions refer to the Fedora Rawhide kernel. However, the same
+instructions apply for upstream kernels.
+
+Clone the [Fedora kernel git tree][14]:
+
+```
+$ git clone https://git.kernel.org/cgit/linux/kernel/git/jwboyer/fedora.git/
+$ cd fedora
+```
+
+Determine the version of the currently running kernel:
+
+```
+$ uname -r
+4.6.0-0.rc3.git1.1.fc25.x86_64
+```
+
+Checkout the tag corresponding to the kernel version:
+
+```
+$ git checkout -b some-branch kernel-4.6.0-0.rc3.git1.1.fc25
+```
+
+Assuming the patch to apply is called `0001-mlxsw-Bug-fix.patch` copy it to the
+kernel directory and apply it:
+
+```
+$ cp ~/0001-mlxsw-Bug-fix.patch .
+$ git am 0001-mlxsw-Bug-fix.patch
+```
+
+Copy the configuration file to the kernel directory and start compiling:
+
+```
+$ cp fedora/configs/kernel-<version>-<arch>.config .config
+$ make -j`nproc`
+```
+
+**Note:** This configuration file includes debug options and is mainly meant to
+be used until the bug fix appears in `mainline`. Alternatively, the existing
+configuration file located at `/boot/config-$(uname -r)` can be used.
+
+It is useful to edit the `CONFIG_LOCALVERSION` value in `.config` and give it
+some indicative name to differentiate if from other kernels on the system.
+
+Finally, install the kernel and associated modules:
+
+```
+$ make modules_install && make install
+$ reboot
+```
+
+<a name="resources"/>
+Further Resources
+-----------------
+
+1. [A Guide To The Kernel Development Process][15]
+2. [Building a custom kernel][16]
+3. [Building and adding patches to the Fedora kernel][17]
+4. [Grabbing kernel patches from mailing lists and the internet][18]
+
+[1]: https://www.kernel.org/doc/Documentation/networking/netdev-FAQ.txt
+[2]: https://git.kernel.org/cgit/linux/kernel/git/davem/net-next.git/
+[3]: https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/
+[4]: https://git.kernel.org/cgit/linux/kernel/git/davem/net.git/
+[5]: https://fedoraproject.org/wiki/Remix
+[6]: https://fedoraproject.org/wiki/Releases/Rawhide
+[7]: https://fedoraproject.org/wiki/RawhideKernelNodebug
+[8]: http://dnf.readthedocs.org/en/latest/
+[9]: https://git.kernel.org/cgit/linux/kernel/git/stable/linux-stable.git/
+[10]: https://kernel.org/category/releases.html
+[11]: https://fedoraproject.org/wiki/Repositories#The_fedora_repository
+[12]: https://fedoraproject.org/wiki/Repositories#The_updates_repository
+[13]: https://fedoraproject.org/wiki/Kernel_Vanilla_Repositories
+[14]: https://git.kernel.org/cgit/linux/kernel/git/jwboyer/fedora.git/
+[15]: https://www.kernel.org/doc/Documentation/development-process/
+[16]: https://fedoraproject.org/wiki/Building_a_custom_kernel
+[17]: http://www.labbott.name/blog/2015/12/17/building-and-adding-patches-to-the-fedora-kernel/
+[18]: http://www.labbott.name/blog/2015/12/15/grabbing-kernel-patches-from-mailing-lists-and-the-internet/
