@@ -5,7 +5,7 @@ information regarding kernel versioning. It is possible to use other Linux
 distributions, including unmodified Fedora, which is available [here][3].
 
 By default, the switch comes pre-installed with [ONIE][4], which "defines an
-open “install environment” for bare metal network switches". However, [PXE][5]
+open 'install environment' for bare metal network switches". However, [PXE][5]
 installation is also possible. This document describes both
 methods.
 
