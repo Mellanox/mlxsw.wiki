@@ -11,15 +11,14 @@ Motivation
 switchdev is an infrastructure in the Linux kernel which facilitates the
 offloading of the kernel's forwarding plane to capable ASICs.
 
-The motivation behind switchdev is to allow users and developers to utilize
-current ASICs by using a standardized and well-known API exposed by the Linux
-kernel, instead of relying on proprietary APIs implemented in binary user space
-blobs.
+switchdev allows users and developers to utilize current ASICs by using a
+standardized and well-known API exposed by the Linux kernel instead of
+relying on proprietary APIs implemented in binary user space blobs.
 
-By using the Linux kernel to configure the hardware a user can use the same
-well-known and familiar tools to configure both his servers and switches. Sole
-difference would be the performance gained by offloading the kernel's forwarding
-plane to the switch's ASIC.
+By using the Linux kernel to configure the hardware, users can use the same
+familiar tools to configure both their servers and switches. The sole
+difference would be the performance gained by offloading the kernel's
+forwarding plane to the switch's ASIC.
 
 ```
 switch$ ip link add name br0 type bridge
@@ -39,39 +38,39 @@ TCP window size: 85.0 KByte (default)
 ```
 
 For more information about switchdev please refer to the kernel's
-[switchdev documentation][1].
+[Switchdev documentation][1].
 
 <a name="mlxsw"/>
 mlxsw
 -----
-Mellanox is the first hardware vendor to use the switchdev API to offload the
-kernel's forwarding plane to a real ASIC. Mellanox current switchdev-based
-solution is focused on the 100Gb/s Spectrum ASIC switches
+Mellanox Technologies is the first hardware vendor to use the switchdev API to
+offload the kernel's forwarding plane to a real ASIC. Mellanox's current
+switchdev-based solution is focused on the 100Gb/s Spectrum ASIC switches
 ([SN2000 Series][2]).
 
-The above is achieved using an [upstream driver][3] in the Linux kernel. A
-user can simply buy a switch, install Linux on it like any other server and
-benefit from the underlying hardware.
+This is achieved by using an [upstream driver][3] in the Linux kernel. A user
+can simply buy a switch, install Linux on it like any other server and benefit
+from the underlying hardware.
 
 <a name="features"/>
 #### Features by Version
 
-| Kernel Version |                                                          			 |
-|:--------------:|:----------------------------------------------------------------------|
-| 4.3            | SwitchX-2 driver submission. Slow path only. Not in active development|
-| 4.4		     | Spectrum driver submission. VLAN-aware bridge offload                 |
-| 4.5			 | LAG and VLAN-unaware bridges							                 |
-| 4.6			 | devlink infrastructure and port splitter							     |
-| 4.7			 | Quality of Service: DCB and shared buffers							 |
+| Kernel Version |                                                          			  |
+|:--------------:|:---------------------------------------------------------------------- |
+| 4.3            | SwitchX-2 driver submission. Slow path only. Not in active development.|
+| 4.4		     | Spectrum driver submission. VLAN-aware bridge offload                  |
+| 4.5			 | LAG and VLAN-unaware bridges							                  |
+| 4.6			 | devlink infrastructure and port splitter						 	      |
+| 4.7			 | Quality of Service: DCB and shared buffers					 		  |
 
 <a name="issues"/>
 #### Known Issues
 
-A list of currently known issues that will be solved in the future:
+The following is a list of known issues that will be resolved in future releases:
 
-1. Upper devices of LAG device should only be configured after LAG was populated
+1. Upper devices of LAG device should only be configured after LAG is populated
 with ports.
-2. Splitting front panel ports at the lower row by four fails.
+2. Splitting front panel ports at the lower row to four fails.
 
 
 [1]: https://www.kernel.org/doc/Documentation/networking/switchdev.txt
