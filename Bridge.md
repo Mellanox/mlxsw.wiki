@@ -420,6 +420,8 @@ In order to activate STP on a bridge, run:
 $ ip link set dev BRDEV type bridge stp_state 1
 ```
 
+**Note:** STP is disabled by default.
+
 <a name="resources"/>
 Further Resources
 -----------------
