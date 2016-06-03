@@ -9,7 +9,7 @@
 * [[Temperature and Fan Control]]
 * [[Updating Firmware]]
 
-**Network Interfaces Configuration**
+**Network Interface Configuration**
 * [[Switch Port Configuration]]
 * [[Quality of Service]]
 
