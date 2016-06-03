@@ -15,9 +15,9 @@ interface called [`hwmon`][1].
 
 `sysfs` files may be accessed directly to monitor temperature and control fans.
 
-Drivers that want to use the kernel sysfs interface create a hwmon instance
+Drivers that want to use the kernel sysfs interface, create a hwmon instance
 under the /sys/class/hwmon/ directory. To check if a `hwmon` instance is of the
-`mlxsw` driver:
+`mlxsw` driver, run:
 ```
 $ cat /sys/class/hwmon/hwmon1/name 
 mlxsw
@@ -34,14 +34,14 @@ $ cat /sys/class/hwmon/hwmon1/temp1_highest
 
 Values are in milli-degrees Celsius.
 
-To query the RPM of a fan:
+To query the RPM of a fan, run:
 
 ```
 $ cat /sys/class/hwmon/hwmon1/fan1_input
 12335
 ```
 
-Or of all the fans in the system:
+Or to query all the fans in the system, run:
 
 ```
 $ cat /sys/class/hwmon/hwmon1/fan*_input 
@@ -92,22 +92,22 @@ fan8:        10775 RPM
 temp1:        +38.0°C  (highest = +39.0°C)
 ```
 
-For automatic fan regulation `fancontrol` (part of `lm_sensors`) can be used.
-However, it is first needed to create `/etc/fancontrol`. It is recommended to
-use the `pwmconfig` in order to generate it:
+For automatic fan regulation, `fancontrol` (part of `lm_sensors`) may be used.
+However, the user first needs to create `/etc/fancontrol`. In order to generate it,
+it is recommended to use `pwmconfig`:
 
 ```
 $ pwmconfig
 ... Will generate /etc/fancontrol ...
 ```
 
-On `systemd` based systems start `fancontrol` by:
+On `systemd` based systems, launch `fancontrol` by running:
 
 ```
 $ systemctl start fancontrol
 ```
 
-And enable it on boot by:
+And enable it on boot by running:
 
 ```
 $ systemctl enable fancontrol
