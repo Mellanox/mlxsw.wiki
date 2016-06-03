@@ -9,26 +9,25 @@
 Link Aggregation in Linux
 -------------------------
 
-There are two implementations of [link aggregation (LAG)][1] in
-Linux:
+There are two implementations of [link aggregation (LAG)][1] in Linux:
 * [Bond][2]
 * [Team][3]
 
 Team is a much newer implementation with a clear and modular design. It is
 recommended for new installations. For more information about the team device
-please refer to the following [document][4].
+please refer to this [Infrastructure Specification][4].
 
 <a name="bond"/>
 Bond Device Configuration
 -------------------------
 
-To create a bond device:
+To create a bond device, run:
 
 ```
 $ ip link add name bond0 type bond
 ```
 
-Different operation [modes][5] can be used with both bond and team
+Different [operation modes][5] can be used with both bond and team
 devices. However, currently only the LACP mode is supported in the ASIC. To set
 the bond device to LACP (802.3ad) mode:
 
@@ -36,8 +35,8 @@ the bond device to LACP (802.3ad) mode:
 $ ip link set dev bond0 type bond mode 802.3ad
 ```
 
-As with the bridge device, enslaving a port netdev to the bond device is done
-using the following commands:
+As with the bridge device, enslaving a port netdev to the bond device is
+performed using the following commands:
 
 ```
 $ ip link set dev sw1p5 master bond0
@@ -45,32 +44,32 @@ $ ip link set dev sw1p6 master bond0
 $ ip link set dev bond0 up
 ```
 
-To remove a port netdev from a bond:
+To remove a port netdev from a bond, run:
 
 ```
 $ ip link set dev sw1p5 nomaster
 ```
 
-And to delete the bond device:
+And to delete the bond device, run:
 
 ```
 $ ip link del dev bond0
 ```
 
-**Note:** It it not supported to enslave a port netdev that already has a VLAN
-device as an upper device to a LAG device (either bond or team).
+**Note:** Enslaving a port netdev that already has a VLAN device as an upper
+device to a LAG device (either bond or team) is not supported.
 
 <a name="team"/>
 Team Device Configuration
 -------------------------
 
-To create a team device in LACP mode:
+To create a team device in LACP mode, run:
 
 ```
 $ teamd -t team0 -d -c '{"runner": {"name": "lacp"}}'
 ```
 
-Enslave port netdevs to the team device:
+To enslave port netdevs to the team device, run:
 
 ```
 $ ip link set dev sw1p5 master team0
@@ -78,13 +77,13 @@ $ ip link set dev sw1p6 master team0
 $ ip link set dev team0 up
 ```
 
-To remove a port netdev from a team device:
+To remove a port netdev from a team device, run:
 
 ```
 $ ip link set dev sw1p5 nomaster
 ```
 
-And to delete the team device:
+And to delete the team device, run:
 
 ```
 $ teamd -t team0 -k
@@ -97,20 +96,20 @@ Link Aggregation and Bridge
 A typical use case for switches is to bridge LAG devices together or with other
 switch ports.
 
-Assume we have the following topology:
+Assuming we have the following topology:
 
 ```
 +--------------+    +--------------------+    +--------------+
 |              |    |       switch       |    |              |
-| hostA   eth0--------sw1p3        sw1p4--------eth0   hostB |
-|              |    |                    |    |              |
+|         eth0--------sw1p3        sw1p4--------eth0         |
+|   hostA      |    |                    |    |     hostB    |
 |         eth1--------sw1p5        sw1p6--------eth1         |
 |              |    |                    |    |              |
 +--------------+    +--------------------+    +--------------+
 ```
 
 To allow `hostA` and `hostB` to communicate with each other using LAG over the
-parallel links:
+parallel links, run:
 
 ```
 hostA$ teamd -t team0 -d -c '{"runner": {"name": "lacp"}}'
@@ -174,7 +173,7 @@ runner:
   fast rate: no
 ```
 
-Since `team0` and `team1` are like any other switch port it is possible to
+Since `team0` and `team1` are like any other switch port, it is possible to
 configure VLAN devices on top of them and bridge them together in a VLAN-unaware
 bridge:
 
@@ -198,7 +197,7 @@ switch$ ip link set dev br1 up
 ```
 
 `team0` and `team1` are also like any other bridge port, so different bridge
-port attributes can be configured for them:
+port attributes can be configured for them.
 
 ```
 switch$ bridge link set dev team0 learning off learning_sync off flood off self
