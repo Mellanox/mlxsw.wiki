@@ -10,8 +10,8 @@
 The Kernel Development Process
 ------------------------------
 
-Knowing what to expect from each new kernel version first requires understanding
-of the kernel's development process. The [netdev-FAQ][1] in the
+Knowing what to expect from each new kernel version requires understanding
+the kernel's development process. The [netdev-FAQ][1] in the
 kernel's documentation already does a good job explaining that:
 
 ```
@@ -29,12 +29,10 @@ net-next tree will be closed - no new changes/features.  The accumulated new
 content of the past ~10 weeks will be passed onto mainline/Linus via a pull
 request for vX.Y -- at the same time, the "net" tree will start accumulating
 fixes for this pulled content relating to vX.Y
-
 ...
 
 Shortly after the two weeks have passed (and vX.Y-rc1 is released), the tree for
 net-next reopens to collect content for the next (vX.Y+1) release.
-
 ...
 
 The "net" tree continues to collect fixes for the vX.Y content, and is fed back
@@ -44,8 +42,8 @@ stabilization and bugfixes.
 Finally, the vX.Y gets released, and the whole cycle starts over.
 ```
 
-The [`net-next` tree][2] mentioned above is the git repository to which
-new features in the driver and networking infrastructure are submitted to before
+The aforementioned [`net-next` tree][2] is the git repository to which
+new features in the driver and networking infrastructure are submitted before
 showing up in the [`mainline` tree][3]. Similarly, the [`net` tree][4]
 accumulates related fixes.
 
@@ -57,7 +55,7 @@ The Linux distribution shipped with the switch is a [Fedora Remix][5]
 with a Fedora [Rawhide][6] [Kernel][7]. Rawhide kernels are built by
 the Fedora kernel team on an almost daily basis and track the `mainline` tree.
 Using the `mainline` tree provides the best balance between new features and
-stability. Remember that new features were already present in the `net-next`
+stability. Keep in mind that new features were already present in the `net-next`
 tree for a few weeks prior to their inclusion in `mainline`.
 
 [`dnf`][8] is the package manager used in the Fedora project. It allows
@@ -70,7 +68,7 @@ package repository is needed:
 $ dnf config-manager --add-repo=http://alt.fedoraproject.org/pub/alt/rawhide-kernel-nodebug/fedora-rawhide-kernel-nodebug.repo
 ```
 
-To update the kernel:
+To update the kernel, run:
 
 ```
 $ dnf update kernel
@@ -84,7 +82,7 @@ In addition to the `mainline` tree, which the Rawhide kernel tracks, there is
 also a [stable tree][9] used for stable versions of the kernel.
 Whenever `mainline` is released (after the last release candidate), it is
 considered stable. Bug fixes sent to the `mainline` tree are backported and
-applied to the stable tree. See this [page][10] for more
+applied to the stable tree. See [this page][10] for more
 information about Linux kernel releases.
 
 Stable kernels can be obtained from several places:
@@ -103,42 +101,42 @@ Building Kernels From Source
 ----------------------------
 
 As mentioned above, bug fixes sent to the `net` tree are sent on a weekly basis
-to the `mainline` tree. However, if a critical bug was found and a fix is not
+to the `mainline` tree. However, if a critical bug is found and a fix is not
 yet available in `mainline`, it is possible to apply the patch on the currently
 running kernel.
 
 The following instructions refer to the Fedora Rawhide kernel. However, the same
 instructions apply for upstream kernels.
 
-Clone the [Fedora kernel git tree][14]:
+Clone the [Fedora kernel git tree][14]. Run:
 
 ```
 $ git clone https://git.kernel.org/cgit/linux/kernel/git/jwboyer/fedora.git/
 $ cd fedora
 ```
 
-Determine the version of the currently running kernel:
+Determine the version of the currently running kernel. Run:
 
 ```
 $ uname -r
 4.6.0-0.rc3.git1.1.fc25.x86_64
 ```
 
-Checkout the tag corresponding to the kernel version:
+Check out the tag corresponding to the kernel version. Run:
 
 ```
 $ git checkout -b some-branch kernel-4.6.0-0.rc3.git1.1.fc25
 ```
 
-Assuming the patch to apply is called `0001-mlxsw-Bug-fix.patch` copy it to the
-kernel directory and apply it:
+Assuming the patch to apply is called `0001-mlxsw-Bug-fix.patch`, copy it to the
+kernel directory and apply it. Run:
 
 ```
 $ cp ~/0001-mlxsw-Bug-fix.patch .
 $ git am 0001-mlxsw-Bug-fix.patch
 ```
 
-Copy the configuration file to the kernel directory and start compiling:
+Copy the configuration file to the kernel directory and start compiling. Run:
 
 ```
 $ cp fedora/configs/kernel-<version>-<arch>.config .config
@@ -149,10 +147,10 @@ $ make -j`nproc`
 be used until the bug fix appears in `mainline`. Alternatively, the existing
 configuration file located at `/boot/config-$(uname -r)` can be used.
 
-It is useful to edit the `CONFIG_LOCALVERSION` value in `.config` and give it
-some indicative name to differentiate if from other kernels on the system.
+It is useful to edit the `CONFIG_LOCALVERSION` value in the `.config` file and give
+it some indicative name to differentiate it from other kernels on the system.
 
-Finally, install the kernel and associated modules:
+Finally, install the kernel and associated modules. Run:
 
 ```
 $ make modules_install && make install
