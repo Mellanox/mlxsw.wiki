@@ -9,17 +9,17 @@
 Mellanox Firmware Tools (MFT)
 -----------------------------
 
-Burning a new firmware is done using the `MFT` software package. The latest
+Burning a new firmware is performed using the `MFT` software package. The latest
 version of `MFT` is available [here][1].
 
-To install `MFT`:
+To install `MFT`, run:
 
 ```
 $ tar -xf mft-<ver>.tgz
 $ mft-<ver>/install.sh
 ```
 
-To run `MFT`:
+To launch `MFT`, run:
 
 ```
 $ mst start
@@ -49,7 +49,7 @@ MST devices:
 Choosing the Right Firmware
 ---------------------------
 
-The firmware binaries are packed in a tarball together with the installation
+Firmware binaries are packed in a tarball together with the installation
 files under the `fw` directory. The name of the firmware binary is of the
 following form: `<model>-<fwver>.bin`, where `<model>` is either `sn2700`,
 `sn2410` or `sn2100`. Choose the firmware binary matching the switch.
@@ -58,21 +58,21 @@ following form: `<model>-<fwver>.bin`, where `<model>` is either `sn2700`,
 Burning Firmware
 ----------------
 
-To burn the firmware `flint` utility from the `MFT` package is used:
+To burn the firmware, `flint` utility from the `MFT` package may be used:
 
 ```
 $ flint -d /dev/mst/mt52100_pciconf0 -i <firmware> burn
 ```
 
-Changes will take effect following reboot.
+The changes take effect following reboot.
 
 <a name="future_plans"/>
 Future Plans
 ------------
 
-We intend to deprecate the above method in the upcoming months and instead make
-the driver load the correct firmware automatically during initialization time.
-Firmware files and updates will be available via the
+We intend to deprecate the aforementioned method in the upcoming months and
+instead make the driver load the correct firmware automatically during
+initialization. Firmware files and updates will be available via the
 [`linux-firmware` repository][2].
 
 <a name="resources"/>
