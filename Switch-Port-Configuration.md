@@ -1,7 +1,7 @@
 ##### Table of Contents
 1. [Port Identification](#portid)
 2. [Physical Port Identification](#physid)
-  1. [Using udev rules](#udev)
+  1. [Using udev Rules](#udev)
   2. [Using ethtool](#ethtool)
 3. [Port Administrative State](#admin)
 4. [Port MTU](#mtu)
@@ -23,7 +23,8 @@ Port Identification
 Management ports do not use the same driver as the front panel ports and can
 therefore be distinguished using the Linux `ethtool` utility.
 
-Example output for a management port on a Mellanox SN2700 switch:
+The following is an output example of a management port on a Mellanox SN2700
+switch:
 
 ```
 $ ethtool -i eth1
@@ -38,7 +39,8 @@ supports-register-dump: yes
 supports-priv-flags: no
 ```
 
-And for a front panel port:
+The following is an output example of a front panel port on a Mellanox SN2700
+switch:
 
 ```
 $ ethtool -i sw1p1
@@ -53,7 +55,7 @@ supports-register-dump: no
 supports-priv-flags: no
 ```
 
-The example output above shows that the management port is using Intel's
+The output example above shows that the management port is using Intel's
 `e1000e` driver while the front panel port is using Mellanox's `mlxsw_spectrum`
 driver.
 
@@ -64,10 +66,10 @@ Physical Port Identification
 <a name="udev"/>
 ### Using udev rules
 
-Since kernel 4.7 it is possible to create `udev` rules that will rename the
-software interfaces (port netdevs) corresponding to the front panel ports
-according to the front panel numbering. To do so create the following rule
-in `/etc/udev/rules.d/10-local.rules`:
+Starting with kernel 4.7 it has become possible to create `udev` rules that
+rename the software interfaces (port netdevs) corresponding to the front panel
+ports according to the front panel numbering. To do so, create the following
+rule in `/etc/udev/rules.d/10-local.rules`:
 
 ```
 SUBSYSTEM=="net", ACTION=="add", ATTR{phys_switch_id}=="<phys_switch_id>", \
@@ -75,18 +77,18 @@ SUBSYSTEM=="net", ACTION=="add", ATTR{phys_switch_id}=="<phys_switch_id>", \
 ```
 
 Where `phys_switch_id` is the switch ID, which is a unique identifier within
-the system that is common to all the front panel ports. It can be retrieved
-using the `ip` utility:
+the system which is common to all the front panel ports. It can be retrieved
+using the `ip` utility.
 
 ```
 $ ip link show dev sw1p1
 35: sw1p1: <BROADCAST,MULTICAST> mtu 1500 qdisc noop switchid e41d2d45a9c0 state DOWN mode DEFAULT group default qlen 1000
     link/ether e4:1d:2d:45:a9:fd brd ff:ff:ff:ff:ff:ff
 ```
-In this case, the switch ID would be `e41d2d45a9c0`. The above rule will create
-net devices named `sw1p1 ... sw1p{NUM PORTS}`.
+In this case, the switch ID would be `e41d2d45a9c0`. The aforementioned rule
+creates net devices named `sw1p1 ... sw1p{NUM PORTS}`.
 
-For more information regrading the switch ID and port naming, please refer to
+For more information regrading switch ID and port naming, please refer to
 the kernel's [switchdev documentation][1].
 
 <a name="ethtool"/>
@@ -99,9 +101,9 @@ identify the corresponding physical interface:
 $ ethtool -p sw1p1
 ```
 
-This command turns on the LED next to the port until explicitly turned off by
+This command turns on the LED next to the port until it is explicitly turned off by
 killing `ethtool`. It is possible to turn the LED on for a specified number of
-seconds:
+seconds by running:
 
 ```
 $ ethtool -p sw1p1 5
@@ -111,15 +113,16 @@ $ ethtool -p sw1p1 5
 Port Adminstrative State
 ------------------------
 
-After booting the switch or loading the driver the ports are all down. The
-following command will change the _administrative_ state of the port to up:
+After booting the switch or loading the driver, all the ports are down. The
+following command changes the _administrative_ state of the port to up:
 
 ```
 $ ip link set dev sw1p5 up
 ```
 
-However, the _operational_ state of the port will only change to up in case it
-can negotiate the link with its partner. In which, this will be the output:
+However, the _operational_ state of the port only changes to up if it
+can negotiate the link with its partner. In which case, the output is as
+follows:
 
 ```
 $ ip link show dev sw1p5
@@ -127,7 +130,7 @@ $ ip link show dev sw1p5
     link/ether e4:1d:2d:45:a9:f5 brd ff:ff:ff:ff:ff:ff
 ```
 
-To set the port down the following command can be used:
+To set the port to down, run:
 
 ```
 $ ip link set dev sw1p5 down
@@ -137,7 +140,7 @@ $ ip link set dev sw1p5 down
 Port MTU
 --------
 
-Setting the port MTU is done using the following command:
+To set the port MTU, run:
 
 ```
 $ ip link set dev sw1p1 mtu 1400
@@ -149,34 +152,34 @@ The switch supports [jumbo frames][2], so values higher than 1500 can be used.
 Port Speed
 ----------
 
-Port speed settings are done via the `ethtool` utility. Assuming the port's
-operational status is up, you can query its current speed:
+Port speed settings are performed with the `ethtool` utility. Assuming the
+port's operational status is up, the user may query its current speed:
 
 ```
 $ ethtool sw1p5 | grep Speed
         Speed: 40000Mb/s
 ```
 
-In this case the port's speed is 40Gb/s. To set a different speed:
+In this case the port's speed is 40Gb/s. To set a different speed, run:
 
 ```
 $ ethtool -s sw1p5 speed 10000 autoneg off
 ```
 
-This will set the port's speed to 10Gb/s. Assuming the administrative state of
-the port is up, the above command will make the port go through link negotiation
-again, by setting its administrative state down and then back up. However, the
-port will only go up if its partner also supports the desired speed.
+This sets the port's speed to 10Gb/s. Assuming the administrative state of
+the port is up, that command makes the port go through link negotiation
+again by setting its administrative state down and then back up. However, the
+port only goes up if its partner also supports the requested speed.
 
-The command also disabled speed auto-negotiation by setting only one desired
-speed. To allow the switch to go through link negotiation and choose the 
-highest advertised speed, one can enable auto-negotiation by:
+The command also disables speed auto-negotiation by setting only one desired
+speed. To allow the switch to auto-negotiate and choose the highest advertised
+speed, the user may enable auto-negotiation by running:
 
 ```
 $ ethtool -s sw1p5 autoneg on
 ```
 
-To query the port speed chosen after speed negotiation, use:
+To query the port speed after speed negotiation, run:
 
 ```
 $ ethtool sw1p5 | grep Speed
@@ -213,7 +216,7 @@ $ ip -s link show dev sw1p5
 <a name="hwstats"/>
 ### Hardware Statistics
 
-`ethtool` is used to query the port's hardware statistics:
+`ethtool` is used to query the port's hardware statistics.
 
 ```
 $ ethtool -S sw1p5
@@ -243,12 +246,12 @@ NIC statistics:
 #### Notes
 
 1. `a_frames_transmitted_ok`: Includes PAUSE frames transmitted by the port.
-Applies for `a_octets_transmitted_ok` as well.
-2. `a_frames_received_ok`: Includes packets that were later discarded due to
+This applies for `a_octets_transmitted_ok` as well.
+2. `a_frames_received_ok`: Includes packets later discarded due to
 insufficient space in the port's headroom or not admitted to the switch's shared
-buffer. Applies for `a_octets_received_ok` as well.
+buffer. This applies for `a_octets_received_ok` as well.
 3. `a_pause_mac_ctrl_frames_received`: Includes both PAUSE and PFC frames.
-Applies for `a_pause_mac_ctrl_frames_xmitted` as well.
+This applies for `a_pause_mac_ctrl_frames_xmitted` as well.
 
 <a name="reset_stats"/>
 ### Resetting Statistics
@@ -257,7 +260,7 @@ The port's statistics are never reset while the driver is loaded. They can only
 be reset by removing and inserting the driver.
 
 However, it is possible to see the difference in the software statistics using
-`iproute2`'s `ifstat` utility. When executed it shows difference between the
+`iproute2`'s `ifstat` utility. When executed, it shows the difference between the
 last and the current call:
 
 ```
@@ -282,21 +285,22 @@ sw1p5                  9 0             9 0           882 0          1026 0
 Port Splitting
 --------------
 
-Since kernel 4.6 it is possible to split and unsplit the front panel ports using
-the `devlink` utility, which is part of the `iproute2` package. Note that the
-`devlink` utility is available in `iproute2` since version 4.6.0.
+Starting with kernel 4.6, it is possible to split and unsplit the front panel
+ports using the `devlink` utility, which is part of the `iproute2` package.
+Note that the `devlink` utility is available in `iproute2` starting with
+version 4.6.0.
 
 <a name="splitting"/>
 ### Splitting
 
-The following command will split the first front panel port into 4 ports:
+The following command splits the first front panel port into 4 ports:
 
 ```
 $ devlink port split pci/0000:03:00.0/61 count 4
 ```
 
 Where `pci/0000:03:00.0/61` is the `DEV/PORT_INDEX` handle used by `devlink` and
-can be retrieved using `devlink port show`:
+can be retrieved using the command `devlink port show`:
 
 ```
 $ devlink port show
@@ -306,7 +310,7 @@ pci/0000:03:00.0/61: type eth netdev sw1p1
 ```
 
 Assuming the previously described `udev` rule is used, the following net devices
-will be created:
+are created:
 
 ```
 $ devlink port show
@@ -318,23 +322,23 @@ pci/0000:03:00.0/64: type eth netdev sw1p1s3 split_group 0
 ...
 ```
 
-And `sw1p1` will disappear.
+And `sw1p1` disappears.
 
-**Note:** In Spectrum switches, splitting a port by four will disable the
-adjacent port in the front panel column, so in the above case both `sw1p1` and
-`sw1p2` will disappear.
+**Note:** In Mellanox Spectrum based switches, splitting a port by four
+disables the adjacent port in the front panel column. So in the case above,
+both `sw1p1` and `sw1p2` disappear.
 
 <a name="unsplitting"/>
 ### Unsplitting
 
-The following command will unsplit the previously split `sw1p1` port:
+The following command unsplits the previously split `sw1p1` port:
 
 ```
 $ devlink port unsplit pci/0000:03:00.0/62
 ```
 
-The `DEV/PORT_INDEX` handle of any of the split ports can be used when
-unsplitting. The `unsplit` command will re-spawn both previously present front
+The handle `DEV/PORT_INDEX` of any of the split ports can be used when
+unsplitting. The `unsplit` command re-spawns both previously present front
 panel ports: `sw1p1` and `sw1p2`.
 
 <a name="resources"/>
