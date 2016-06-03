@@ -3,10 +3,9 @@ vendor-neutral link layer protocol in the Internet Protocol Suite used by
 network devices for advertising their identity, capabilities, and neighbors on
 an IEEE 802 local area network, principally wired Ethernet."
 
-The document describes basic deployment of LLDP and is meant to be read before
-configuring [Data Center Bridging][2], as it uses the LLDP protocol. The
-software package employed here is [Open-LLDP][3], but other implementations
-exist as well.
+This section describes basic deployment of LLDP and is meant to be read before
+configuring [Data Center Bridging][2]. The software package employed here is
+[Open-LLDP][3], but other implementations exist as well.
 
 #### Table of Contents
 1. [Open-LLDP Configuration](#config)
@@ -21,13 +20,13 @@ Consider the following topology:
 ```
 +--------------+    +--------------------+    +--------------+
 |              |    |       switch       |    |              |
-| hostA enp6s0--------sw1p5		   sw1p6--------enp6s0 hostB |
-|              |    |                    |    |              |
+| hostA        |	|	                 |    |        hostB |
+|       enp6s0--------sw1p5        sw1p6--------enp6s0       |
 |              |    |                    |    |              |
 +--------------+    +--------------------+    +--------------+
 ```
 
-Start the `lldpad` daemon on `hostA` and `switch`:
+Start the `lldpad` daemon on `hostA` and `switch`. Run:
 
 ```
 hostA$ lldpad &
@@ -35,7 +34,7 @@ hostA$ lldpad &
 switch$ lldpad &
 ```
 
-Configure the interfaces to receive and transmit LLDP Data Units (LLDPDU):
+Configure the interfaces to receive and transmit LLDP Data Units (LLDPDU). Run:
 
 ```
 hostA$ lldptool -L -i enp6s0 adminStatus=rxtx
@@ -43,7 +42,7 @@ hostA$ lldptool -L -i enp6s0 adminStatus=rxtx
 switch$ lldptool -L -i sw1p5 adminStatus=rxtx
 ```
 
-Query the LLDP statistics on `switch`'s interface:
+Query the LLDP statistics on `switch`'s interface. Run:
 
 ```
 switch$ lldptool -S -i sw1p5
@@ -67,7 +66,7 @@ switch$ lldptool -T -i sw1p5 -V mngAddr ipv4=<management ip>
 switch$ lldptool -T -i sw1p5 -V mngAddr enableTx=yes
 ```
 
-On `hostA` query the received neighbor TLVs:
+Query the received neighbor TLVs on `hostA`. Run:
 
 ```
 hostA$ lldptool -t -n -i enp6s0
@@ -92,7 +91,7 @@ Management Address TLV
 End of LLDPDU TLV
 ```
 
-To query a specific TLV the `-V` option can be used:
+To query a specific TLV, the `-V` option can be used. Run:
 
 ```
 hostA$ lldptool -i enp6s0 -t -n -V sysCap
