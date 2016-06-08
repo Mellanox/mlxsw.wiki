@@ -81,9 +81,8 @@ the system which is common to all the front panel ports. It can be retrieved
 using the `ip` utility.
 
 ```
-$ ip link show dev sw1p1
-35: sw1p1: <BROADCAST,MULTICAST> mtu 1500 qdisc noop switchid e41d2d45a9c0 state DOWN mode DEFAULT group default qlen 1000
-    link/ether e4:1d:2d:45:a9:fd brd ff:ff:ff:ff:ff:ff
+$ ip -d link show dev sw1p1 | grep switchid
+    link/ether e4:1d:2d:45:a9:fd brd ff:ff:ff:ff:ff:ff promiscuity 0 addrgenmode eui64 numtxqueues 1 numrxqueues 1 portname p1 switchid e41d2d45a9c0
 ```
 In this case, the switch ID would be `e41d2d45a9c0`. The aforementioned rule
 creates net devices named `sw1p1 ... sw1p{NUM PORTS}`.
