@@ -281,25 +281,32 @@ A packet admitted to the shared buffer will update all four quotas.
 By default, two ingress pools and one egress pool are used.
 
 ```
-XXX: Jiri, please complete this
+$ devlink sb pool show
+pci/0000:03:00.0: sb 0 pool 0 type ingress size 12400032 thtype dynamic
+pci/0000:03:00.0: sb 0 pool 1 type ingress size 0 thtype dynamic
+pci/0000:03:00.0: sb 0 pool 2 type ingress size 0 thtype dynamic
+pci/0000:03:00.0: sb 0 pool 3 type ingress size 200064 thtype dynamic
+pci/0000:03:00.0: sb 0 pool 4 type egress size 13220064 thtype dynamic
+pci/0000:03:00.0: sb 0 pool 5 type egress size 0 thtype dynamic
+pci/0000:03:00.0: sb 0 pool 6 type egress size 0 thtype dynamic
+pci/0000:03:00.0: sb 0 pool 7 type egress size 0 thtype dynamic
 ```
 
 To configure a pool's size and threshold type, run:
 
 ```
-XXX: Jiri, please complete this
+$ devlink sb pool set pci/0000:03:00.0 pool 0 size 12401088 thtype dynamic
 ```
 
 To see the current settings of a pool, run:
 
 ```
-XXX: Jiri, please complete this
+$ devlink sb pool show pci/0000:03:00.0 pool 0
 ```
 
 **Note:** Control packets (e.g. LACP, STP) use ingress pool number 3 and cannot
 be bound to a different pool. It is therefore important not configure a size too
 small for it.
-XXX: Jiri, maybe we should add a check in the driver?
 
 <a name="pool_threshold"/>
 #### Pool Threshold
@@ -308,13 +315,13 @@ Limiting the usage of a flow in a pool can be done by using either a static or
 dynamic threshold. The threshold type is a pool property and is set as follows:
 
 ```
-XXX: Jiri, please complete this
+$ devlink sb pool set pci/0000:03:00.0 pool 0 size 12401088 thtype static
 ```
 
 To set a dynamic threshold, run:
 
 ```
-XXX: Jiri, please complete this
+$ devlink sb pool set pci/0000:03:00.0 pool 0 size 12401088 thtype dynamic
 ```
 
 <a name="pool_binding"/>
@@ -323,7 +330,12 @@ XXX: Jiri, please complete this
 To bind packets originating from a {Port, PG} to an ingress pool, run:
 
 ```
-XXX: Jiri, please complete this
+$ devlink sb tc bind set pci/0000:03:00.0/1 tc 0 type ingress pool 0 th 9
+```
+
+Or use port name instead:
+```
+$ devlink sb tc bind set sw1p17 tc 0 type ingress pool 0 th 9
 ```
 
 If the pool's threshold is dynamic, then the value specified as the threshold
@@ -342,11 +354,18 @@ max_usage = alpha / (1 + alpha) * Free_Buffer
 
 Where `Free_Buffer` is the amount of none-occupied buffer in the relevant pool.
 
+To see the current settings of binding of {Port, PG} to an ingress pool, run:
+
+```
+$ devlink sb tc bind show sw1p17 tc 0 type ingress
+sw1p17: sb 0 tc 0 type ingress pool 0 threshold 10
+```
+
 Similarly for egress, to bind packets directed to a {Port, TC} to an egress
 pool, run:
 
 ```
-XXX: Jiri, please complete this
+$ devlink sb tc bind set sw1p17 tc 0 type egress pool 4 th 9
 ```
 
 If the pool's threshold is static, then its value is treated as the maximum
@@ -356,7 +375,7 @@ The admission rule requires that the port's usage is also smaller than the
 maximum usage. To set a threshold for a port, run:
 
 ```
-XXX: Jiri, please complete this
+$ sudo devlink sb port pool set sw1p17 pool 0 th 15
 ```
 
 The static threshold can be used to set minimal and maximal usage. In the first
@@ -375,7 +394,7 @@ It is possible to take a snapshot of the shared buffer usage with the following
 command:
 
 ```
-XXX: Jiri, please complete this
+$ devlink sb occupancy snapshot pci/0000:03:00.0
 ```
 
 Once the snapshot is taken, the user may query the current and maximum usage
@@ -393,28 +412,23 @@ snapshot as accurate as possible.
 
 **Note:** Queries following a failed snapshot are invalid.
 
-To monitor the current and maximum occupancy of a pool, run:
+To monitor the current and maximum occupancy of port in a pool and to display current and maximum usage of {Port, PG/TC} in a pool, run:
 
 ```
-XXX: Jiri, please complete this
-```
-
-To display the current and maximum usage of a port in a pool, run:
-
-```
-XXX: Jiri, please complete this
-```
-
-Similarly, to display current and maximum usage of {Port, PG/TC} in a pool, run:
-
-```
-XXX: Jiri, please complete this
+$ devlink sb occupancy show sw1p17
+sw1p17:
+  pool: 0:          0/0       1:          0/0       2:          0/0       3:          0/0
+        4:          0/0       5:          0/0       6:          0/0       7:          0/0
+  itc:  0(0):       0/0       1(0):       0/0       2(0):       0/0       3(0):       0/0
+        4(0):       0/0       5(0):       0/0       6(0):       0/0       7(0):       0/0
+  etc:  0(4):       0/0       1(4):       0/0       2(4):       0/0       3(4):       0/0
+        4(4):       0/0       5(4):       0/0       6(4):       0/0       7(4):       0/0
 ```
 
 To clear the maximum usage (watermark), run:
 
 ```
-XXX: Jiri, please complete this
+$ devlink sb occupancy clearmax pci/0000:03:00.0
 ```
 
 A new maximum usage is tracked from the time the clear operation is performed.
