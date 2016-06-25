@@ -4,7 +4,9 @@
 2. [Updating Kernel Using `dnf`](#update_dnf)
   1. [Using Stable Kernels](#stable_kernels)
 3. [Building Kernels From Source](#build_kernel)
-4. [Further Resources](#resources)
+4. [Installing `iproute2`](#iproute2)
+  1. [Installing from Source](#iproute2_source)
+5. [Further Resources](#resources)
 
 <a name="kernel_dev"/>
 The Kernel Development Process
@@ -156,6 +158,38 @@ Finally, install the kernel and associated modules. Run:
 $ make modules_install && make install
 $ reboot
 ```
+<a name="iproute2"/>
+Installing `iproute2`
+---------------------
+
+`iproute2` is the recommended set of utilities for Linux networking
+configuration. A new version is [released][19] together with official releases
+of the Linux kernel (e.g. 4.5, 4.6). In turn, these releases are packaged by
+the different distributions and made available via package managers (such as
+`dnf`).
+
+Therefore, if a release candidate is used (e.g. 4.6-rc5), its matching
+`iproute2` release is still in development and only available from [source][20].
+Unless features from this release are needed, it's perfectly fine to use the
+latest official release.
+
+<a name="iproute2_source"/>
+#### Installing from Source
+
+Clone the `iproute2` repository:
+
+```
+$ git clone git://git.kernel.org/pub/scm/linux/kernel/git/shemminger/iproute2.git
+```
+
+Compile and install:
+
+```
+$ cd iproute2/
+$ make && make install
+```
+
+**Note:** When using a `net-next` kernel the `net-next` branch should be used.
 
 <a name="resources"/>
 Further Resources
@@ -184,3 +218,5 @@ Further Resources
 [16]: https://fedoraproject.org/wiki/Building_a_custom_kernel
 [17]: http://www.labbott.name/blog/2015/12/17/building-and-adding-patches-to-the-fedora-kernel/
 [18]: http://www.labbott.name/blog/2015/12/15/grabbing-kernel-patches-from-mailing-lists-and-the-internet/
+[19]: https://www.kernel.org/pub/linux/utils/net/iproute2/
+[20]: https://git.kernel.org/cgit/linux/kernel/git/shemminger/iproute2.git/
