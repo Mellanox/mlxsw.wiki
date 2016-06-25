@@ -24,6 +24,8 @@ other operating systems. Re-installing ONIE is not supported.
   1. [Preparing the Installation](#pxe_prepare)
   2. [Performing the Installation](#pxe_perform)
 5. [Customizing the Installation](#custom_install)
+6. [Troubleshooting](#troubleshooting)
+  1. [Automatic Module Loading](#module_load)
 
 <a name="installation_files"/>
 Getting the Installation Files
@@ -197,6 +199,31 @@ use [mock][11] and [pungi][12] as explained in [Fedora's wiki][13].
 
 Creating an ONIE-compatible installer from an ISO image is explained in
 [ONIE's Github repository][14].
+
+<a name="troubleshooting"/>
+Troubleshooting
+---------------
+
+<a name="module_load"/>
+### Automatic Module Loading
+
+If the driver is not loaded following a reboot, then it's possible the driver
+isn't included in the initramfs. To verify that, run:
+
+```
+$ lsinitrd /boot/initramfs-$(uname -r).img | grep mlxsw
+drwxr-xr-x   2 root     root            0 Feb  3 22:28 usr/lib/modules/4.7.0-0.rc4.git2.2.fc25.x86_64/kernel/drivers/net/ethernet/mellanox/mlxsw
+-rw-r--r--   1 root     root        20132 Feb  3 22:28 usr/lib/modules/4.7.0-0.rc4.git2.2.fc25.x86_64/kernel/drivers/net/ethernet/mellanox/mlxsw/mlxsw_core.ko.xz
+-rw-r--r--   1 root     root        55976 Feb  3 22:28 usr/lib/modules/4.7.0-0.rc4.git2.2.fc25.x86_64/kernel/drivers/net/ethernet/mellanox/mlxsw/mlxsw_spectrum.ko.xz
+-rw-r--r--   1 root     root        18560 Feb  3 22:28 usr/lib/modules/4.7.0-0.rc4.git2.2.fc25.x86_64/kernel/drivers/net/ethernet/mellanox/mlxsw/mlxsw_switchx2.ko.xz
+```
+
+If the output isn't similar to the above, then add the missing drivers to the
+initramfs. Assuming `mlxsw_spectrum` is missing:
+
+```
+$ dracut -f --add-drivers mlxsw_spectrum /boot/initramfs-$(uname -r).img
+```
 
 [1]: https://fedoraproject.org/wiki/Remix
 [2]: https://fedoraproject.org/wiki/Releases/Rawhide
