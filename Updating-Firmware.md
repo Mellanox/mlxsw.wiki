@@ -66,7 +66,7 @@ $ mlxfwmanager -d /dev/mst/mt52100_pciconf0 -i mlxsw_spectrum-13.1100.0064.mfa -
 Where `mlxsw_spectrum-13.1100.0064.mfa` is the firmware file described in the
 previous section.
 
-The changes take effect following reboot.
+**Note:** The changes take effect following reboot.
 
 <a name="future_plans"/>
 Future Plans
