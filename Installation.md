@@ -38,7 +38,7 @@ The following files are included in the provided tarball:
 * An ISO file of the Fedora Remix
 * A [kickstart][6] file to automate the installation
 * An ONIE installer of the Fedora Remix, if using ONIE
-* A matching firmware binary
+* A matching firmware file
 
 <a name="creds"/>
 Default Credentials
