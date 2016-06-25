@@ -1,7 +1,7 @@
 ##### Table of Contents
 1. [Mellanox Firmware Tools (MFT)](#mft)
 2. [Choosing The Right Firmware](#get_fw)
-3. [Burning Firmware](#burn_fw)
+3. [Updating Firmware](#update_fw)
 4. [Future Plans](#future_plans)
 5. [Further Resources](#resources)
 
@@ -9,7 +9,7 @@
 Mellanox Firmware Tools (MFT)
 -----------------------------
 
-Burning a new firmware is performed using the `MFT` software package. The latest
+Firmware update is performed using the `MFT` software package. The latest
 version of `MFT` is available [here][1].
 
 To install `MFT`, run:
@@ -54,11 +54,11 @@ files under the `fw` directory. The name of the firmware binary is of the
 following form: `<model>-<fwver>.bin`, where `<model>` is either `sn2700`,
 `sn2410` or `sn2100`. Choose the firmware binary matching the switch.
 
-<a name="burn_fw"/>
-Burning Firmware
-----------------
+<a name="update_fw"/>
+Updating Firmware
+-----------------
 
-To burn the firmware, `flint` utility from the `MFT` package may be used:
+To update the firmware, `flint` utility from the `MFT` package may be used:
 
 ```
 $ flint -d /dev/mst/mt52100_pciconf0 -i <firmware> burn
