@@ -323,9 +323,9 @@ pci/0000:03:00.0/64: type eth netdev sw1p1s3 split_group 0
 
 And `sw1p1` disappears.
 
-**Note:** In Mellanox Spectrum based switches, splitting a port by four
-disables the adjacent port in the front panel column. So in the case above,
-both `sw1p1` and `sw1p2` disappear.
+**Note:** In SN2700 and SN2410, splitting a port by four disables the adjacent
+port in the front panel column. So in the case above, both `sw1p1` and `sw1p2`
+disappear.
 
 <a name="unsplitting"/>
 ### Unsplitting
