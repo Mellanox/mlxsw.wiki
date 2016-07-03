@@ -305,8 +305,8 @@ $ devlink sb pool show pci/0000:03:00.0 pool 0
 ```
 
 **Note:** Control packets (e.g. LACP, STP) use ingress pool number 3 and cannot
-be bound to a different pool. It is therefore important not configure a size too
-small for it.
+be bound to a different pool. It is therefore important to configure it using a
+suitable size.
 
 <a name="pool_threshold"/>
 #### Pool Threshold
