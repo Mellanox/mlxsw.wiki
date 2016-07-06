@@ -29,9 +29,15 @@ Consider the following topology:
 Start the `lldpad` daemon on `hostA` and `switch`. Run:
 
 ```
-hostA$ lldpad &
+hostA$ systemctl start lldpad.service
 
-switch$ lldpad &
+switch$ systemctl start lldpad.service
+```
+
+To start the daemon automatically after each boot, run:
+
+```
+$ systemctl enable lldpad.service
 ```
 
 Configure the interfaces to receive and transmit LLDP Data Units (LLDPDU). Run:
