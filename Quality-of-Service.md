@@ -442,6 +442,7 @@ Further Resources
 3. man lldptool-pfc
 4. man ethtool
 5. man devlink
+6. man devlink-sb
 
 [1]: https://en.wikipedia.org/wiki/IEEE_802.1p
 [2]: https://en.wikipedia.org/wiki/IEEE_802.1Q#Frame_format
