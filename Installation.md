@@ -232,7 +232,7 @@ $ dracut -f --add-drivers mlxsw_spectrum /boot/initramfs-$(uname -r).img
 [5]: https://en.wikipedia.org/wiki/Preboot_Execution_Environment
 [6]: https://github.com/rhinstaller/pykickstart/blob/master/docs/kickstart-docs.rst
 [7]: https://github.com/opencomputeproject/onie/wiki/Quick-Start-Guide
-[8]: https://brokenlink1234.broken
+[8]: http://switchdev.mellanox.com/releases/
 [9]: https://github.com/opencomputeproject/onie/wiki/Design-Spec-SW-Image-Discovery
 [10]: https://github.com/rhinstaller/pykickstart/blob/master/docs/kickstart-docs.rst#install
 [11]: https://fedoraproject.org/wiki/Mock?rd=Subprojects/Mock

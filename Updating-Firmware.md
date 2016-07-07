@@ -85,5 +85,5 @@ Further Resources
 
 [1]: http://www.mellanox.com/page/management_tools
 [2]: http://git.kernel.org/cgit/linux/kernel/git/firmware/linux-firmware.git
-[3]: http://brokenlink222222.com
-[4]: http://brokenlink222222.com
+[3]: http://switchdev.mellanox.com/releases/
+[4]: http://switchdev.mellanox.com/firmware/
