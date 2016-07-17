@@ -113,7 +113,7 @@ instructions apply for upstream kernels.
 Clone the [Fedora kernel git tree][14]. Run:
 
 ```
-$ git clone https://git.kernel.org/cgit/linux/kernel/git/jwboyer/fedora.git/
+$ git clone git://git.kernel.org/pub/scm/linux/kernel/git/jwboyer/fedora.git
 $ cd fedora
 ```
 
