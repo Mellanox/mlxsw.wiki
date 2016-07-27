@@ -410,6 +410,15 @@ Multicast bridging is enabled by default. To disable it, run:
 $ echo 0 > /sys/class/net/<brdev>/bridge/multicast_snooping
 ```
 
+To change the maximum number of supported MDB entries, run:
+
+```
+$ ip link set dev <brdev> type bridge mcast_hash_max 8192
+```
+
+**Note:** The max hash value must be a power of 2 (e.g. 128, 256), with the
+maximum being 8192.
+
 <a name="stp"/>
 Spanning Tree Protocol Configuration
 ------------------------------------
