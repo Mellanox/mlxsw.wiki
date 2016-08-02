@@ -62,6 +62,7 @@ from the underlying hardware.
 | 4.5			 | LAG and VLAN-unaware bridges							                  |
 | 4.6			 | devlink infrastructure and port splitter						 	      |
 | 4.7			 | Quality of Service: DCB and shared buffers					 		  |
+| 4.8			 | IPv4 unicast router, port mirroring, extended ethtool statistics       |
 
 <a name="issues"/>
 #### Known Issues
