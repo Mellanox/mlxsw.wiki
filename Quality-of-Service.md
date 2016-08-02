@@ -345,7 +345,7 @@ is used to calculate the `alpha` parameter:
 alpha = 2 ^ (passed_value - 10)
 ```
 
-The range of the passed value is between 0 and 20. The computed `alpha` is used
+The range of the passed value is between 3 and 16. The computed `alpha` is used
 to determine the maximum usage of the flow.
 
 ```
