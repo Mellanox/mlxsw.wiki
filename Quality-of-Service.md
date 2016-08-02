@@ -342,7 +342,7 @@ If the pool's threshold is dynamic, then the value specified as the threshold
 is used to calculate the `alpha` parameter:
 
 ```
-alpha = 2 ^ (passed_value - 10)
+alpha = 2 ^ (th - 10)
 ```
 
 The range of the passed value is between 3 and 16. The computed `alpha` is used
@@ -353,6 +353,26 @@ max_usage = alpha / (1 + alpha) * Free_Buffer
 ```
 
 Where `Free_Buffer` is the amount of none-occupied buffer in the relevant pool.
+
+The following table shows the possible `th` values and their corresponding
+maximum usage:
+
+| th   | alpha      | max_usage   |
+|:----:|:----------:|:-----------:|
+| 3    | 0.0078125  | 0.77%       |
+| 4    | 0.015625   | 1.53%       |
+| 5    | 0.03125    | 3.03%       |
+| 6    | 0.0625     | 5.88%       |
+| 7    | 0.125      | 11.11%      |
+| 8    | 0.25       | 20%         |
+| 9    | 0.5        | 33.33%      |
+| 10   | 1          | 50%         |
+| 11   | 2          | 66.66%      |
+| 12   | 4          | 80%         |
+| 13   | 8          | 88.88%      |
+| 14   | 16         | 94.11%      |
+| 15   | 32         | 96.96%      |
+| 16   | 64         | 98.46%      |
 
 To see the current settings of binding of {Port, PG} to an ingress pool, run:
 
