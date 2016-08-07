@@ -270,7 +270,7 @@ Once out of the switch's pipeline, a packet is admitted into the shared
 buffer only if:
 
 ```
-Ingress{Port}.Usage < Thres && Ingress(Port,PG}.Usage < Thres && Egress{Port}.Usage < Thres && Egress{Port,TC}.Usage < Thres
+Ingress{Port}.Usage < Thres && Ingress{Port,PG}.Usage < Thres && Egress{Port}.Usage < Thres && Egress{Port,TC}.Usage < Thres
 ```
 
 A packet admitted to the shared buffer will update all four quotas.
