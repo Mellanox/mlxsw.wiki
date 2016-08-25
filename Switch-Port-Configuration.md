@@ -220,15 +220,15 @@ $ ip -s link show dev sw1p5
 ```
 $ ethtool -S sw1p5
 NIC statistics:
-     a_frames_transmitted_ok: 8
-     a_frames_received_ok: 1884
+     a_frames_transmitted_ok: 8500
+     a_frames_received_ok: 772
      a_frame_check_sequence_errors: 0
      a_alignment_errors: 0
-     a_octets_transmitted_ok: 680
-     a_octets_received_ok: 145228
-     a_multicast_frames_xmitted_ok: 8
+     a_octets_transmitted_ok: 874212
+     a_octets_received_ok: 67968
+     a_multicast_frames_xmitted_ok: 308
      a_broadcast_frames_xmitted_ok: 0
-     a_multicast_frames_received_ok: 1884
+     a_multicast_frames_received_ok: 290
      a_broadcast_frames_received_ok: 0
      a_in_range_length_errors: 0
      a_out_of_range_length_field: 0
@@ -239,6 +239,18 @@ NIC statistics:
      a_unsupported_opcodes_received: 0
      a_pause_mac_ctrl_frames_received: 0
      a_pause_mac_ctrl_frames_xmitted: 0
+     rx_octets_prio_0: 67968
+     rx_frames_prio_0: 772
+     tx_octets_prio_0: 874212
+     tx_frames_prio_0: 8500
+     rx_pause_prio_0: 0
+     rx_pause_duration_prio_0: 0
+     tx_pause_prio_0: 0
+     tx_pause_duration_prio_0: 0
+     ...
+     tc_transmit_queue_tc_0: 0
+     tc_no_buffer_discard_uc_tc_0: 0
+     ...
 ```
 
 <a name="hwstats_notes"/>
@@ -251,6 +263,19 @@ insufficient space in the port's headroom or not admitted to the switch's shared
 buffer. This applies for `a_octets_received_ok` as well.
 3. `a_pause_mac_ctrl_frames_received`: Includes both PAUSE and PFC frames.
 This applies for `a_pause_mac_ctrl_frames_xmitted` as well.
+4. `rx_pause_prio_X`: Number of PFC frames received from the far-end port with
+priority `X`. PAUSE frames increment the counters of all priorities.
+5. `rx_pause_duration_prio_X`: The total time in microseconds that transmission
+of packets with priority `X` to the far-end port has been paused. PAUSE frames
+increment the counters of all priorities.
+6. `tx_pause_prio_X`: Number of PFC frames sent to the far-end port with
+priority `X`. PAUSE frames increment the counters of all priorities.
+7. `tx_pause_duration_prio_X`: The total time in microseconds that transmission
+of packets with priority `X` from the far-end port has been requested to pause.
+8. `tc_transmit_queue_tc_X`: The transmit queue depth in bytes of traffic class
+`X`.
+9. `tc_no_buffer_discard_uc_tc_X`: The number of unicast packets with traffic
+class `X` dropped due to lack of shared buffer resources.
 
 <a name="reset_stats"/>
 ### Resetting Statistics
