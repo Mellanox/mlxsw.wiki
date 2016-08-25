@@ -4,6 +4,7 @@
 2. [Updating Kernel Using `dnf`](#update_dnf)
   1. [Using Stable Kernels](#stable_kernels)
 3. [Building Kernels From Source](#build_kernel)
+  1. [Kernel Options](#kernel_options)
 4. [Installing `iproute2`](#iproute2)
   1. [Installing from Source](#iproute2_source)
 5. [Further Resources](#resources)
@@ -158,6 +159,30 @@ Finally, install the kernel and associated modules. Run:
 $ make modules_install && make install
 $ reboot
 ```
+
+<a name="kernel_options"/>
+#### Kernel Options
+
+In case a configuration file isn't already available, then it needs to be
+created manually. Run:
+
+```
+$ make menuconfig
+```
+
+At minimum, the following configuration options should be set:
+
+```
+CONFIG_NET_SWITCHDEV=y
+CONFIG_NET_DEVLINK=y
+CONFIG_MLXSW_CORE=m
+CONFIG_MLXSW_CORE_HWMON=y
+CONFIG_MLXSW_PCI=m
+CONFIG_MLXSW_SWITCHX2=m
+CONFIG_MLXSW_SPECTRUM=m
+CONFIG_MLXSW_SPECTRUM_DCB=y
+```
+
 <a name="iproute2"/>
 Installing `iproute2`
 ---------------------
