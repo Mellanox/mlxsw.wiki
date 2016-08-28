@@ -395,7 +395,7 @@ The admission rule requires that the port's usage is also smaller than the
 maximum usage. To set a threshold for a port, run:
 
 ```
-$ sudo devlink sb port pool set sw1p17 pool 0 th 15
+$ devlink sb port pool set sw1p17 pool 0 th 15
 ```
 
 The static threshold can be used to set minimal and maximal usage. In the first
