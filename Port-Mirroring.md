@@ -66,9 +66,6 @@ Therefore, packets going via slow path will only be mirrored once.
 It's possible to add more than one mirror target, in which case the original
 qdiscs can be used.
 
-**Note:** The `iproute` patches which add `matchall` support have yet to be
-submitted. They are currently available [here][1].
-
 <a name="port_mirroring_list"/>
 #### Listing Current Mirroring Entries
 
