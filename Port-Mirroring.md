@@ -99,8 +99,7 @@ Further Resources
 
 1. man tc
 2. man tc-matchall
-3. [QoS in Linux with TC and Filters][2] by Phil Sutter (part of `iproute`
+3. [QoS in Linux with TC and Filters][1] by Phil Sutter (part of `iproute`
 documentation)
 
-[1]: https://github.com/idosch/iproute2
-[2]: https://github.com/Mellanox/mlxsw/wiki/tc-filters.pdf
+[1]: https://github.com/Mellanox/mlxsw/wiki/tc-filters.pdf
