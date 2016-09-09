@@ -18,3 +18,7 @@
 * [[Link Layer Discovery Protocol]]
 * [[Bridge]]
 * [[Link Aggregation]]
+
+**Layer 3**
+* [[Static Routing]]
+* [[Dynamic Routing]]
