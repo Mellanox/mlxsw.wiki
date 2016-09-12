@@ -1,9 +1,39 @@
 ##### Table of Contents
-1. [Router Interfaces](#router_interfaces)
-2. [Nexthop Routes](#nexthop_routes)
-3. [Neighbours](#neighbours)
-4. [ECMP Routes](#ecmp_routes)
-5. [Further Resources](#resources)
+1. [Basic Settings](#basic_settings)
+2. [Router Interfaces](#router_interfaces)
+3. [Nexthop Routes](#nexthop_routes)
+4. [Neighbours](#neighbours)
+5. [ECMP Routes](#ecmp_routes)
+6. [Further Resources](#resources)
+
+<a name="basic_settings"/>
+Basic Settings
+--------------
+
+In order for routing to work on a Linux system, forwarding has to be enabled.
+To check if forwarding is enabled, run:
+
+```
+$ sysctl net.ipv4.ip_forward
+net.ipv4.ip_forward = 0
+```
+
+In this case, IPv4 forwarding is disabled. To enable it, run:
+
+```
+$ sysctl -w net.ipv4.ip_forward=1
+net.ipv4.ip_forward = 1
+```
+
+To enable it permanently across reboots, run:
+
+```
+$ echo "net.ipv4.ip_forward = 1" > /etc/sysctl.d/forward.conf
+```
+
+In a similar way, the other [IP sysctls][1] can be adjusted. For example,
+the maximum number of neighbour entries can be adjusted via
+`net.ipv4.neigh.default.gc_thresh3`.
 
 <a name="router_interfaces"/>
 Router Interfaces
@@ -83,9 +113,10 @@ $ ip route add 192.168.5.0/24 nexthop via 192.168.0.2 dev sw1p1 weight 1 nexthop
 Further Resources
 -----------------
 
-Please refer to [Routing intro][1] in order to get essential information
+Please refer to [Routing intro][2] in order to get essential information
 about routing setup in Linux.
 
 1. man ip
 
-[1]: http://linux-ip.net/html/routing-intro.html
+[1]: https://www.kernel.org/doc/Documentation/networking/ip-sysctl.txt
+[2]: http://linux-ip.net/html/routing-intro.html
