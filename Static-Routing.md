@@ -4,7 +4,8 @@
 3. [Nexthop Routes](#nexthop_routes)
 4. [Neighbours](#neighbours)
 5. [ECMP Routes](#ecmp_routes)
-6. [Further Resources](#resources)
+6. [Abort Mechanism](#abort_mechanism)
+7. [Further Resources](#resources)
 
 <a name="basic_settings"/>
 Basic Settings
@@ -50,6 +51,9 @@ $ ip link set dev sw1p1 up
 $ ip addr add 192.168.1.1/24 dev sw1p2
 $ ip link set dev sw1p2 up
 ```
+
+For each address and its broadcast and network addresses, traps are inserted
+into hardware which cause the appropriate packets to be delivered to the kernel.
 
 <a name="nexthop_routes"/>
 Nexthop Routes
@@ -108,6 +112,21 @@ $ ip route add 192.168.5.0/24 nexthop via 192.168.0.2 dev sw1p1 weight 1 nexthop
 **Note:** Currently, maximum number of supported nexthops in `mlxsw_spectrum` driver is 32.
 
 **Note:** Currently, the `weight` values are ignored in `mlxsw_spectrum` driver.
+
+<a name="abort_mechanism"/>
+Abort Mechanism
+---------------
+
+It is possible that insertion of a prefix route into the hardware will fail.
+The reason might be the maximal capacity has been reached, missing feature, etc.
+In that case the `abort` mechanism is initiated in kernel. That leads to removal
+of all routes from hardware resulting in processing all the packets in kernel.
+
+**Note** Currently, this process irreversible. One has to reboot the system
+to re-enable routes offloading to hardware.
+
+**Note** There is a constant discussion going on in order to fix the `abort`
+mechanism and make the behaviour more sane for the end user.
 
 <a name="resources"/>
 Further Resources
