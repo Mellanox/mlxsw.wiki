@@ -22,3 +22,6 @@
 **Layer 3**
 * [[Static Routing]]
 * [[Dynamic Routing]]
+
+**Debugging**
+* [[Hardware Messages Monitoring]]
