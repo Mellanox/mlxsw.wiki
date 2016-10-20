@@ -8,6 +8,7 @@
 * [[Installing a New Kernel]]
 * [[Temperature and Fan Control]]
 * [[Updating Firmware]]
+* [[Controlling LEDs]]
 
 **Network Interface Configuration**
 * [[Switch Port Configuration]]
