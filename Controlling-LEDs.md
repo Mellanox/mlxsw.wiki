@@ -10,11 +10,10 @@ Preparation
 -----------
 
 The `leds-mlxcpld` kernel module is in charge of providing standard sysfs access
-to the LEDs on Mellanox switches. Hence, in order to control the leds, one must
+to the LEDs on Mellanox switches. Hence, in order to control the LEDs, one must
 make sure that the module is compiled and loaded.
 
-To make sure that module is compiled, the `CONFIG_LEDS_MLXCPLD` config should be
-enabled.
+Module compilation is controlled via the `CONFIG_LEDS_MLXCPLD` config option.
 
 To verify whether the module is loaded, the following command can be used:
 
@@ -22,13 +21,13 @@ To verify whether the module is loaded, the following command can be used:
 $ lsmod | grep leds-mlxcpld
 ```
 
-If the module is not loaded, it can be loaded via the command:
+If the module is not loaded, it can be loaded using:
 
 ```
 $ modprobe leds-mlxcpld
 ```
 
-When installing the provided ISO file according to the [instructions][3], the
+When installing the provided `.iso` file according to the [instructions][3], the
 module will be automatically loaded on boot via
 `/etc/modules-load.d/mlxleds.conf`.
 
@@ -97,7 +96,7 @@ following command is ran:
 $ echo timer > <LED dir>/trigger
 ```
 
-the files `delay_on` and `delay_off` are added under `<LED dir>`. With those
+Tthe files `delay_on` and `delay_off` are added under `<LED dir>`. With those
 two files, it is possible to set the LED frequency and duty-cycle, as the
 `delay_on` sets the number of miliseconds that the LED will be in ON state, and
 the `delay_off` sets the number of miliseconds that the LED will be in OFF
