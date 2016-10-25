@@ -27,9 +27,9 @@ If the module is not loaded, it can be loaded using:
 $ modprobe leds-mlxcpld
 ```
 
-When installing the provided `.iso` file according to the [instructions][3], the
-module will be automatically loaded on boot via
-`/etc/modules-load.d/mlxleds.conf`.
+When installing the provided `.iso` file according to the
+[instructions](Installation), the module will be automatically loaded on boot
+via `/etc/modules-load.d/mlxleds.conf`.
 
 <a name="controlling_leds"/>
 Controlling LEDs
@@ -114,4 +114,3 @@ Further Resources
 
 [1]: https://www.kernel.org/doc/Documentation/leds/leds-class.txt
 [2]: https://www.kernel.org/doc/Documentation/leds/leds-mlxcpld.txt
-[3]: Installation.md
