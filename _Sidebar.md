@@ -26,3 +26,6 @@
 
 **Debugging**
 * [[Hardware Messages Monitoring]]
+
+**Creating Installation ISO**
+* [[Creating Ubuntu Installation Disk]]
