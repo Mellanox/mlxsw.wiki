@@ -41,7 +41,7 @@ The more cores you have the better, but a dual core will work, just take longer
 to compile everything.
 
 First thing you need to do is install Ubuntu 16.04 LTS on a machine. For
-information on this, please follow the Installation Guide found [here][1]. 
+information on this, please follow the Installation Guide found [here][1].
 Once the base machine is setup, run the following to update it and install any
 upgrades that are required:
 
@@ -102,7 +102,7 @@ Building the Ubuntu-Core Image
 ------------------------------
 
 Once it is complete, you will have the completed snap in the mlnx-kernel
-directory. We now need to build our image. 
+directory. We now need to build our image.
 
 Next, we have to build a key and an assertion file to build the Ubuntu-Core
 image.
@@ -115,7 +115,7 @@ snap create-key default
 
 This will ask you for a password to protect the key and will take some time to
 finish (it's creating a 4096 bit long key, so needs some entropy, I usually do
-this step while the Kernel is building since by the time the kernel is done 
+this step while the Kernel is building since by the time the kernel is done
 building, the key will be ready). If you want to speed it up install rng-tools:
 
 ```
@@ -159,11 +159,11 @@ cat << EOF > pc-model.json
 EOF
 ```
 
-You have to replace `<your account id>` with your account id. You will find 
+You have to replace `<your account id>` with your account id. You will find
 your account-id when you open `https://myapps.developer.ubuntu.com/dev/account/`
-while you’re logged in. Just copy the value of the field `Account-Id`. For 
-missing `Account-Id` refer to the Problems related to missing `Account-Id` 
-section of this document. 
+while you’re logged in. Just copy the value of the field `Account-Id`. For
+missing `Account-Id` refer to the Problems related to missing `Account-Id`
+section of this document.
 Now you have to sign the model assertion with your key:
 
 ```
@@ -205,15 +205,15 @@ created (the timestamp field) before the key has been registered.
 <a name="accountid_problems"/>
 #### Problems related to missing Account-Id
 
-The `Account-Id` field might be missing for a people who do not have a single 
+The `Account-Id` field might be missing for a people who do not have a single
 snap ever created. In such cases there are two things that will happen, i.e. two
 errors will disturb the process described in this document:
 * There will be `Error fetching account information from store: 403 Forbidden`
 during the registration of the key (`bin/snapcraft` register-key)
-* It will not be possible to fill-out the model `.json` due to the requirement 
+* It will not be possible to fill-out the model `.json` due to the requirement
 of providing the `Account-Id`
 
-In order to get things right a bogus snap must be created. To achieve it from 
+In order to get things right a bogus snap must be created. To achieve it from
 https://myapps.developer.ubuntu.com (logged in via sso) Top Bar >
 ‘New Snap’ > Snap Name > ‘FirstNameLastName-Test’ > Mark as private >
 ‘Register and proceed’. Now the `Account-Id` shall be visible.
@@ -226,7 +226,7 @@ install image from.
 Building the ONIE Image
 -----------------------
 I used a script that is partially from the ONIE github repository
-([http://onie.org]). I have a copy of these scripts on my personal Launchpad. 
+([http://onie.org]). I have a copy of these scripts on my personal Launchpad.
 You can use `bzr` to clone this on your build machine.
 
 ```
@@ -234,10 +234,10 @@ sudo apt install bzr
 bzr branch lp:~wililupy/+junk/snappy-onie-lp
 ```
 
-Inside the `installer/` directory, there is a `installer.conf` file. This file 
+Inside the `installer/` directory, there is a `installer.conf` file. This file
 tells the `mksnappyonieinstaller.sh` script what platform the image is for. You
-need to modify this for the Mellanox switch. All you have to do is go in and 
-comment out all the other platforms, and then uncomment just the Mellanox 
+need to modify this for the Mellanox switch. All you have to do is go in and
+comment out all the other platforms, and then uncomment just the Mellanox
 settings so it looks like this:
 
 ```
@@ -258,20 +258,20 @@ IMG=mlnx-snappy.img
 
 Next, run `sudo blkid` and verify your next free loopx value. Place this in the
 `LOOP=` variable.
-Now move the `mlnx-snappy.img` file into the snappy-onie-lp directory and then 
+Now move the `mlnx-snappy.img` file into the snappy-onie-lp directory and then
 run
 
 ```
 sudo ./mksnappytgz.sh
 ```
 
-Once that completes, then you run 
+Once that completes, then you run
 
 ```
 sudo ./mksnappyonieinstaller.sh
 ```
 
-The output will be a file called `onie-installer-mlnx_x86.bin` that is about 
+The output will be a file called `onie-installer-mlnx_x86.bin` that is about
 `135MB` in size. Place this file on your TFTP server or whatever server you use
 to install images with ONIE. Boot up the switch, and select `ONIE: Rescue`.
 
@@ -292,9 +292,9 @@ Configuring the Naming of the Ports
 
 Login to the system with your ssh key that you installed onto the device after
 first boot and  type `ip a` you will see 35 network devices, however they are
-named lo `ens0`, `ens6`, and  `eth0-31` and some are not in order to the front 
+named lo `ens0`, `ens6`, and  `eth0-31` and some are not in order to the front
 panel. You need to setup the udev rules so that the switch programmer knows what
-port is what correctly. 
+port is what correctly.
 
 First, you need to get the switch id. To do that, run
 
@@ -306,13 +306,13 @@ The value after switchid is what you need for the udev rule. Next, create the
 `10_custom.rules` in `/etc/udev/rules.d/` and enter the following:
 
 ```
-SUBSYSTEM=="net", ACTION=="add", ATTR{phys_switch_id}=="switchid", \       
+SUBSYSTEM=="net", ACTION=="add", ATTR{phys_switch_id}=="switchid", \
   ATTR{phys_port_name}!="", NAME="sw1$attr{phys_port_name}"
 ```
 
 Save the file, and reboot the switch. When it comes back up, run `ip a` again
 and you will have the correct names that coincide with the front panel, i.e.
-`sw1p1` is port 1 on the front panel and `sw1p32` is port 32. 
+`sw1p1` is port 1 on the front panel and `sw1p32` is port 32.
 
 You can use the `ip` command to manage the interfaces, and even set up static
 network configurations in the `/etc/network/interfaces` file.
