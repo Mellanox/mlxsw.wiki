@@ -225,8 +225,8 @@ install image from.
 <a name="building_onie_image"/>
 Building the ONIE Image
 -----------------------
-I used a script that is partially from the ONIE github repository
-([http://onie.org]). I have a copy of these scripts on my personal Launchpad.
+I used a script that is partially from the [ONIE github repository](http://onie.org).
+I have a copy of these scripts on my personal Launchpad.
 You can use `bzr` to clone this on your build machine.
 
 ```
