@@ -9,7 +9,7 @@
 Preparation
 -----------
 
-The `leds-mlxcpld` kernel module is in charge of providing standard sysfs access
+The `leds_mlxcpld` kernel module is in charge of providing standard sysfs access
 to the LEDs on Mellanox switches. Hence, in order to control the LEDs, one must
 make sure that the module is compiled and loaded.
 
@@ -18,13 +18,13 @@ Module compilation is controlled via the `CONFIG_LEDS_MLXCPLD` config option.
 To verify whether the module is loaded, the following command can be used:
 
 ```
-$ lsmod | grep leds-mlxcpld
+$ lsmod | grep leds_mlxcpld
 ```
 
 If the module is not loaded, it can be loaded using:
 
 ```
-$ modprobe leds-mlxcpld
+$ modprobe leds_mlxcpld
 ```
 
 When installing the provided `.iso` file according to the
@@ -110,7 +110,7 @@ Further Resources
 -----------------
 
 1. [LEDs class documentation in kernel source tree][1]
-2. [leds-mlxcpld documentation in kernel source tree][2]
+2. [leds_mlxcpld documentation in kernel source tree][2]
 
 [1]: https://www.kernel.org/doc/Documentation/leds/leds-class.txt
 [2]: https://www.kernel.org/doc/Documentation/leds/leds-mlxcpld.txt
