@@ -10,8 +10,8 @@
 Port Mirroring
 --------------
 
-Port mirroring enables the mirroring of any packet going through a port (ingress
-or egress) to to a different port.
+Port mirroring enables the mirroring of any packet going through a
+physical switch port (ingress or egress) to a different switch port.
 
 Since kernel 4.8 it's possible to mirror packets from one switch port to another
 using `tc` and the `matchall` classifier. Mirroring between a switch port and
@@ -27,6 +27,10 @@ Port Mirroring Configuration
 Before configuring mirroring from `sw1p1` to `sw1p2`, one must first create the
 queueing disciplines (qdiscs) to which the `matchall` classifier will be
 attached to.
+
+**Note:** Mirroring is supported only between two physical switch ports.
+It is not supported for virtual devices (e.g., bridge, bond, vlan) or
+the management port.
 
 For ingress mirroring, add the ingress qdisc to `sw1p1`, run:
 
