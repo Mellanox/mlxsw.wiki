@@ -404,8 +404,8 @@ enters the specified pool. Maximal usage can be configured by setting the
 threshold to the pool's size or larger.
 
 **Note:** Packets associated with a lossless flow can only stay in the headroom
-if the quota associated with the egress port is set to the maximum allowed.
-Otherwise, they are dropped.
+if the per-Port and per-{Port, TC} quotas of the egress port are set to
+the maximum allowed. Otherwise, they are dropped.
 
 <a name="pool_occ"/>
 #### Pool Occupancy
