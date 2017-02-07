@@ -1,6 +1,7 @@
 ##### Table of Contents
 1. [Basic Settings](#basic_settings)
 2. [Router Interfaces](#router_interfaces)
+  1. [Bridge Layer 3 Configuration](#bridge_l3)
 3. [Nexthop Routes](#nexthop_routes)
 4. [Neighbours](#neighbours)
 5. [ECMP Routes](#ecmp_routes)
@@ -54,6 +55,30 @@ $ ip link set dev sw1p2 up
 
 For each address and its broadcast and network addresses, traps are inserted
 into hardware which cause the appropriate packets to be delivered to the kernel.
+
+<a name="bridge_l3"/>
+#### Bridge Layer 3 Configuration
+
+As previously stated, it's possible to create router interfaces on top
+of bridge netdevs by assigning them an IP address. In the case of the
+VLAN-aware bridge, a router interface can be created for each of its
+upper VLAN devices.
+
+To create a router interface for the bridge netdev itself, run:
+
+```
+$ ip link add name br0 type bridge vlan_filtering 1
+...
+$ ip addr add 192.168.0.1/24 dev br0
+```
+
+And for one of its upper VLAN devices, run:
+
+```
+$ ip link add link br0 name br0.10 type vlan id 10
+$ bridge vlan add dev br0 vid 10 self
+$ ip addr add 192.168.1.1/24 dev br0.10
+```
 
 <a name="nexthop_routes"/>
 Nexthop Routes
