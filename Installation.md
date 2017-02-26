@@ -1,8 +1,8 @@
 The operating system shipped with the switch is a [Fedora Remix][1] with a
-[Rawhide kernel][2], which tracks the `mainline` tree. Refer to the
-[Installing a New Kernel page](Installing-a-New-Kernel) for more
-information regarding kernel versioning. It is possible to use other Linux
-distributions, including unmodified Fedora, which is available [here][3].
+[Stable kernel][2], which tracks the `stable` tree. Refer to the [Installing a
+New Kernel page](Installing-a-New-Kernel) for more information regarding kernel
+versioning. It is possible to use other Linux distributions, including
+unmodified Fedora, which is available [here][3].
 
 By default, the switch comes pre-installed with [ONIE][4], which "defines an
 open 'install environment' for bare metal network switches." However, [PXE][5]
@@ -226,7 +226,7 @@ $ dracut -f --add-drivers mlxsw_spectrum /boot/initramfs-$(uname -r).img
 ```
 
 [1]: https://fedoraproject.org/wiki/Remix
-[2]: https://fedoraproject.org/wiki/Releases/Rawhide
+[2]: http://pkgs.fedoraproject.org/cgit/rpms/kernel.git/
 [3]: https://getfedora.org/
 [4]: http://onie.org/
 [5]: https://en.wikipedia.org/wiki/Preboot_Execution_Environment
