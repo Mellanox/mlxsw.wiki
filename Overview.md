@@ -69,11 +69,13 @@ from the underlying hardware.
 
 The following is a list of known issues that will be resolved in future releases:
 
-1. Upper devices of LAG device should only be configured after LAG is populated
-with ports.
+1. Order of operations. Network configuration should be done in a
+   bottom-up fashion. Teardown should be done top-down.
 2. ~~Splitting front panel ports at the lower row to four fails~~ (fixed in
 4.7-rc3).
-
+3. ACL key size. It's not possible to specify rules that match on L2
+   fields and a complete IPv6 header.
+4. ECMP size. 32 nexthops are currently supported.
 
 [1]: https://www.kernel.org/doc/Documentation/networking/switchdev.txt
 [2]: http://www.mellanox.com/page/products_dyn?product_family=251&mtag=sn2000
