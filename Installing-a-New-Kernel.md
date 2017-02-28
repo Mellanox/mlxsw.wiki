@@ -1,7 +1,7 @@
 ##### Table of Contents
 
 1. [The Kernel Development Process](#kernel_dev)
-2. [Updating Kernel Using `dnf`](#update_dnf)
+2. [Updating Fedora Kernel Using `dnf`](#fedora_update_dnf)
   1. [Using Rawhide Kernels](#rawhide_kernel)
 3. [Building Kernels From Source](#build_kernel)
   1. [Kernel Options](#kernel_options)
@@ -54,9 +54,9 @@ getting new features, the [`stable` tree][9] gets only bugfixes during
 its lifetime, which usually lasts for 2-3 months. See [this page][10]
 for more information about Linux kernel releases.
 
-<a name="update_dnf"/>
-Updating Kernel Using `dnf`
----------------------------
+<a name="fedora_update_dnf"/>
+Updating Fedora Kernel Using `dnf`
+----------------------------------
 
 The Linux distribution shipped with the switch is a [Fedora Remix][5]
 with a Fedora kernel, which tracks the Linux `stable` tree. The Fedora
