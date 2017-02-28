@@ -2,7 +2,7 @@
 
 1. [The Kernel Development Process](#kernel_dev)
 2. [Updating Kernel Using `dnf`](#update_dnf)
-  1. [Using Stable Kernels](#stable_kernels)
+  1. [Using Rawhide Kernels](#rawhide_kernel)
 3. [Building Kernels From Source](#build_kernel)
   1. [Kernel Options](#kernel_options)
 4. [Installing `iproute2`](#iproute2)
@@ -45,35 +45,28 @@ stabilization and bugfixes.
 Finally, the vX.Y gets released, and the whole cycle starts over.
 ```
 
-The aforementioned [`net-next` tree][2] is the git repository to which new
-features in the driver and networking infrastructure are submitted before
-showing up in the [`mainline` tree][3]. Similarly, the [`net` tree][4]
-accumulates related fixes. After each `mainline` kernel is released, it is
-considered `stable`, and while the mainline kernel keeps getting new features,
-the `stable` kernel gets only few bugfixes during its lifetime, which usually
-lasts for 2-3 months. See [this page][10] for more information about Linux
-kernel releases.
+The aforementioned [`net-next` tree][2] is the git repository to which
+new features in the driver and networking infrastructure are submitted
+before showing up in the [`mainline` tree][3]. Similarly, the [`net`
+tree][4] accumulates related fixes. After each `mainline` kernel is
+released, it is considered stable, and while the mainline kernel keeps
+getting new features, the [`stable` tree][9] gets only bugfixes during
+its lifetime, which usually lasts for 2-3 months. See [this page][10]
+for more information about Linux kernel releases.
 
 <a name="update_dnf"/>
 Updating Kernel Using `dnf`
 ---------------------------
 
 The Linux distribution shipped with the switch is a [Fedora Remix][5]
-with a Fedora [Rawhide][6] [Kernel][7]. Rawhide kernels are built by
-the Fedora kernel team on an almost daily basis and track the `mainline` tree.
-Using the `mainline` tree provides the best balance between new features and
-stability. Keep in mind that new features were already present in the `net-next`
-tree for a few weeks prior to their inclusion in `mainline`.
+with a Fedora kernel, which tracks the Linux `stable` tree. The Fedora
+kernel team keeps updating the [kernel package][21] with both bugfixes
+and newer stable versions using the [`fedora`][11] and [`updates`][12]
+package repositories.
 
-[`dnf`][8] is the package manager used in the Fedora project. It allows
-managing and updating different packages, including the kernel.
-
-To update to a newer version of the Rawhide kernel the following `dnf`
-package repository is needed:
-
-```
-$ dnf config-manager --add-repo=http://alt.fedoraproject.org/pub/alt/rawhide-kernel-nodebug/fedora-rawhide-kernel-nodebug.repo
-```
+To update to a newer Fedora kernel, use the [`dnf`][8] tool, which is
+the package manager used in the Fedora project. It allows managing and
+updating different packages, including the kernel.
 
 To update the kernel, run:
 
@@ -82,19 +75,7 @@ $ dnf update kernel
 $ reboot
 ```
 
-<a name="stable_kernels"/>
-#### Using Stable Kernels
-
-In addition to the `mainline` tree, which the Rawhide kernel tracks, there is
-also a [stable tree][9] used for stable versions of the kernel.
-Whenever `mainline` is released (after the last release candidate), it is
-considered stable. Bug fixes sent to the `mainline` tree are backported and
-applied to the stable tree. See [this page][10] for more
-information about Linux kernel releases.
-
-Stable kernels can be obtained from several places:
-* The Fedora Linux kernel available in the [`fedora`][11] and
-[`updates`][12] package repositories.
+Stable kernels can be obtained from several other places:
 * From the `linux-stable` tree by [building it from source](#build_kernel).
 * From an unofficial [package repository][13] for vanilla
 kernels.
@@ -102,6 +83,29 @@ kernels.
 **Note:** The features described in these documents refer to the `mainline`
 tree. Not all features are present in stable kernels. Refer to the
 [Overview](Overview) page for features by version.
+
+<a name="rawhide_kernel"/>
+#### Using Rawhide Kernels
+
+[Rawhide][6] [kernels][7] are built by the Fedora kernel team on an almost daily
+basis and track the `mainline` tree.  Using the `mainline` tree provides the
+best balance between new features and stability. Keep in mind that new features
+were already present in the `net-next` tree for a few weeks prior to their
+inclusion in `mainline`.
+
+To install a Rawhide kernel, the following `dnf` package repository is
+needed:
+
+```
+$ dnf config-manager --add-repo=http://alt.fedoraproject.org/pub/alt/rawhide-kernel-nodebug/fedora-rawhide-kernel-nodebug.repo
+```
+
+Then, run the following commands to update to the Rawhide kernel:
+
+```
+$ dnf update kernel
+$ reboot
+```
 
 <a name="build_kernel"/>
 Building Kernels From Source
@@ -254,3 +258,4 @@ Further Resources
 [18]: http://www.labbott.name/blog/2015/12/15/grabbing-kernel-patches-from-mailing-lists-and-the-internet/
 [19]: https://www.kernel.org/pub/linux/utils/net/iproute2/
 [20]: https://git.kernel.org/cgit/linux/kernel/git/shemminger/iproute2.git/
+[21]: https://fedoraproject.org/wiki/Kernel
