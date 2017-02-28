@@ -24,8 +24,9 @@ other operating systems. Re-installing ONIE is not supported.
 4. [Installing with PXE](#pxe)
   1. [Preparing the Installation](#pxe_prepare)
   2. [Performing the Installation](#pxe_perform)
-5. [Customizing the Installation](#custom_install)
-6. [Troubleshooting](#troubleshooting)
+5. [Post Installation Steps (Ubuntu only)](#post_install)
+6. [Customizing the Installation](#custom_install)
+7. [Troubleshooting](#troubleshooting)
   1. [Automatic Module Loading](#module_load)
 
 <a name="installation_files"/>
@@ -216,6 +217,20 @@ automated installation will then begin.
 
 Once done, the switch will reboot into the newly installed system.
 
+<a name="post_install"/>
+Post Installation Steps (Ubuntu only)
+-------------------------------------
+
+After the Ubuntu installation is complete, it's recommended to add
+official Ubuntu repositories from which packages can be obtained. See
+[this page][16] for more details.
+
+The Ubuntu provided kernel and iproute2 packages might be older than the
+latest stable upstream counterparts. Therefore, if new features are
+required, it's recommended to update these packages. Please refer to
+[Installing a New Kernel page](Installing-a-New-Kernel) for more
+information.
+
 <a name="custom_install"/>
 Customizing the Installation
 ----------------------------
@@ -273,3 +288,4 @@ $ dracut -f --add-drivers mlxsw_spectrum /boot/initramfs-$(uname -r).img
 [13]: https://fedoraproject.org/wiki/How_to_create_a_Fedora_install_ISO_for_testing
 [14]: https://github.com/opencomputeproject/onie/blob/master/contrib/debian-iso/README.md
 [15]: https://help.ubuntu.com/lts/installation-guide/armhf/apbs02.html
+[16]: https://help.ubuntu.com/community/Repositories/CommandLine
