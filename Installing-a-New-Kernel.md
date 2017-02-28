@@ -45,10 +45,14 @@ stabilization and bugfixes.
 Finally, the vX.Y gets released, and the whole cycle starts over.
 ```
 
-The aforementioned [`net-next` tree][2] is the git repository to which
-new features in the driver and networking infrastructure are submitted before
+The aforementioned [`net-next` tree][2] is the git repository to which new
+features in the driver and networking infrastructure are submitted before
 showing up in the [`mainline` tree][3]. Similarly, the [`net` tree][4]
-accumulates related fixes.
+accumulates related fixes. After each `mainline` kernel is released, it is
+considered `stable`, and while the mainline kernel keeps getting new features,
+the `stable` kernel gets only few bugfixes during its lifetime, which usually
+lasts for 2-3 months. See [this page][10] for more information about Linux
+kernel releases.
 
 <a name="update_dnf"/>
 Updating Kernel Using `dnf`
