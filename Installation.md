@@ -1,6 +1,7 @@
-The operating system shipped with the switch is a [Fedora Remix][1] with a
-[Stable kernel][2], which tracks the `stable` tree. Refer to the [Installing a
-New Kernel page](Installing-a-New-Kernel) for more information regarding kernel
+The operating system shipped with the switch is either a [Fedora
+Remix][1] with a [Stable kernel][2], which tracks the `stable` tree or
+an out-of-the-box Ubuntu.  Refer to the [Installing a New Kernel
+page](Installing-a-New-Kernel) for more information regarding kernel
 versioning. It is possible to use other Linux distributions, including
 unmodified Fedora, which is available [here][3].
 
@@ -31,15 +32,14 @@ other operating systems. Re-installing ONIE is not supported.
 Getting the Installation Files
 ------------------------------
 
-The installation files are available [here][8] and are indexed by the kernel
-version used. Refer to the [Overview](Overview) page for a list of features
-by version.
+Both the Fedora Remix and Ubuntu installation tarballs are available
+[here][8]. The following files are included in the provided Fedora Remix
+/ Ubuntu tarballs:
 
-The following files are included in the provided tarball:
-
-* An ISO file of the Fedora Remix
-* A [kickstart][6] file to automate the installation
-* An ONIE installer of the Fedora Remix, if using ONIE
+* The operating system ISO file
+* The operating system ONIE installer, if using ONIE
+* An auto-install file ([kickstart][6] or [preseed][15] for Fedora Remix
+  and Ubuntu, respectively).
 * A matching firmware file
 
 <a name="creds"/>
@@ -49,12 +49,13 @@ Default Credentials
 **User:** root
 **Password:** switchdevftw
 
-The root password can be easily changed by editing the `rootpw` command in the
-kickstart file. It is **highly** recommended to do so!
+The root password can be easily changed by editing the `rootpw` command
+in the kickstart file or by editing the `passwd/root-password` command
+in the preseed file. It is **highly** recommended to do so!
 
 <a name="onie"/>
 Installing with ONIE
----------------------
+--------------------
 
 The ONIE project describes a variety of [installation options][7]. This section
 describes installation using an HTTP server accessible through the management
@@ -77,17 +78,34 @@ Then copy the contents over to the HTTP server directory:
 $ cp -r /path/iso/directory /path/http/server
 ```
 
-Finally, edit the `url` command in the kickstart file to point to the
-extracted ISO directory.
+Finally, edit the auto-install file to point to the HTTP server:
 
-**Note:** The ONIE installer assumes the kickstart file is named
-`install-onie.ks` and that it is located in a directory called `ks`,
-placed next to the ONIE installer. For example:
+* In the kickstart file, edit the `url` command to point to the
+  extracted ISO directory.
+* In the preseed file, edit the `mirror/http/hostname` and
+  `mirror/http/directory` values to point to the HTTP server and the
+  directory within the server, respectively.
+
+**Note:** The ONIE installer assumes some things about the location and
+name of the auto-install. In the provided Fedora Remix ONIE package, it
+is assumed that the kickstart file is named `install-onie.ks` and that
+it is located in a directory called `ks`, placed next to the ONIE
+installer. For example:
 
 ```
 ├── ks
 │   ├── install-onie.ks
 ├── mlxsw-4.6.0-0.rc7.git1.1-ONIE-installer.bin
+```
+
+And in the provided Ubuntu ONIE package, it is assumed that the file is named
+preseed.cfg and is located in directory called `preseed` placed next to the ONIE
+installer. For example:
+
+```
+├── preseed
+│   ├── preseed.cfg
+├── mlxsw-UBUNTU16-ONIE-installer.bin
 ```
 
 <a name="onie_perform"/>
@@ -164,16 +182,29 @@ over to the PXE server. Run:
 $ cp /path/iso/directory/images/pxeboot/{initrd.img,vmlinuz} /tftpboot/directory/
 ```
 
-Next, edit the `url` command in the kickstart file to point to the extracted ISO
-directory.
+Next, edit the auto-install file to point to the HTTP server:
 
-Finally, add the following lines to the `/tftpboot/pxelinux.cfg/default` file
-on the PXE server:
+* In the kickstart file, edit the `url` command to point to the
+  extracted ISO directory.
+* In the preseed file, edit the `mirror/http/hostname` and
+  `mirror/http/directory` values to point to the HTTP server and the
+  directory within the server, respectively.
+
+Finally, add the following lines to the
+`/tftpboot/pxelinux.cfg/default` file on the PXE server:
 
 ```
 LABEL MY_LABEL
         kernel directory/vmlinuz
-		append initrd=directory/initrd.img inst.ks=http://server/path/install-pxe.ks console=ttyS0,115200n8 modprobe.blacklist=mlxsw_pci
+        append initrd=directory/initrd.img inst.ks=http://server/path/install-pxe.ks console=ttyS0,115200n8 modprobe.blacklist=mlxsw_pci
+```
+
+In case using Fedora Remix, or for Ubuntu:
+
+```
+LABEL MY_LABEL
+        kernel directory/vmlinuz
+        append initrd=directory/initrd.gz console=ttyS0,115200n8 auto=true priority=critical preseed/url=http://server/path/preseed.cfg netcfg/choose_interface=auto modprobe.blacklist=mlxsw_pci
 ```
 
 <a name="pxe_perform"/>
@@ -189,13 +220,15 @@ Once done, the switch will reboot into the newly installed system.
 Customizing the Installation
 ----------------------------
 
-As explained above, the installation is automated using kickstart files. These
-files can be easily edited to provide different answers during the installation,
-and to select different packages to install by default. Please refer to the
-official [kickstart documentation][6] for more info.
+As explained above, the installation is automated using auto-install files.
+These files can be easily edited to provide different answers during the
+installation, and to select different packages to install by default. Please
+refer to the official RedHat [kickstart documentation][6] and Ubuntu [preseed
+documentation][15] for more info.
 
-To generate different ISOs with a different package selection it's possible to
-use [mock][11] and [pungi][12] as explained in [Fedora's wiki][13].
+For Fedora, it is possible to generate different installation ISOs with a
+different package selection by using [mock][11] and [pungi][12] as explained in
+[Fedora's wiki][13].
 
 Creating an ONIE-compatible installer from an ISO image is explained in
 [ONIE's Github repository][14].
@@ -239,3 +272,4 @@ $ dracut -f --add-drivers mlxsw_spectrum /boot/initramfs-$(uname -r).img
 [12]: https://fedorahosted.org/pungi/wiki/PungiDocs/RunningPungi
 [13]: https://fedoraproject.org/wiki/How_to_create_a_Fedora_install_ISO_for_testing
 [14]: https://github.com/opencomputeproject/onie/blob/master/contrib/debian-iso/README.md
+[15]: https://help.ubuntu.com/lts/installation-guide/armhf/apbs02.html
