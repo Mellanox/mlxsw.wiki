@@ -283,7 +283,7 @@ class `X` dropped due to lack of shared buffer resources.
 The port's statistics are never reset while the driver is loaded. They can only
 be reset by removing and inserting the driver.
 
-However, it is possible to see the difference in the software statistics using
+However, it is possible to see the difference in the hardware statistics using
 `iproute2`'s `ifstat` utility. When executed, it shows the difference between the
 last and the current call:
 
