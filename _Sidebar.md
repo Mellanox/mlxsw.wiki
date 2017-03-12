@@ -24,6 +24,7 @@
 **Layer 3**
 * [[Static Routing]]
 * [[Dynamic Routing]]
+* [[Virtual Routing and Forwarding (VRF)]]
 
 **Debugging**
 * [[Hardware Messages Monitoring]]
