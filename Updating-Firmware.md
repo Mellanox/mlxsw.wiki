@@ -1,11 +1,10 @@
 ##### Table of Contents
-1. [Mellanox Firmware Tools (MFT)](#mft)
-2. [Getting the Firmware](#get_fw)
-3. [Updating Firmware](#update_fw)
-4. [Future Plans](#future_plans)
-5. [Further Resources](#resources)
+1. [Mellanox Firmware Tools (MFT)](#mellanox-firmware-tools-mft)
+2. [Getting the Firmware](#getting-the-firmware)
+3. [Updating Firmware](#updating-firmware)
+4. [Future Plans](#future-plans)
+5. [Further Resources](#further-resources)
 
-<a name="mft"/>
 Mellanox Firmware Tools (MFT)
 -----------------------------
 
@@ -45,7 +44,6 @@ MST devices:
 
 **Note:** `MFT` needs to be re-installed following every kernel update.
 
-<a name="get_fw"/>
 Getting the Firmware
 --------------------
 
@@ -53,7 +51,6 @@ The firmware is packed in a tarball together with the [installation files][3],
 as an `*.mfa` file. In addition, firmware files are available separately
 [here][4]. It's advisable to always use the latest available version.
 
-<a name="update_fw"/>
 Updating Firmware
 -----------------
 
@@ -68,7 +65,6 @@ previous section.
 
 **Note:** The changes take effect following reboot.
 
-<a name="future_plans"/>
 Future Plans
 ------------
 
@@ -77,7 +73,6 @@ instead make the driver load the correct firmware automatically during
 initialization. Firmware files and updates will be available via the
 [`linux-firmware` repository][2].
 
-<a name="resources"/>
 Further Resources
 -----------------
 
