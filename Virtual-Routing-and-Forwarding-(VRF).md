@@ -170,8 +170,8 @@ Note that the `offload` flag isn't set.
 Further Resources
 -----------------
 
-1. "VRF Tutorial" by David Ahren, Netdev 1.1 ([slides][2], [video][3])
-2. ["What is an L3 Master Device?" by David Ahren, Netdev 1.2][4]
+1. "VRF Tutorial" by David Ahern, Netdev 1.1 ([slides][2], [video][3])
+2. ["What is an L3 Master Device?" by David Ahern, Netdev 1.2][4]
 
 [1]: https://www.kernel.org/doc/Documentation/networking/vrf.txt
 [2]: http://www.netdevconf.org/1.1/proceedings/slides/ahern-vrf-tutorial.pdf
