@@ -1,12 +1,11 @@
 ##### Table of Contents
-1. [Port Mirroring](#port_mirroring)
-2. [Port Mirroring Configuration](#port_mirroring_conf)
-  1. [Adding a Port Mirroring Entry](#port_mirroring_create)
-  2. [Listing Current Mirroring Entries](#port_mirroring_list)
-  3. [Deleting a Port Mirroring Entry](#port_mirroring_create)
-4. [Further Resources](#resources)
+1. [Port Mirroring](#port-mirroring)
+2. [Port Mirroring Configuration](#port-mirroring-configuration)
+    1. [Adding a Port Mirroring Entry](#adding-a-port-mirroring-entry)
+    2. [Listing Current Mirroring Entries](#listing-current-mirroring-entries)
+    3. [Deleting a Port Mirroring Entry](#deleting-a-port-mirroring-entry)
+3. [Further Resources](#further-resources)
 
-<a name="port_mirroring"/>
 Port Mirroring
 --------------
 
@@ -17,11 +16,9 @@ Since kernel 4.8 it's possible to mirror packets from one switch port to another
 using `tc` and the `matchall` classifier. Mirroring between a switch port and
 the management port isn't supported.
 
-<a name="port_mirroring_conf"/>
 Port Mirroring Configuration
 ----------------------------
 
-<a name="port_mirroring_create"/>
 #### Adding a Port Mirroring Entry
 
 Before configuring mirroring from `sw1p1` to `sw1p2`, one must first create the
@@ -70,7 +67,6 @@ Therefore, packets going via slow path will only be mirrored once.
 It's possible to add more than one mirror target, in which case the original
 qdiscs can be used.
 
-<a name="port_mirroring_list"/>
 #### Listing Current Mirroring Entries
 
 To list all current ingress mirrors on `sw1p1`, run:
@@ -85,7 +81,6 @@ And to list all egress mirrors, run:
 $ tc filter show dev sw1p1
 ```
 
-<a name="port_mirroring_del"/>
 #### Deleting a Port Mirroring Entry
 
 To delete a port mirroring entry, run:
@@ -94,10 +89,10 @@ To delete a port mirroring entry, run:
 $ tc filter del dev sw1p1 pref <pref>
 ```
 
-Where `pref` is the ID of the port mirroring entry to delete, which can be found
-by [listing](#port_mirroring_list) the current mirroring entries.
+Where `pref` is the ID of the port mirroring entry to delete, which can
+be found by [listing](#listing-current-mirroring-entries) the current
+mirroring entries.
 
-<a name="resources"/>
 Further Resources
 -----------------
 
