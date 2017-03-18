@@ -152,10 +152,11 @@ $ cp ~/0001-mlxsw-Bug-fix.patch .
 $ git am 0001-mlxsw-Bug-fix.patch
 ```
 
-Copy the configuration file to the kernel directory and start compiling. Run:
+Copy the configuration file of the currently running kernel and start
+compiling. Run:
 
 ```
-$ cp fedora/configs/kernel-<version>-<arch>.config .config
+$ cp /boot/config-<version>.<arch> .config
 $ make -j`nproc`
 ```
 
