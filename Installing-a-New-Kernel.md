@@ -79,9 +79,9 @@ Stable kernels can be obtained from several other places:
 * From an unofficial [package repository][13] for vanilla
 kernels.
 
-**Note:** The features described in these documents refer to the `mainline`
-tree. Not all features are present in stable kernels. Refer to the
-[Overview](Overview) page for features by version.
+**Note:** The features described in these documents refer to the
+`mainline` tree. Not all features are present in stable kernels. Refer
+to the [Home](Home) page for features by version.
 
 #### Using Rawhide Kernels
 
