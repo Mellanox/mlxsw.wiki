@@ -1,16 +1,15 @@
 ##### Table of Contents
-1. [Hardware Monitoring](#hwmon)
-  1. [Using `sysfs`](#sysfs)
-  2. [Using `lm_sensors`](#lm_sensors)
+1. [Hardware Monitoring](#hardware-mointoring)
+    1. [Using `sysfs`](#using-sysfs)
+    2. [Using `lm_sensors`](#using-lm_sensors)
+2. [Further Resources](#further-resources)
 
-<a name="hwmon"/>
 Hardware Monitoring
 -------------------
 
 Temperature monitoring and fan control is implemented using a standard kernel
 interface called [`hwmon`][1].
 
-<a name="sysfs"/>
 #### Using `sysfs`
 
 `sysfs` files may be accessed directly to monitor temperature and control fans.
@@ -70,7 +69,6 @@ $ cat /sys/class/hwmon/hwmon1/fan1_input
 
 Range is `0-255`.
 
-<a name="lm_sensors"/>
 #### Using `lm_sensors`
 
 Instead of using `sysfs` it is possible to monitor the temperature and fans
@@ -113,7 +111,6 @@ And enable it on boot by running:
 $ systemctl enable fancontrol
 ```
 
-<a name="resources"/>
 Further Resources
 -----------------
 
