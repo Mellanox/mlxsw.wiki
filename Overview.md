@@ -53,14 +53,14 @@ from the underlying hardware.
 
 #### Features by Version
 
-| Kernel Version |                                                          			  |
+| Kernel Version |                                                                        |
 |:--------------:|:---------------------------------------------------------------------- |
-| 4.3            | SwitchX-2 driver submission. Slow path only. Not in active development.|
-| 4.4		     | Spectrum driver submission. VLAN-aware bridge offload                  |
-| 4.5			 | LAG and VLAN-unaware bridges							                  |
-| 4.6			 | devlink infrastructure and port splitter						 	      |
-| 4.7			 | Quality of Service: DCB and shared buffers					 		  |
-| 4.8			 | IPv4 unicast router, port mirroring, extended ethtool statistics       |
+| 4.3            | SwitchX-2 driver submission. Slow path only. Not in active development |
+| 4.4            | Spectrum driver submission. VLAN-aware bridge offload                  |
+| 4.5            | LAG and VLAN-unaware bridges                                           |
+| 4.6            | devlink infrastructure and port splitter                               |
+| 4.7            | Quality of Service: DCB and shared buffers                             |
+| 4.8            | IPv4 unicast router, port mirroring, extended ethtool statistics       |
 
 #### Known Issues
 
