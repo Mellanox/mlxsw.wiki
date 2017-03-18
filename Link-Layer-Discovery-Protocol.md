@@ -7,11 +7,10 @@ This section describes basic deployment of LLDP and is meant to be read before
 configuring [Data Center Bridging][2]. The software package employed here is
 [Open-LLDP][3], but other implementations exist as well.
 
-#### Table of Contents
-1. [Open-LLDP Configuration](#config)
-2. [Further Resources](#resources)
+##### Table of Contents
+1. [Open-LLDP Configuration](#open-lldp-configuration)
+2. [Further Resources](#further-resources)
 
-<a name="config"/>
 Open-LLDP Configuration
 -----------------------
 
@@ -106,7 +105,6 @@ System Capabilities TLV
         Enabled capabilities: Bridge
 ```
 
-<a name="resources"/>
 Further Resources
 -----------------
 
