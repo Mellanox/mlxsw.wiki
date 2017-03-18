@@ -13,23 +13,21 @@ methods.
 **Note:** Installing with PXE uninstalls ONIE, which might be required by
 other operating systems. Re-installing ONIE is not supported.
 
-#### Table of Contents
-
-1. [Getting the Installation Files](#installation_files)
-2. [Default Credentials](#creds)
-3. [Installing with ONIE](#onie)
-  1. [Preparing the Installation](#onie_prepare)
-  2. [Performing the Installation](#onie_perform)
-  3. [Uninstalling](#onie_uninstall)
-4. [Installing with PXE](#pxe)
-  1. [Preparing the Installation](#pxe_prepare)
-  2. [Performing the Installation](#pxe_perform)
-5. [Post Installation Steps (Ubuntu only)](#post_install)
-6. [Customizing the Installation](#custom_install)
+##### Table of Contents
+1. [Getting the Installation Files](#getting-the-installation-files)
+2. [Default Credentials](#default-credentials)
+3. [Installing with ONIE](#installing-with-onie)
+    1. [Preparing the Installation](#preparing-the-installation)
+    2. [Performing the Installation](#performing-the-installation)
+    3. [Uninstalling](#uninstalling)
+4. [Installing with PXE](#installing-with-pxe)
+    1. [Preparing the Installation](#preparing-the-installation-1)
+    2. [Performing the Installation](#performing-the-installation-1)
+5. [Post Installation Steps (Ubuntu only)](#post-installation-steps-(ubuntu-only))
+6. [Customizing the Installation](#customizing-the-installation)
 7. [Troubleshooting](#troubleshooting)
-  1. [Automatic Module Loading](#module_load)
+    1. [Automatic Module Loading](#automatic-module-loading)
 
-<a name="installation_files"/>
 Getting the Installation Files
 ------------------------------
 
@@ -43,7 +41,6 @@ Both the Fedora Remix and Ubuntu installation tarballs are available
   and Ubuntu, respectively).
 * A matching firmware file
 
-<a name="creds"/>
 Default Credentials
 -------------------
 
@@ -54,7 +51,6 @@ The root password can be easily changed by editing the `rootpw` command
 in the kickstart file or by editing the `passwd/root-password` command
 in the preseed file. It is **highly** recommended to do so!
 
-<a name="onie"/>
 Installing with ONIE
 --------------------
 
@@ -62,8 +58,7 @@ The ONIE project describes a variety of [installation options][7]. This section
 describes installation using an HTTP server accessible through the management
 port on the switch.
 
-<a name="onie_prepare"/>
-### Preparing the Installation
+#### Preparing the Installation
 The extracted contents of the ISO file, the ONIE installer and the kickstart
 file (e.g. `install-onie.ks`), should all be accessible through an HTTP server.
 
@@ -109,8 +104,7 @@ installer. For example:
 ├── mlxsw-UBUNTU16-ONIE-installer.bin
 ```
 
-<a name="onie_perform"/>
-### Performing the Installation
+#### Performing the Installation
 
 Reboot the switch and select `ONIE: Resuce` in GRUB menu as the [discovery
 phase][9] is unnecessary:
@@ -134,8 +128,7 @@ ONIE:/ # onie-nos-install http://server/provided-ONIE-installer.bin
 From this point on, the installation is completely automatic. Once it is complete, the
 switch reboots into the newly installed system.
 
-<a name="onie_uninstall"/>
-### Uninstalling
+#### Uninstalling
 
 Reboot the switch and select `ONIE` in the GRUB menu:
 
@@ -149,16 +142,14 @@ Then select `ONIE: Uninstall OS`. This removes the partitions used by the
 OS, but keeps ONIE installed, so that a new OS can be installed using
 it.
 
-<a name="pxe"/>
 Installing with PXE
---------------------
+-------------------
 
 The instructions below assume that a configured PXE server is already available
 on the network and that the installation files are available over HTTP.
 However, [other methods][10] are possible.
 
-<a name="pxe_prepare"/>
-### Preparing the Installation
+#### Preparing the Installation
 
 As with the ONIE installation, the extracted contents of the ISO file and the
 kickstart file (e.g. `install-pxe.ks`) should all be accessible via an HTTP
@@ -208,8 +199,7 @@ LABEL MY_LABEL
         append initrd=directory/initrd.gz console=ttyS0,115200n8 auto=true priority=critical preseed/url=http://server/path/preseed.cfg netcfg/choose_interface=auto modprobe.blacklist=mlxsw_pci
 ```
 
-<a name="pxe_perform"/>
-### Performing the Installation
+#### Performing the Installation
 
 Make sure network boot is enabled in the BIOS (Ctrl+b) and reboot the switch.
 Once up, select the recently configured PXE label (e.g. `MY_LABEL`) and the
@@ -217,7 +207,6 @@ automated installation will then begin.
 
 Once done, the switch will reboot into the newly installed system.
 
-<a name="post_install"/>
 Post Installation Steps (Ubuntu only)
 -------------------------------------
 
@@ -231,7 +220,6 @@ required, it's recommended to update these packages. Please refer to
 [Installing a New Kernel page](Installing-a-New-Kernel) for more
 information.
 
-<a name="custom_install"/>
 Customizing the Installation
 ----------------------------
 
@@ -248,12 +236,10 @@ different package selection by using [mock][11] and [pungi][12] as explained in
 Creating an ONIE-compatible installer from an ISO image is explained in
 [ONIE's Github repository][14].
 
-<a name="troubleshooting"/>
 Troubleshooting
 ---------------
 
-<a name="module_load"/>
-### Automatic Module Loading
+#### Automatic Module Loading
 
 If the driver is not loaded following a reboot, then it's possible the driver
 isn't included in the initramfs. To verify that, run:
