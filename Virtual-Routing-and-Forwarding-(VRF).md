@@ -8,7 +8,7 @@ example of two offloaded VRFs on top of the switch ports.
 1. [VRF Configuration](#vrf-configuration)
   1. [FIB Rules](#fib-rules)
   2. [Inter-VRF Routing](#inter-vrf-routing)
-2. [Further Resources](#futher-resources)
+2. [Further Resources](#further-resources)
 
 VRF Configuration
 -----------------
@@ -173,7 +173,7 @@ Further Resources
 1. "VRF Tutorial" by David Ahren, Netdev 1.1 ([slides][2], [video][3])
 2. ["What is an L3 Master Device?" by David Ahren, Netdev 1.2][4]
 
-[1] https://www.kernel.org/doc/Documentation/networking/vrf.txt
-[2] http://www.netdevconf.org/1.1/proceedings/slides/ahern-vrf-tutorial.pdf
-[3] https://www.youtube.com/watch?v=zxPFFdRN_x4
-[4] http://netdevconf.org/1.2/session.html?david-ahern-talk
+[1]: https://www.kernel.org/doc/Documentation/networking/vrf.txt
+[2]: http://www.netdevconf.org/1.1/proceedings/slides/ahern-vrf-tutorial.pdf
+[3]: https://www.youtube.com/watch?v=zxPFFdRN_x4
+[4]: http://netdevconf.org/1.2/session.html?david-ahern-talk
