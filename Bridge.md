@@ -70,7 +70,8 @@ The following command makes `br0` VLAN-aware:
 $ ip link set dev br0 type bridge vlan_filtering 1
 ```
 
-#### VLAN Devices
+VLAN Devices
+------------
 
 VLAN devices are soft interfaces that can be set up on top of front panel ports.
 Any traffic going in through the port with the VLAN device's VLAN is
@@ -99,7 +100,8 @@ To delete a VLAN device, run:
 $ ip link del dev sw1p5.10
 ```
 
-#### Bridge Membership
+Bridge Membership
+-----------------
 
 To add a net device to a bridge (enslaving), run:
 
