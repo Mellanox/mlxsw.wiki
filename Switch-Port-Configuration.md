@@ -1,22 +1,21 @@
 ##### Table of Contents
-1. [Port Identification](#portid)
-2. [Physical Port Identification](#physid)
-  1. [Using udev Rules](#udev)
-  2. [Using ethtool](#ethtool)
-3. [Port Administrative State](#admin)
-4. [Port MTU](#mtu)
-5. [Port Speed](#speed)
-6. [Port Statistics](#stats)
-  1. [Software Statistics](#swstats)
-  2. [Hardware Statistics](#hwstats)
-    1. [Notes](#hwstats_notes)
-  3. [Resetting Statistics](#reset_stats)
-7. [Port Splitting](#portsplit)
-  1. [Splitting](#splitting)
-  2. [Unsplitting](#unsplitting)
-8. [Further Resources](#resources)
+1. [Port Identification](#port-identification)
+2. [Physical Port Identification](#physical-port-identification)
+    1. [Using udev Rules](#using-udev-rules)
+    2. [Using ethtool](#using-ethtool)
+3. [Port Administrative State](#port-administrative-state)
+4. [Port MTU](#port-mtu)
+5. [Port Speed](#port-speed)
+6. [Port Statistics](#port-statistics)
+    1. [Software Statistics](#software-statistics)
+    2. [Hardware Statistics](#hardware-statistics)
+        1. [Notes](#notes)
+    3. [Resetting Statistics](#resetting-statistics)
+7. [Port Splitting](#port-splitting)
+    1. [Splitting](#splitting)
+    2. [Unsplitting](#unsplitting)
+8. [Further Resources](#further-resources)
 
-<a name="portid"/>
 Port Identification
 -------------------
 
@@ -59,12 +58,10 @@ The output example above shows that the management port is using Intel's
 `e1000e` driver while the front panel port is using Mellanox's `mlxsw_spectrum`
 driver.
 
-<a name="physid"/>
 Physical Port Identification
 ----------------------------
 
-<a name="udev"/>
-### Using udev rules
+#### Using udev rules
 
 Starting with kernel 4.7 it has become possible to create `udev` rules that
 rename the software interfaces (port netdevs) corresponding to the front panel
@@ -90,8 +87,7 @@ creates net devices named `sw1p1 ... sw1p{NUM PORTS}`.
 For more information regrading switch ID and port naming, please refer to
 the kernel's [switchdev documentation][1].
 
-<a name="ethtool"/>
-### Using ethtool
+#### Using ethtool
 
 It is possible to blink the LED next to a port using `ethtool` and therefore
 identify the corresponding physical interface:
@@ -108,7 +104,6 @@ seconds by running:
 $ ethtool -p sw1p1 5
 ```
 
-<a name="admin"/>
 Port Adminstrative State
 ------------------------
 
@@ -135,7 +130,6 @@ To set the port to down, run:
 $ ip link set dev sw1p5 down
 ```
 
-<a name="mtu"/>
 Port MTU
 --------
 
@@ -147,7 +141,6 @@ $ ip link set dev sw1p1 mtu 1400
 
 The switch supports [jumbo frames][2], so values higher than 1500 can be used.
 
-<a name="speed"/>
 Port Speed
 ----------
 
@@ -185,7 +178,6 @@ $ ethtool sw1p5 | grep Speed
         Speed: 40000Mb/s
 ```
 
-<a name="stats"/>
 Port Statistics
 ---------------
 
@@ -197,8 +189,7 @@ Software statistics account for packets trapped to the CPU or packets sent from
 the CPU. Hardware statistics account for all the packets going through the port,
 including those not trapped to CPU and those not originating from the CPU.
 
-<a name="swstats"/>
-### Software Statistics
+#### Software Statistics
 
 The `ip` utility is used to query the port's software statistics:
 
@@ -212,8 +203,7 @@ $ ip -s link show dev sw1p5
     776        8        0       0       0       0
 ```
 
-<a name="hwstats"/>
-### Hardware Statistics
+#### Hardware Statistics
 
 `ethtool` is used to query the port's hardware statistics.
 
@@ -253,8 +243,7 @@ NIC statistics:
      ...
 ```
 
-<a name="hwstats_notes"/>
-#### Notes
+##### Notes
 
 1. `a_frames_transmitted_ok`: Includes PAUSE frames transmitted by the port.
 This applies for `a_octets_transmitted_ok` as well.
@@ -277,7 +266,6 @@ of packets with priority `X` from the far-end port has been requested to pause.
 9. `tc_no_buffer_discard_uc_tc_X`: The number of unicast packets with traffic
 class `X` dropped due to lack of shared buffer resources.
 
-<a name="reset_stats"/>
 ### Resetting Statistics
 
 The port's statistics are never reset while the driver is loaded. They can only
@@ -305,7 +293,6 @@ sw1p5                  9 0             9 0           882 0          1026 0
                        0 0             0 0             0 0             0 0
 ```
 
-<a name="portsplit"/>
 Port Splitting
 --------------
 
@@ -314,8 +301,7 @@ ports using the `devlink` utility, which is part of the `iproute2` package.
 Note that the `devlink` utility is available in `iproute2` starting with
 version 4.6.0.
 
-<a name="splitting"/>
-### Splitting
+#### Splitting
 
 The following command splits the first front panel port into 4 ports:
 
@@ -352,8 +338,7 @@ And `sw1p1` disappears.
 port in the front panel column. So in the case above, both `sw1p1` and `sw1p2`
 disappear.
 
-<a name="unsplitting"/>
-### Unsplitting
+#### Unsplitting
 
 The following command unsplits the previously split `sw1p1` port:
 
@@ -365,7 +350,6 @@ The handle `DEV/PORT_INDEX` of any of the split ports can be used when
 unsplitting. The `unsplit` command re-spawns both previously present front
 panel ports: `sw1p1` and `sw1p2`.
 
-<a name="resources"/>
 Further Resources
 -----------------
 
