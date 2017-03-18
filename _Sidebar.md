@@ -1,6 +1,3 @@
-**Overview**
-* [[Overview]]
-
 **Installation**
 * [[Installation]]
 
