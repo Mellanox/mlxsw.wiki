@@ -1,16 +1,14 @@
 ##### Table of Contents
+1. [The Kernel Development Process](#the-kernel-development-process)
+2. [Updating Fedora Kernel Using `dnf`](#updating-fedora-kernel-using-dnf)
+    1. [Using Rawhide Kernels](#using-rawhide-kernels)
+3. [Updating Ubuntu Kernel](#updating-ubuntu-kernel)
+4. [Building Kernels From Source](#building-kernels-from-source)
+    1. [Kernel Options](#kernel-options)
+5. [Installing `iproute2`](#installing-iproute2)
+    1. [Installing from Source](#installing-from-source)
+6. [Further Resources](#further-resources)
 
-1. [The Kernel Development Process](#kernel_dev)
-2. [Updating Fedora Kernel Using `dnf`](#fedora_update_dnf)
-  1. [Using Rawhide Kernels](#rawhide_kernel)
-3. [Updating Ubuntu Kernel](#ubuntu_update)
-4. [Building Kernels From Source](#build_kernel)
-  1. [Kernel Options](#kernel_options)
-5. [Installing `iproute2`](#iproute2)
-  1. [Installing from Source](#iproute2_source)
-6. [Further Resources](#resources)
-
-<a name="kernel_dev"/>
 The Kernel Development Process
 ------------------------------
 
@@ -55,7 +53,6 @@ getting new features, the [`stable` tree][9] gets only bugfixes during
 its lifetime, which usually lasts for 2-3 months. See [this page][10]
 for more information about Linux kernel releases.
 
-<a name="fedora_update_dnf"/>
 Updating Fedora Kernel Using `dnf`
 ----------------------------------
 
@@ -77,7 +74,8 @@ $ reboot
 ```
 
 Stable kernels can be obtained from several other places:
-* From the `linux-stable` tree by [building it from source](#build_kernel).
+* From the `linux-stable` tree by [building it from
+  source](#building-kernels-from-source).
 * From an unofficial [package repository][13] for vanilla
 kernels.
 
@@ -85,7 +83,6 @@ kernels.
 tree. Not all features are present in stable kernels. Refer to the
 [Overview](Overview) page for features by version.
 
-<a name="rawhide_kernel"/>
 #### Using Rawhide Kernels
 
 [Rawhide][6] [kernels][7] are built by the Fedora kernel team on an almost daily
@@ -108,7 +105,6 @@ $ dnf update kernel
 $ reboot
 ```
 
-<a name="ubuntu_update"/>
 Updating Ubuntu Kernel
 ----------------------
 
@@ -117,7 +113,6 @@ kernel builds][23] packages that can be used to update the kernel on
 your Ubuntu machine. The various packages can be downloaded from
 [here][24], and installed according to the instructions [here][23].
 
-<a name="build_kernel"/>
 Building Kernels From Source
 ----------------------------
 
@@ -178,7 +173,6 @@ $ make modules_install && make install
 $ reboot
 ```
 
-<a name="kernel_options"/>
 #### Kernel Options
 
 In case a configuration file isn't already available, then it needs to be
@@ -208,7 +202,6 @@ CONFIG_NET_L3_MASTER_DEV=y
 CONFIG_NET_VRF=m
 ```
 
-<a name="iproute2"/>
 Installing `iproute2`
 ---------------------
 
@@ -223,7 +216,6 @@ Therefore, if a release candidate is used (e.g. 4.6-rc5), its matching
 Unless features from this release are needed, it's perfectly fine to use the
 latest official release.
 
-<a name="iproute2_source"/>
 #### Installing from Source
 
 Clone the `iproute2` repository:
@@ -241,7 +233,6 @@ $ make && make install
 
 **Note:** When using a `net-next` kernel the `net-next` branch should be used.
 
-<a name="resources"/>
 Further Resources
 -----------------
 
