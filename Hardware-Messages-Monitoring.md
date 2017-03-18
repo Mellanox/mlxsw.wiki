@@ -1,7 +1,6 @@
 ##### Table of Contents
-1. [Hardware Messages Monitoring](#hardware_messages_monitoring)
+1. [Hardware Messages Monitoring](#hardware-messages-monitoring)
 
-<a name="hardware_messages_monitoring"/>
 Hardware Messages Monitoring
 ----------------------------
 
