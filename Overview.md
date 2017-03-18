@@ -1,10 +1,9 @@
 ##### Table of Contents
 1. [Motivation](#motivation)
 2. [mlxsw](#mlxsw)
-  1. [Features by Version](#features)
-  2. [Known Issues](#issues)
+    1. [Features by Version](#features-by-version)
+    2. [Known Issues](#known-issues)
 
-<a name="motivation"/>
 Motivation
 ----------
 
@@ -40,9 +39,9 @@ TCP window size: 85.0 KByte (default)
 For more information about switchdev please refer to the kernel's
 [Switchdev documentation][1].
 
-<a name="mlxsw"/>
 mlxsw
 -----
+
 Mellanox Technologies is the first hardware vendor to use the switchdev API to
 offload the kernel's forwarding plane to a real ASIC. Mellanox's current
 switchdev-based solution is focused on the 100Gb/s Spectrum ASIC switches
@@ -52,7 +51,6 @@ This is achieved by using an [upstream driver][3] in the Linux kernel. A user
 can simply buy a switch, install Linux on it like any other server and benefit
 from the underlying hardware.
 
-<a name="features"/>
 #### Features by Version
 
 | Kernel Version |                                                          			  |
@@ -64,7 +62,6 @@ from the underlying hardware.
 | 4.7			 | Quality of Service: DCB and shared buffers					 		  |
 | 4.8			 | IPv4 unicast router, port mirroring, extended ethtool statistics       |
 
-<a name="issues"/>
 #### Known Issues
 
 The following is a list of known issues that will be resolved in future releases:
