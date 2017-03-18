@@ -1,14 +1,13 @@
 ##### Table of Contents
-1. [Basic Settings](#basic_settings)
-2. [Router Interfaces](#router_interfaces)
-  1. [Bridge Layer 3 Configuration](#bridge_l3)
-3. [Nexthop Routes](#nexthop_routes)
+1. [Basic Settings](#basic-settings)
+2. [Router Interfaces](#router-interfaces)
+    1. [Bridge Layer 3 Configuration](#bridge-layer-3-configuration)
+3. [Nexthop Routes](#nexthop-routes)
 4. [Neighbours](#neighbours)
-5. [ECMP Routes](#ecmp_routes)
-6. [Abort Mechanism](#abort_mechanism)
-7. [Further Resources](#resources)
+5. [ECMP Routes](#ecmp-routes)
+6. [Abort Mechanism](#abort-mechanism)
+7. [Further Resources](#further-resources)
 
-<a name="basic_settings"/>
 Basic Settings
 --------------
 
@@ -37,7 +36,6 @@ In a similar way, the other [IP sysctls][1] can be adjusted. For example,
 the maximum number of neighbour entries can be adjusted via
 `net.ipv4.neigh.default.gc_thresh3`.
 
-<a name="router_interfaces"/>
 Router Interfaces
 -----------------
 
@@ -56,7 +54,6 @@ $ ip link set dev sw1p2 up
 For each address and its broadcast and network addresses, traps are inserted
 into hardware which cause the appropriate packets to be delivered to the kernel.
 
-<a name="bridge_l3"/>
 #### Bridge Layer 3 Configuration
 
 As previously stated, it's possible to create router interfaces on top
@@ -80,7 +77,6 @@ $ bridge vlan add dev br0 vid 10 self
 $ ip addr add 192.168.1.1/24 dev br0.10
 ```
 
-<a name="nexthop_routes"/>
 Nexthop Routes
 --------------
 
@@ -103,7 +99,6 @@ $ ip route
 
 The `offload` flag indicates that the route is offloaded to hardware.
 
-<a name="neighbours"/>
 Neighbours
 ----------
 
@@ -124,7 +119,6 @@ $ ip neigh
 192.168.1.2 dev sw1p2 52:54:00:aa:bb:02 REACHABLE
 ```
 
-<a name="ecmp_routes"/>
 ECMP Routes
 -----------
 
@@ -138,7 +132,6 @@ $ ip route add 192.168.5.0/24 nexthop via 192.168.0.2 dev sw1p1 weight 1 nexthop
 
 **Note:** Currently, the `weight` values are ignored in `mlxsw_spectrum` driver.
 
-<a name="abort_mechanism"/>
 Abort Mechanism
 ---------------
 
@@ -153,7 +146,6 @@ to re-enable routes offloading to hardware.
 **Note** There is a constant discussion going on in order to fix the `abort`
 mechanism and make the behaviour more sane for the end user.
 
-<a name="resources"/>
 Further Resources
 -----------------
 
