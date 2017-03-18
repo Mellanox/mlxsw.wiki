@@ -1,8 +1,8 @@
 ##### Table of Contents
 1. [Port Identification](#port-identification)
 2. [Physical Port Identification](#physical-port-identification)
-    1. [Using udev Rules](#using-udev-rules)
-    2. [Using ethtool](#using-ethtool)
+    1. [Using `udev` Rules](#using-udev-rules)
+    2. [Using `ethtool`](#using-ethtool)
 3. [Port Administrative State](#port-administrative-state)
 4. [Port MTU](#port-mtu)
 5. [Port Speed](#port-speed)
@@ -61,7 +61,7 @@ driver.
 Physical Port Identification
 ----------------------------
 
-#### Using udev rules
+#### Using `udev` rules
 
 Starting with kernel 4.7 it has become possible to create `udev` rules that
 rename the software interfaces (port netdevs) corresponding to the front panel
@@ -87,7 +87,7 @@ creates net devices named `sw1p1 ... sw1p{NUM PORTS}`.
 For more information regrading switch ID and port naming, please refer to
 the kernel's [switchdev documentation][1].
 
-#### Using ethtool
+#### Using `ethtool`
 
 It is possible to blink the LED next to a port using `ethtool` and therefore
 identify the corresponding physical interface:
@@ -355,7 +355,7 @@ Further Resources
 
 1. [SN2700/SN2400 Hardware User Manual (PDF)][3]
 2. man ethtool
-3. [Writing udev rules](http://www.reactivated.net/writing_udev_rules.html)
+3. [Writing `udev` rules](http://www.reactivated.net/writing_udev_rules.html)
 4. man ip
 5. man devlink
 6. man devlink-dev
