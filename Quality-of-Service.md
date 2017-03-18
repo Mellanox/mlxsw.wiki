@@ -3,23 +3,22 @@ through from the time it enters the ASIC until it is scheduled for transmission.
 It then continues to describe the various quality of service (QoS) mechanisms
 supported by the ASIC and how they affect the previously described path.
 
-#### Table of Contents
-1. [Packet's Path](#packet_path)
-2. [Data Center Bridging](#dcb)
-  1. [Enhanced Transmission Selection (ETS)](#ets)
-  2. [Priority-based Flow Control (PFC)](#pfc)
-    1. [PFC Tx](#pfc_tx)
-	2. [PFC Rx](#pfc_rx)
-3. [PAUSE Frames](#pause)
-4. [Shared Buffers](#shared_buffers)
-  1. [Admission Rules](#admission_rules)
-  2. [Pool Size](#pool_size)
-  3. [Pool Threshold](#pool_threshold)
-  4. [Pool Binding](#pool_binding)
-  5. [Pool Occupancy](#pool_occ)
-5. [Further Resources](#resources)
+##### Table of Contents
+1. [Packet's Path](#packets-path)
+2. [Data Center Bridging](#data-center-bridging)
+    1. [Enhanced Transmission Selection (ETS)](#enhanced-transmission-selection-ets)
+    2. [Priority-based Flow Control (PFC)](#priority-based-flow-control-pfc)
+        1. [PFC Tx](#pfc-tx)
+        2. [PFC Rx](#pfc-rx)
+3. [PAUSE Frames](#pause-frames)
+4. [Shared Buffers](#shared-buffers)
+    1. [Admission Rules](#admission-rules)
+    2. [Pool Size](#pool-size)
+    3. [Pool Threshold](#pool-threshold)
+    4. [Pool Binding](#pool-binding)
+    5. [Pool Occupancy](#pool-occupancy)
+5. [Further Resources](#further-resources)
 
-<a name="packet_path"/>
 Packet's Path
 -------------
 
@@ -35,28 +34,31 @@ store incoming packets on the port while they go through the switch's pipeline
 and also to store packets in a lossless flow, which are not allowed to enter the
 switch's shared buffer. However, if there is no room for the packet in the
 headroom, it gets dropped. Mapping an SP to a PG buffer is explained in the
-[ETS section](#ets).
+[ETS section](#enhanced-transmission-selection-ets).
 
-Once out of the switch's pipeline, the packet's ingress port, internal SP,
-egress port, and traffic class (TC) are known. Based on these parameters
-the packet is classified to ingress and egress buffers in the switch's shared
-buffer. In order to be eligible to enter the shared buffer, certain quotas
-associated with the packet need to be checked. These quotas and their
-configuration are described in the [shared buffers section](#shared_buffers).
+Once out of the switch's pipeline, the packet's ingress port, internal
+SP, egress port, and traffic class (TC) are known. Based on these
+parameters the packet is classified to ingress and egress buffers in the
+switch's shared buffer. In order to be eligible to enter the shared
+buffer, certain quotas associated with the packet need to be checked.
+These quotas and their configuration are described in the [shared
+buffers section](#shared-buffers).
 
 The packet stays in the shared buffer until it is transmitted from its
-designated egress port. The packet is queued for transmission according to its
-Traffic Class (TC). Once in its assigned queue, the packet is scheduled for
-transmission based on the chosen traffic selection algorithm (TSA) employed on
-the TC and its various parameters. The mapping from SP to TC and TSA
-configuration are discussed in the [ETS section](#ets).
+designated egress port. The packet is queued for transmission according
+to its Traffic Class (TC). Once in its assigned queue, the packet is
+scheduled for transmission based on the chosen traffic selection
+algorithm (TSA) employed on the TC and its various parameters. The
+mapping from SP to TC and TSA configuration are discussed in the [ETS
+section](#enhanced-transmission-selection-ets).
 
-Packets which are not eligible to enter the shared buffer stay in the headroom
-if they are associated with a lossless flow (mapped to a lossless PG).
-Otherwise, they are dropped. The configuration of lossless flows is discussed
-in the [PFC](#pfc) and [PAUSE frames](#pause) sections.
+Packets which are not eligible to enter the shared buffer stay in the
+headroom if they are associated with a lossless flow (mapped to a
+lossless PG).  Otherwise, they are dropped. The configuration of
+lossless flows is discussed in the
+[PFC](#priority-based-flow-control-pfc) and  [PAUSE
+frames](#pause-frames) sections.
 
-<a name="dcb"/>
 Data Center Bridging
 --------------------
 
@@ -69,8 +71,7 @@ software package. Therefore, it is advised to first go over the
 To enable DCB support in the `mlxsw_spectrum` driver
 `CONFIG_MLXSW_SPECTRUM_DCB=y` is needed.
 
-<a name="ets"/>
-### Enhanced Transmission Selection (ETS)
+#### Enhanced Transmission Selection (ETS)
 
 In Linux, packets are stored in a data structure called
 [socket buffer (SKB)][5]. One of the fields of the SKB is the `skb_priority`
@@ -121,8 +122,7 @@ IEEE 8021QAZ ETS Configuration TLV
          TSA_MAP: 0:ets 1:ets 2:ets 3:ets 4:ets 5:ets 6:ets 7:ets
 ```
 
-<a name="pfc"/>
-### Priority-based Flow Control (PFC)
+#### Priority-based Flow Control (PFC)
 
 To enable PFC for priorities 1, 2 and 3, run:
 
@@ -132,8 +132,7 @@ $ lldptool -T -i sw1p5 -V PFC enabled=1,2,3
 
 This command enables PFC for both Rx and Tx.
 
-<a name="pfc_tx"/>
-#### PFC Tx
+##### PFC Tx
 
 Packets with PFC-enabled priorities stay in their assigned PG buffer in the
 port's headroom if they are not eligible to enter the switch's shared buffer. If
@@ -205,8 +204,7 @@ is transmitted telling the other side to resume transmission (Xon).
 **Note:** Setting a priority as lossless and mapping it to a PG buffer along
 with lossy priorities yields unpredictable behavior.
 
-<a name="pfc_rx"/>
-#### PFC Rx
+##### PFC Rx
 
 When a PFC packet is received by a port, it stops the TCs to which the
 priorities set in the PFC packet are mapped.
@@ -215,7 +213,6 @@ priorities set in the PFC packet are mapped.
 priorities from transmitting if they are mapped to the same TC as the lossless
 priority.
 
-<a name="pause"/>
 PAUSE Frames
 ------------
 
@@ -246,7 +243,6 @@ port's headroom.
 **Note:** It is not possible to have both PFC and PAUSE frames enabled on a port
 at the same time. Trying to do so generates an error.
 
-<a name="shared_buffers"/>
 Shared Buffers
 --------------
 
@@ -263,7 +259,6 @@ containers for packets and allow a user to limit the amount of traffic:
 The limit can be either a specified amount of bytes (static) or a percentage of
 the pool's size (dynamic).
 
-<a name="admission_rules"/>
 #### Admission Rules
 
 Once out of the switch's pipeline, a packet is admitted into the shared
@@ -275,7 +270,6 @@ Ingress{Port}.Usage < Thres && Ingress{Port,PG}.Usage < Thres && Egress{Port}.Us
 
 A packet admitted to the shared buffer will update all four quotas.
 
-<a name="pool_size"/>
 #### Pool Size
 
 By default, two ingress pools and one egress pool are used.
@@ -308,7 +302,6 @@ $ devlink sb pool show pci/0000:03:00.0 pool 0
 be bound to a different pool. It is therefore important to configure it using a
 suitable size.
 
-<a name="pool_threshold"/>
 #### Pool Threshold
 
 Limiting the usage of a flow in a pool can be done by using either a static or
@@ -324,7 +317,6 @@ To set a dynamic threshold, run:
 $ devlink sb pool set pci/0000:03:00.0 pool 0 size 12401088 thtype dynamic
 ```
 
-<a name="pool_binding"/>
 #### Pool Binding
 
 To bind packets originating from a {Port, PG} to an ingress pool, run:
@@ -407,7 +399,6 @@ threshold to the pool's size or larger.
 if the per-Port and per-{Port, TC} quotas of the egress port are set to
 the maximum allowed. Otherwise, they are dropped.
 
-<a name="pool_occ"/>
 #### Pool Occupancy
 
 It is possible to take a snapshot of the shared buffer usage with the following
@@ -453,7 +444,6 @@ $ devlink sb occupancy clearmax pci/0000:03:00.0
 
 A new maximum usage is tracked from the time the clear operation is performed.
 
-<a name="resources"/>
 Further Resources
 -----------------
 
