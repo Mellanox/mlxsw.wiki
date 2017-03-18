@@ -1,8 +1,8 @@
 ##### Table of Contents
 1. [TC flower](#tc-flower)
-  1. [Supported Keys](#supported-keys)
-  2. [Supported Actions](#supported-actions)
-  3. [Example Usage](#example-usage)
+    1. [Supported Keys](#supported-keys)
+    2. [Supported Actions](#supported-actions)
+    3. [Example Usage](#example-usage)
 2. [Further Resources](#further-resources)
 
 TC flower
