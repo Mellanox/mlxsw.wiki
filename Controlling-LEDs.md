@@ -1,11 +1,10 @@
 ##### Table of Contents
-1. [Preparation](#port_mirroring)
-2. [Controlling LEDs](#controlling_leds)
-  1. [Controlling LEDs Brightness](#controlling_led_brighness)
-  2. [LEDs Triggers](#leds_triggers)
-3. [Further Resources](#resources)
+1. [Preparation](#preparation)
+2. [Controlling LEDs](#controlling-leds)
+    1. [Controlling LEDs Brightness](#controlling-leds-brightness)
+    2. [LEDs Triggers](#leds-triggers)
+3. [Further Resources](#further-resources)
 
-<a name="preparation"/>
 Preparation
 -----------
 
@@ -31,7 +30,6 @@ When installing the provided `.iso` file according to the
 [instructions](Installation), the module will be automatically loaded on boot
 via `/etc/modules-load.d/mlxleds.conf`.
 
-<a name="controlling_leds"/>
 Controlling LEDs
 ----------------
 
@@ -61,7 +59,6 @@ mlxcpld:status:red
 
 ```
 
-<a name="controlling_led_brighness"/>
 #### Controlling LEDs Brightness
 
 Controlling or querying the brightness of a specific LED and color can be done
@@ -77,7 +74,6 @@ $ echo 0 > mlxcpld\:status\:red/brightness
 $ cat mlxcpld\:status\:green/max_brightness > mlxcpld\:status\:green/brightness
 ```
 
-<a name="leds_triggers"/>
 #### LEDs Triggers
 
 The kernel LEDs infrastructure allows connecting certain LEDs to certain
@@ -105,7 +101,6 @@ state. Hence, the total frequency is `1.0/(delay_on + delay_off) KHz`.
 **Note**: To use the timer trigger, one must make sure that the `ledtrig-timer`
 module is loaded. In the provided `.iso` file, the module is loaded on startup.
 
-<a name="resources"/>
 Further Resources
 -----------------
 
