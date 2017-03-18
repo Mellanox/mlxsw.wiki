@@ -104,8 +104,8 @@ seconds by running:
 $ ethtool -p sw1p1 5
 ```
 
-Port Adminstrative State
-------------------------
+Port Administrative State
+-------------------------
 
 After booting the switch or loading the driver, all the ports are down. The
 following command changes the _administrative_ state of the port to up:
