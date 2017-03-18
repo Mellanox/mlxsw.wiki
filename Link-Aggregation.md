@@ -1,11 +1,10 @@
 ##### Table of Contents
-1. [Link Aggregation in Linux](#lag_linux)
-2. [Bond Device Configuration](#bond)
-3. [Team Device Configuration](#team)
-4. [Link Aggregation and Bridge](#lag_bridge)
-5. [Further Resources](#resources)
+1. [Link Aggregation in Linux](#link-aggregation-in-linux)
+2. [Bond Device Configuration](#bond-device-configuration)
+3. [Team Device Configuration](#team-device-configuration)
+4. [Link Aggregation and Bridge](#link-aggregation-and-bridge)
+5. [Further Resources](#further-resources)
 
-<a name="lag_linux"/>
 Link Aggregation in Linux
 -------------------------
 
@@ -17,7 +16,6 @@ Team is a much newer implementation with a clear and modular design. It is
 recommended for new installations. For more information about the team device
 please refer to this [Infrastructure Specification][4].
 
-<a name="bond"/>
 Bond Device Configuration
 -------------------------
 
@@ -59,7 +57,6 @@ $ ip link del dev bond0
 **Note:** Enslaving a port netdev that already has a VLAN device as an upper
 device to a LAG device (either bond or team) is not supported.
 
-<a name="team"/>
 Team Device Configuration
 -------------------------
 
@@ -89,7 +86,6 @@ And to delete the team device, run:
 $ teamd -t team0 -k
 ```
 
-<a name="lag_bridge"/>
 Link Aggregation and Bridge
 ---------------------------
 
@@ -206,7 +202,6 @@ switch$ bridge link set dev team0 learning off learning_sync off flood off self
 For more information about these attributes please refer to the
 [Bridge document](Bridge).
 
-<a name="resources"/>
 Further Resources
 -----------------
 
