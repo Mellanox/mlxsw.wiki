@@ -1,19 +1,18 @@
 ##### Table of Contents
-1. [VLAN-aware and VLAN-unaware Bridges](#bridge_modes)
-2. [Bridge Device Configuration](#bridge_dev)
-  1. [VLAN-aware Configuration](#vlan_aware)
-3. [VLAN Devices](#vlan_dev)
-4. [Bridge Membership](#membership)
-  1. [VLAN-aware Bridge](#membership_vlan_aware)
-    1. [VLAN Configuration](#vlan_config)
-  1. [VLAN-unaware Bridge](#membership_vlan_unaware)
-5. [Bridge Port Configuration](#bridge_port)
-6. [Forwarding Database (FDB) Configuration](#fdb)
-7. [Multicast Database (MDB) Configuration](#mdb)
-8. [Spanning Tree Protocol Configuration](#stp)
-9. [Further Resources](#resources)
+1. [VLAN-aware and VLAN-unaware Bridges](#vlan-aware-and-vlan-unaware-bridges)
+2. [Bridge Device Configuration](#bridge-device-configuration)
+    1. [VLAN-aware Configuration](#vlan-aware-configuration)
+3. [VLAN Devices](#vlan-devices)
+4. [Bridge Membership](#bridge-membership)
+    1. [VLAN-aware Bridge](#vlan-aware-bridge)
+        1. [VLAN Configuration](#vlan-configuration)
+    2. [VLAN-unaware Bridge](#vlan-unaware-bridge)
+5. [Bridge Port Configuration](#bridge-port-configuration)
+6. [Forwarding Database Configuration](#forwarding-database-configuration)
+7. [Multicast Database Configuration](#multicast-database-configuration)
+8. [Spanning Tree Protocol Configuration](#spanning-tree-protocol-configuration)
+9. [Further Resources](#further-resources)
 
-<a name="bridge_modes"/>
 VLAN-aware and VLAN-unaware Bridges
 -----------------------------------
 
@@ -22,10 +21,10 @@ The [IEEE 802.1Q standard][1] defines two types of bridges:
 * VLAN-aware bridge: A bridge that recognizes frames with a VLAN tag and can
 insert or remove tag headers.
 
-The Linux bridge is by default a VLAN-unaware bridge, but it can be configured to
-VLAN-aware as described in the [VLAN-aware Configuration section](#vlan_aware).
+The Linux bridge is by default a VLAN-unaware bridge, but it can be
+configured to VLAN-aware as described in the [VLAN-aware Configuration
+section](#vlan-aware-configuration).
 
-<a name="bridge_dev"/>
 Bridge Device Configuration
 ---------------------------
 
@@ -63,7 +62,6 @@ To delete a bridge device, run:
 $ ip link del dev br0
 ```
 
-<a name="vlan_aware"/>
 #### VLAN-aware Configuration
 
 The following command makes `br0` VLAN-aware:
@@ -72,7 +70,6 @@ The following command makes `br0` VLAN-aware:
 $ ip link set dev br0 type bridge vlan_filtering 1
 ```
 
-<a name="vlan_dev"/>
 #### VLAN Devices
 
 VLAN devices are soft interfaces that can be set up on top of front panel ports.
@@ -102,7 +99,6 @@ To delete a VLAN device, run:
 $ ip link del dev sw1p5.10
 ```
 
-<a name="membership"/>
 #### Bridge Membership
 
 To add a net device to a bridge (enslaving), run:
@@ -123,7 +119,6 @@ And to make the bridge functional, run:
 $ ip link set dev BRDEV up
 ```
 
-<a name="membership_vlan_aware"/>
 ##### VLAN-aware Bridge
 
 Port netdevs can only be enslaved to a VLAN-aware bridge. Trying to enslave
@@ -163,7 +158,6 @@ RTNETLINK answers: Operation not permitted
 **Note:** Adding a non-switch port (e.g. the mangement port) to a bridge with
 switch ports is not supported.
 
-<a name="vlan_config"/>
 ###### VLAN Configuration
 
 By default only the the port VID (PVID) is allowed to ingress through any bridge
@@ -243,7 +237,6 @@ sw1p5    1 Egress Untagged
          20
 ```
 
-<a name="membership_vlan_unaware"/>
 ##### VLAN-unaware Bridge
 
 Unlike the VLAN-aware bridge it is possible to create multiple VLAN-unaware
@@ -264,7 +257,6 @@ in the same bridge is forbidden and will fail.
 **Note:** Despite the fact that multiple bridges can be configured, only one
 aging time can be configured in the ASIC. The last one configured is used.
 
-<a name="bridge_port"/>
 Bridge Port Configuration
 -------------------------
 
@@ -289,9 +281,8 @@ this case the `self` flag is used which indicates that the
 configured settings should be set on the specified device instead of the
 software bridge.
 
-<a name="fdb"/>
-Forwarding Database (FDB) Configuration
----------------------------------------
+Forwarding Database Configuration
+---------------------------------
 
 Assume we have the following configuration:
 
@@ -370,9 +361,8 @@ And to delete it, run:
 $ bridge fdb del aa:bb:cc:dd:ee:ff dev sw1p5 self vlan 1
 ```
 
-<a name="mdb"/>
-Multicast Database (MDB) Configuration
---------------------------------------
+Multicast Database Configuration
+--------------------------------
 
 On each host connected to the switch, you may add a new route for the multicast
 traffic. Run:
@@ -419,7 +409,6 @@ $ ip link set dev <brdev> type bridge mcast_hash_max 8192
 **Note:** The max hash value must be a power of 2 (e.g. 128, 256), with the
 maximum being 8192.
 
-<a name="stp"/>
 Spanning Tree Protocol Configuration
 ------------------------------------
 
@@ -432,7 +421,6 @@ $ ip link set dev BRDEV type bridge stp_state 1
 **Note:** STP is disabled by default. STP must be enabled before
 enabling the bridge netdev.
 
-<a name="resources"/>
 Further Resources
 -----------------
 
