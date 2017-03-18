@@ -1,5 +1,5 @@
 ##### Table of Contents
-1. [Hardware Monitoring](#hardware-mointoring)
+1. [Hardware Monitoring](#hardware-monitoring)
     1. [Using `sysfs`](#using-sysfs)
     2. [Using `lm_sensors`](#using-lm_sensors)
 2. [Further Resources](#further-resources)
