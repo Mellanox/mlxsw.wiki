@@ -1,11 +1,10 @@
 ##### Table of Contents
-1. [TC flower](#tc_flower)
-  1. [Supported Keys](#keys)
-  2. [Supported Actions](#actions)
-  3. [Example Usage](#example)
-2. [Further Resources](#resources)
+1. [TC flower](#tc-flower)
+  1. [Supported Keys](#supported-keys)
+  2. [Supported Actions](#supported-actions)
+  3. [Example Usage](#example-usage)
+2. [Further Resources](#further-resources)
 
-<a name="tc_flower"/>
 TC flower
 ---------
 
@@ -35,7 +34,6 @@ And for egress, run:
 $ tc qdisc add dev enp3s0np1 handle 1: root prio
 ```
 
-<a name="keys"/>
 #### Supported Keys
 
 * protocol (ethertype)
@@ -47,13 +45,11 @@ $ tc qdisc add dev enp3s0np1 handle 1: root prio
 * src_port
 * dst_port
 
-<a name="actions"/>
 #### Supported Actions
 
 * action drop
 * mirred egress redirect (forward)
 
-<a name="example"/>
 #### Example Usage
 
 ```
@@ -79,7 +75,6 @@ $ tc filter add dev enp3s0np1 parent ffff: protocol ip pref 20 flower skip_sw ds
 $ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 10 flower skip_sw dst_ip fe01::3 ip_proto tcp dst_port 3333 action drop
 ```
 
-<a name="resources"/>
 Further Resources
 -----------------
 
