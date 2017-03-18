@@ -23,7 +23,7 @@ other operating systems. Re-installing ONIE is not supported.
 4. [Installing with PXE](#installing-with-pxe)
     1. [Preparing the Installation](#preparing-the-installation-1)
     2. [Performing the Installation](#performing-the-installation-1)
-5. [Post Installation Steps (Ubuntu only)](#post-installation-steps-(ubuntu-only))
+5. [Post Installation Steps (Ubuntu only)](#post-installation-steps-ubuntu-only)
 6. [Customizing the Installation](#customizing-the-installation)
 7. [Troubleshooting](#troubleshooting)
     1. [Automatic Module Loading](#automatic-module-loading)
