@@ -6,8 +6,8 @@ example of two offloaded VRFs on top of the switch ports.
 
 ##### Table of Contents
 1. [VRF Configuration](#vrf-configuration)
-  1. [FIB Rules](#fib-rules)
-  2. [Inter-VRF Routing](#inter-vrf-routing)
+    1. [FIB Rules](#fib-rules)
+    2. [Inter-VRF Routing](#inter-vrf-routing)
 2. [Further Resources](#further-resources)
 
 VRF Configuration
