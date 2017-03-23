@@ -5,6 +5,7 @@
 3. [Nexthop Routes](#nexthop-routes)
 4. [Neighbours](#neighbours)
 5. [ECMP Routes](#ecmp-routes)
+    1. [`linkdown` Nexthops](#linkdown-nexthops)
 6. [Abort Mechanism](#abort-mechanism)
 7. [Further Resources](#further-resources)
 
@@ -132,6 +133,46 @@ $ ip route add 192.168.5.0/24 nexthop via 192.168.0.2 dev sw1p1 weight 1 nexthop
 
 **Note:** Currently, the `weight` values are ignored in `mlxsw_spectrum` driver.
 
+#### `linkdown` Nexthops
+
+By default, when the carrier of a netdevice goes down, the routing
+subsystem doesn't invalidate the nexthops using it and therefore
+continues to try and forward packets through them. Such nexthops are
+marked using the `linkdown` flag. For example:
+
+```
+$ ip route show 192.168.100.0/24
+192.168.100.0/24 offload
+        nexthop via 192.168.0.1  dev sw1p17 weight 1 linkdown
+        nexthop via 192.168.1.1  dev sw1p18 weight 1
+```
+
+It's possible to make the kernel exclude such nexthops from its ECMP
+groups by setting the following sysctl:
+
+```
+$ sysctl -w net.ipv4.conf.sw1p17.ignore_routes_with_linkdown=1
+```
+
+With this sysctl set, when the carrier of `sw1p17` goes down the kernel
+will start forwarding packets via the nexthop using `sw1p18` as its
+nexthop device. It will also mark the nexthop as `dead` for various
+listeners in user space:
+
+```
+$ ip route show 192.168.100.0/24
+192.168.100.0/24 offload
+        nexthop via 192.168.0.1  dev sw1p17 weight 1 dead linkdown
+        nexthop via 192.168.1.1  dev sw1p18 weight 1
+```
+
+To make this option the default for all the netdevices on the system
+upon boot set 'net.ipv4.conf.default.ignore_routes_with_linkdown=1' in
+the [sysctl configuration files][3].
+
+**Note:** The above isn't reflected to the device in kernel versions
+prior to 4.11.
+
 Abort Mechanism
 ---------------
 
@@ -153,6 +194,8 @@ Please refer to [Routing intro][2] in order to get essential information
 about routing setup in Linux.
 
 1. man ip
+2. man sysctl.d
 
 [1]: https://www.kernel.org/doc/Documentation/networking/ip-sysctl.txt
 [2]: http://linux-ip.net/html/routing-intro.html
+[3]: https://www.freedesktop.org/software/systemd/man/sysctl.d.html
