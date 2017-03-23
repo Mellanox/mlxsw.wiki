@@ -399,6 +399,9 @@ threshold to the pool's size or larger.
 if the per-Port and per-{Port, TC} quotas of the egress port are set to
 the maximum allowed. Otherwise, they are dropped.
 
+**Note:** When binding a lossless PG to a pool, the size of the pool and
+the quota assigned to the {Port, PG} must be non-zero.
+
 #### Pool Occupancy
 
 It is possible to take a snapshot of the shared buffer usage with the following
