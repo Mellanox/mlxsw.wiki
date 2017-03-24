@@ -167,7 +167,7 @@ $ ip route show 192.168.100.0/24
 ```
 
 To make this option the default for all the netdevices on the system
-upon boot set 'net.ipv4.conf.default.ignore_routes_with_linkdown=1' in
+upon boot set `net.ipv4.conf.default.ignore_routes_with_linkdown=1` in
 the [sysctl configuration files][3].
 
 **Note:** The above isn't reflected to the device in kernel versions
