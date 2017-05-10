@@ -55,6 +55,9 @@ $ ip link set dev sw1p2 up
 For each address and its broadcast and network addresses, traps are inserted
 into hardware which cause the appropriate packets to be delivered to the kernel.
 
+**Note:** MAC addresses of all the router interfaces must have the same
+38 MSBs.
+
 #### Bridge Layer 3 Configuration
 
 As previously stated, it's possible to create router interfaces on top
