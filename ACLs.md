@@ -62,7 +62,7 @@ instructs TC to skip the insertion of the rule to the kernel's datapath,
 only in HW. If this keyword is omitted, the rule will be inserted
 in both kernel and HW.
 
-To list of inserted rules, run:
+To see the list of inserted rules, run:
 
 ```
 $ tc filter show dev enp3s0np1 root
