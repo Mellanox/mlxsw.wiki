@@ -44,11 +44,22 @@ $ tc qdisc add dev enp3s0np1 handle 1: root prio
 * ip_proto ("tcp" and "udp")
 * src_port
 * dst_port
+* vlan_prio
+* vlan_id
+
+**Note:** Packets that arrive without 802.1q TCI or only priority-tagged are assigned bridge PVID by
+the hardware.  Thus a flower match on vlan_id of PVID will match untagged packets as well.
 
 #### Supported Actions
 
 * action drop
 * mirred egress redirect (forward)
+* action vlan modify
+
+**Note:** Packets that arrive without 802.1q TCI or only priority-tagged are assigned bridge PVID by
+the hardware.  Thus a "vlan modify" to a non-PVID tag apparently pushes a VLAN tag on such packet,
+and likewise "vlan modify" to a PVID tag pops it.  That's unlike the software pipeline, where "vlan
+modify" is only meaningful on packets that already are 802.1q-tagged.
 
 #### Example Usage
 
@@ -73,6 +84,8 @@ $ tc filter show dev enp3s0np1 root
 ```
 $ tc filter add dev enp3s0np1 parent ffff: protocol ip pref 20 flower skip_sw dst_mac f4:52:14:10:df:92 action mirred egress redirect dev enp3s0np19
 $ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 10 flower skip_sw dst_ip fe01::3 ip_proto tcp dst_port 3333 action drop
+$ tc filter add dev enp3s0np1 parent ffff: protocol 802.1q flower vlan_id 95 skip_sw action drop
+$ tc filter add dev enp3s0np1 parent ffff: protocol all flower action vlan modify id 85
 ```
 
 Further Resources
