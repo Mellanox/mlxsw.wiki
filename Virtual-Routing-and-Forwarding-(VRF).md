@@ -98,7 +98,7 @@ priority `1000` to direct lookup of packets passing through enslaved
 devices to the VRF's table:
 
 ```
-$ ip link add name vrf-blue table 10
+$ ip link add name vrf-blue type vrf table 10
 $ ip rule show
 0:      from all lookup local
 1000:   from all lookup [l3mdev-table]
