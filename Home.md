@@ -61,6 +61,10 @@ from the underlying hardware.
 | 4.6            | devlink infrastructure and port splitter                               |
 | 4.7            | Quality of Service: DCB and shared buffers                             |
 | 4.8            | IPv4 unicast router, port mirroring, extended ethtool statistics       |
+| 4.9            | Extended ethtool support, HW stats query via iproute                   |
+| 4.10           | SwitchIB support, I2C support, CPU policer                             |
+| 4.11           | tc-flower offload, enhanced L3 offload, packet sampling                |
+| 4.12           | tc-vlan offload, VRFs, ACL activity and stats dumping, OVS offload     |
 
 #### Known Issues
 
