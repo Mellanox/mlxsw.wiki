@@ -65,6 +65,7 @@ from the underlying hardware.
 | 4.10           | SwitchIB support, I2C support, CPU policer                             |
 | 4.11           | tc-flower offload, enhanced L3 offload, packet sampling                |
 | 4.12           | tc-vlan offload, VRFs, ACL activity and stats dumping, OVS offload     |
+| 4.13           | Match on TCP flags, firmware flashing, trap action, port module info   |
 
 #### Known Issues
 
