@@ -3,6 +3,7 @@
 2. [Physical Port Identification](#physical-port-identification)
     1. [Using `udev` Rules](#using-udev-rules)
     2. [Using `ethtool`](#using-ethtool)
+    3. [Using `systemd`](#using-systemd)
 3. [Port Administrative State](#port-administrative-state)
 4. [Port MTU](#port-mtu)
 5. [Port Speed](#port-speed)
@@ -103,6 +104,15 @@ seconds by running:
 ```
 $ ethtool -p sw1p1 5
 ```
+
+#### Using `systemd`
+
+`systemd` 234 can automatically rename the ports according to their
+front panel numbering without user intervention. This will result in
+names such as `enp3s0np5`, which represents front panel port 5.
+
+**Note:** This functionality was backported to `systemd` 231 in Fedora
+and thus available in Fedora 25 and onwards.
 
 Port Administrative State
 -------------------------
