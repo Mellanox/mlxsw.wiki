@@ -157,12 +157,12 @@ $ ip link set dev sw1p7 master br1
 RTNETLINK answers: Operation not permitted
 ```
 
-**Note:** Adding a non-switch port (e.g. the mangement port) to a bridge with
+**Note:** Adding a non-switch port (e.g. The management port) to a bridge with
 switch ports is not supported.
 
 ###### VLAN Configuration
 
-By default only the the port VID (PVID) is allowed to ingress through any bridge
+By default only the port VID (PVID) is allowed to ingress through any bridge
 port.
 
 ```
@@ -225,7 +225,7 @@ sw1p5    1 Egress Untagged
 The `PVID` flag is removed from VID `1`, as there can only be one `PVID` per
 bridge port.
 
-Removing the `PVID` flag enitrely from the bridge port prevents untagged
+Removing the `PVID` flag entirely from the bridge port prevents untagged
 packets from entering the bridge through the port.
 
 ```
@@ -262,7 +262,7 @@ aging time can be configured in the ASIC. The last one configured is used.
 Bridge Port Configuration
 -------------------------
 
-The following bridge port attributes can be configured regadless of the bridge
+The following bridge port attributes can be configured regardless of the bridge
 device's `vlan_filtering` value (taken from `man bridge`):
 
 * Learning: Controls whether a given port learns MAC addresses from
