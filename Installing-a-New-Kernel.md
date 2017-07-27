@@ -49,7 +49,7 @@ new features in the driver and networking infrastructure are submitted
 before showing up in the [`mainline` tree][3]. Similarly, the [`net`
 tree][4] accumulates related fixes. After each `mainline` kernel is
 released, it is considered stable, and while the mainline kernel keeps
-getting new features, the [`stable` tree][9] gets only bugfixes during
+getting new features, the [`stable` tree][9] gets only bug fixes during
 its lifetime, which usually lasts for 2-3 months. See [this page][10]
 for more information about Linux kernel releases.
 
@@ -58,7 +58,7 @@ Updating Fedora Kernel Using `dnf`
 
 The Linux distribution shipped with the switch is a [Fedora Remix][5]
 with a Fedora kernel, which tracks the Linux `stable` tree. The Fedora
-kernel team keeps updating the [kernel package][21] with both bugfixes
+kernel team keeps updating the [kernel package][21] with both bug fixes
 and newer stable versions using the [`fedora`][11] and [`updates`][12]
 package repositories.
 
