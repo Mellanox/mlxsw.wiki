@@ -92,10 +92,10 @@ following command is ran:
 $ echo timer > <LED dir>/trigger
 ```
 
-Tthe files `delay_on` and `delay_off` are added under `<LED dir>`. With those
+The files `delay_on` and `delay_off` are added under `<LED dir>`. With those
 two files, it is possible to set the LED frequency and duty-cycle, as the
-`delay_on` sets the number of miliseconds that the LED will be in ON state, and
-the `delay_off` sets the number of miliseconds that the LED will be in OFF
+`delay_on` sets the number of milliseconds that the LED will be in ON state, and
+the `delay_off` sets the number of milliseconds that the LED will be in OFF
 state. Hence, the total frequency is `1.0/(delay_on + delay_off) KHz`.
 
 **Note**: To use the timer trigger, one must make sure that the `ledtrig-timer`
