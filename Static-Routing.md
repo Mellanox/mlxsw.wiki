@@ -1,13 +1,16 @@
 ##### Table of Contents
 1. [Basic Settings](#basic-settings)
 2. [Router Interfaces](#router-interfaces)
-    1. [Bridge Layer 3 Configuration](#bridge-layer-3-configuration)
+    1. [IPv6 Addresses and Interface Down](#ipv6-addresses-and-interface-down)
+    2. [Bridge Layer 3 Configuration](#bridge-layer-3-configuration)
 3. [Nexthop Routes](#nexthop-routes)
 4. [Neighbours](#neighbours)
 5. [ECMP Routes](#ecmp-routes)
-    1. [`linkdown` Nexthops](#linkdown-nexthops)
-6. [Abort Mechanism](#abort-mechanism)
-7. [Further Resources](#further-resources)
+    1. [IPv6 ECMP Routes](#ipv6-ecmp-routes)
+    2. [`linkdown` Nexthops](#linkdown-nexthops)
+6. [IPv6 Source-Specific Routing](#ipv6-source-specific-routing)
+7. [Abort Mechanism](#abort-mechanism)
+8. [Further Resources](#further-resources)
 
 Basic Settings
 --------------
@@ -18,23 +21,28 @@ To check if forwarding is enabled, run:
 ```
 $ sysctl net.ipv4.ip_forward
 net.ipv4.ip_forward = 0
+$ sysctl net.ipv6.conf.all.forwarding
+net.ipv6.conf.all.forwarding = 0
 ```
 
-In this case, IPv4 forwarding is disabled. To enable it, run:
+In this case, IPv4 / IPv6 forwarding is disabled. To enable it, run:
 
 ```
 $ sysctl -w net.ipv4.ip_forward=1
 net.ipv4.ip_forward = 1
+$ sysctl -w net.ipv6.conf.all.forwarding=1
+net.ipv6.conf.all.forwarding = 1
 ```
 
 To enable it permanently across reboots, run:
 
 ```
 $ echo "net.ipv4.ip_forward = 1" > /etc/sysctl.d/forward.conf
+$ echo "net.ipv6.conf.all.forwarding = 1" >> /etc/sysctl.d/forward.conf
 ```
 
 In a similar way, the other [IP sysctls][1] can be adjusted. For example,
-the maximum number of neighbour entries can be adjusted via
+the maximum number of IPv4 neighbour entries can be adjusted via
 `net.ipv4.neigh.default.gc_thresh3`.
 
 Router Interfaces
@@ -57,6 +65,47 @@ into hardware which cause the appropriate packets to be delivered to the kernel.
 
 **Note:** MAC addresses of all the router interfaces must have the same
 38 MSBs.
+
+#### IPv6 Addresses and Interface Down
+
+By default, the kernel flushes all the IPv6 addresses upon interface
+down:
+
+```
+$ ip -6 address show dev sw1p1
+28: sw1p1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP qlen 1000
+    inet6 2001:db8::1/32 scope global
+       valid_lft forever preferred_lft forever
+    inet6 fe80::e61d:2dff:fe45:a9f1/64 scope link
+       valid_lft forever preferred_lft forever
+$ ip link set dev sw1p1 down
+$ ip -6 address show dev sw1p1
+```
+
+To be consistent with IPv4 and keep static global addresses with no
+expiration time upon interface down, run:
+
+```
+$ sysctl -w net.ipv6.conf.sw1p1.keep_addr_on_down=1
+$ ip -6 address show dev sw1p1
+    inet6 2001:db8::1/32 scope global
+       valid_lft forever preferred_lft forever
+    inet6 fe80::e61d:2dff:fe45:a9f1/64 scope link
+       valid_lft forever preferred_lft forever
+$ ip link set dev sw1p1 down
+$ ip -6 address show dev sw1p1
+28: sw1p1: <BROADCAST,MULTICAST> mtu 1500 state DOWN qlen 1000
+    inet6 2001:db8::1/32 scope global tentative
+       valid_lft forever preferred_lft forever
+```
+
+Note that the global address `2001:db8::1/32` is still configured on the
+interface, while the link-local address `fe80::e61d:2dff:fe45:a9f1/64` was
+flushed.
+
+To make this option the default for all the netdevices on the system upon boot
+set `net.ipv6.conf.all.keep_addr_on_down=1` in the [sysctl configuration
+files][3].
 
 #### Bridge Layer 3 Configuration
 
@@ -132,6 +181,34 @@ To add routes with multiple nexthops, run:
 $ ip route add 192.168.5.0/24 nexthop via 192.168.0.2 dev sw1p1 weight 1 nexthop via 192.168.1.1 dev sw1p1 weight 1
 ```
 
+#### IPv6 ECMP Routes
+
+Unlike IPv4, the kernel allows one to add and remove individual nexthops
+without the need to delete the entire ECMP route and re-add it with a
+modified nexthop configuration.
+
+To add an ECMP route, run:
+
+```
+$ ip -6 route add 2001:db81::/32 \
+	nexthop via fe80::e61d:2dff:fea5:f341 dev sw1p1 \
+	nexthop via fe80::e61d:2dff:fea5:f365 dev sw1p2
+$ ip -6 route show 2001:db81::/32
+2001:db81::/32 metric 1024
+        nexthop via fe80::e61d:2dff:fea5:f341 dev sw1p1 weight 1 offload
+        nexthop via fe80::e61d:2dff:fea5:f365 dev sw1p2 weight 1 offload
+```
+
+To delete the first nexthop, run:
+
+```
+$ ip -6 route del 2001:db81::/32 nexthop via fe80::e61d:2dff:fea5:f341 dev sw1p1
+$ ip -6 route show 2001:db81::/32
+2001:db81::/32 via fe80::e61d:2dff:fea5:f365 dev sw1p2 metric 1024 offload pref medium
+```
+
+Alternatively, another nexthop can be added to the route.
+
 **Note:** Currently, maximum number of supported nexthops in `mlxsw_spectrum` driver is 32.
 
 **Note:** Currently, the `weight` values are ignored in `mlxsw_spectrum` driver.
@@ -180,6 +257,24 @@ the [sysctl configuration files][3].
 **Note:** The above isn't reflected to the device in kernel versions
 prior to 4.11.
 
+**Note:** The mlxsw driver currently does not support this functionality
+in IPv6.
+
+IPv6 Source-Specific Routing
+----------------------------
+
+The kernel supports [IPv6 source-specific routing][4], which allows
+packets to be forwarded according to the destination _and_ source
+addresses. In case a packet matches two routes matching the destination
+address without one being more specific than the other, then it is
+possible to use the route with the most specific source prefix to route
+the packet.
+
+However, without resorting to ACLs, the ASIC performs routing solely
+based on the destination address. Therefore, upon the insertion of
+source-specific routes the [abort mechanism](#abort-mechanism) is
+invoked and forwarding is performed by the kernel.
+
 Abort Mechanism
 ---------------
 
@@ -206,3 +301,4 @@ about routing setup in Linux.
 [1]: https://www.kernel.org/doc/Documentation/networking/ip-sysctl.txt
 [2]: http://linux-ip.net/html/routing-intro.html
 [3]: https://www.freedesktop.org/software/systemd/man/sysctl.d.html
+[4]: https://en.wikipedia.org/wiki/Source-specific_routing
