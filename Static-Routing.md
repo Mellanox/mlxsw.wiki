@@ -136,6 +136,10 @@ $ ip route add 192.168.5.0/24 nexthop via 192.168.0.2 dev sw1p1 weight 1 nexthop
 
 **Note:** Currently, the `weight` values are ignored in `mlxsw_spectrum` driver.
 
+**Note:** Since kernel 4.14 the `offload` indication is reported on a
+per-nexthop basis and a matching `iproute2` version is required in order
+to display it.
+
 #### `linkdown` Nexthops
 
 By default, when the carrier of a netdevice goes down, the routing
@@ -145,9 +149,9 @@ marked using the `linkdown` flag. For example:
 
 ```
 $ ip route show 192.168.100.0/24
-192.168.100.0/24 offload
-        nexthop via 192.168.0.1  dev sw1p17 weight 1 linkdown
-        nexthop via 192.168.1.1  dev sw1p18 weight 1
+192.168.100.0/24
+        nexthop via 192.168.0.1  dev sw1p17 weight 1 offload linkdown
+        nexthop via 192.168.1.1  dev sw1p18 weight 1 offload
 ```
 
 It's possible to make the kernel exclude such nexthops from its ECMP
@@ -164,9 +168,9 @@ listeners in user space:
 
 ```
 $ ip route show 192.168.100.0/24
-192.168.100.0/24 offload
+192.168.100.0/24
         nexthop via 192.168.0.1  dev sw1p17 weight 1 dead linkdown
-        nexthop via 192.168.1.1  dev sw1p18 weight 1
+        nexthop via 192.168.1.1  dev sw1p18 weight 1 offload
 ```
 
 To make this option the default for all the netdevices on the system
