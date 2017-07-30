@@ -66,6 +66,7 @@ from the underlying hardware.
 | 4.11           | tc-flower offload, enhanced L3 offload, packet sampling                |
 | 4.12           | tc-vlan offload, VRFs, ACL activity and stats dumping, OVS offload     |
 | 4.13           | Match on TCP flags, firmware flashing, trap action, port module info   |
+| 4.14           | IPv6 unicast router                                                    |
 
 #### Known Issues
 
