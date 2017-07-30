@@ -10,6 +10,7 @@
 5. [Bridge Port Configuration](#bridge-port-configuration)
 6. [Forwarding Database Configuration](#forwarding-database-configuration)
 7. [Multicast Database Configuration](#multicast-database-configuration)
+    1. [Multicast Querier](#multicast-querier)
 8. [Spanning Tree Protocol Configuration](#spanning-tree-protocol-configuration)
 9. [Further Resources](#further-resources)
 
@@ -411,6 +412,34 @@ $ ip link set dev <brdev> type bridge mcast_hash_max 8192
 **Note:** The max hash value must be a power of 2 (e.g. 128, 256), with the
 maximum being 8192.
 
+#### Multicast Querier
+
+As explained in the previous section, multicast is enabled in the Linux
+bridge by default. It is therefore important that a multicast querier
+will be present in the network.
+
+If a querier is not available on the network, it is possible to
+configure the Linux bridge to act as a multicast querier:
+
+```
+$ ip link set dev <brdev> type bridge mcast_querier 1
+```
+
+IGMP queries are sent with source IP 0.0.0.0 by default, but it is
+possible to send queries using the bridge's IP address instead:
+
+```
+$ ip link set dev <brdev> type bridge mcast_query_use_ifaddr 1
+```
+
+In IPv6 environments, it is especially important to have a querier
+present on the network where MLD snooping is performed. In case MLD
+queries are not sent, MDB records for [Solicited-Node multicast
+addresses][2] will expire and neighbour discovery will fail.
+
+**Note:** In case the bridge is VLAN-aware, only untagged general
+queries will be sent.
+
 Spanning Tree Protocol Configuration
 ------------------------------------
 
@@ -430,3 +459,4 @@ Further Resources
 2. man ip
 
 [1]: https://en.wikipedia.org/wiki/IEEE_802.1Q
+[2]: https://en.wikipedia.org/wiki/Solicited-node_multicast_address
