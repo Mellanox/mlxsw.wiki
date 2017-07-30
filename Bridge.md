@@ -399,7 +399,7 @@ dev br0 port sw1p6 grp 239.255.1.3 temp vid 1
 Multicast bridging is enabled by default. To disable it, run:
 
 ```
-$ echo 0 > /sys/class/net/<brdev>/bridge/multicast_snooping
+$ ip link set dev <brdev> type bridge mcast_snooping 0
 ```
 
 To change the maximum number of supported MDB entries, run:
