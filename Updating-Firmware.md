@@ -1,15 +1,59 @@
 ##### Table of Contents
-1. [Mellanox Firmware Tools (MFT)](#mellanox-firmware-tools-mft)
-2. [Getting the Firmware](#getting-the-firmware)
-3. [Updating Firmware](#updating-firmware)
-4. [Future Plans](#future-plans)
-5. [Further Resources](#further-resources)
+1. [In-Driver Firmware Flashing](#in-driver-firmware-flashing)
+2. [External Tool Firmware Flashing](#external-tool-firmware-flashing)
+  1. [Mellanox Firmware Tools (`MFT`)](#mellanox-firmware-tools-mft)
+  2. [Getting the Firmware](#getting-the-firmware)
+  3. [Updating Firmware](#updating-firmware)
+3. [Further Resources](#further-resources)
 
-Mellanox Firmware Tools (MFT)
------------------------------
+In-Driver Firmware Flashing
+---------------------------
 
-Firmware update is performed using the `MFT` software package. The latest
-version of `MFT` is available [here][1].
+Since kernel version 4.13 and firmware version `13.1420.122`, firmware
+flashing is supported from within the `mlxsw` driver. The supported
+firmware version is packaged in the `linux-firmware` package, relieving
+the user from the need to flash the firmware himself and synchronize
+between the kernel and firmware versions.
+
+The `linux-firmware` package is based on the [`linux-firmware`][2]
+repository and contains the kernel-required firmware binaries, which can
+be found under the `/lib/firmware/mellanox` directory in most
+distributions given the `linux-firmware` package is sufficiently up to
+date.
+
+To check the current firmware version, run:
+
+```
+$ ethtool -i <DEV>
+```
+
+Where `DEV` is some switch port interface.
+
+There are two ways to flash a firmware using the `mlxsw` driver:
+ - Upon driver initialization, the current firmware version used by the
+   device is validated against the minimum version supported by the
+   driver. If the current version is older, the driver will flash the
+   newer firmware.
+ - Using `ethtool`, via the `ethtool -f <DEV> <firmware>` command
+   where the firmware file is a relative path to the `/lib/firmware`
+   directory and `DEV` is some switch port interface.
+
+Both ways require a full reboot for changes to take effect.
+
+Note that in-driver firmware flashing requires both the firmware and the
+kernel to be in a sufficiently up to date version, and if either the
+kernel is older than 4.13 or the firmware is older than `13.1420.122`,
+in-driver firmware flashing will fail.
+
+External Tool Firmware Flashing
+-------------------------------
+
+In case it is not possible to use in-driver firmware flashing, the `MFT`
+software package should be used instead.
+
+#### Mellanox Firmware Tools (`MFT`)
+
+The latest version of `MFT` is available [here][1].
 
 To install `MFT`, run:
 
@@ -44,15 +88,14 @@ MST devices:
 
 **Note:** `MFT` needs to be re-installed following every kernel update.
 
-Getting the Firmware
---------------------
+#### Getting the Firmware
 
-The firmware is packed in a tarball together with the [installation files][3],
-as an `*.mfa` file. In addition, firmware files are available separately
-[here][4]. It's advisable to always use the latest available version.
+The `MFT` capable firmware is packed in a tarball together with the
+[installation files][3], as an `*.mfa` file. In addition, firmware files
+are available separately [here][4]. It is  advisable to always use the
+latest available version.
 
-Updating Firmware
------------------
+#### Updating Firmware
 
 To update the firmware, `mlxfwmanager` utility from the `MFT` package may be used:
 
@@ -64,14 +107,6 @@ Where `mlxsw_spectrum-13.1100.0064.mfa` is the firmware file described in the
 previous section.
 
 **Note:** The changes take effect following reboot.
-
-Future Plans
-------------
-
-We intend to deprecate the aforementioned method in the upcoming months and
-instead make the driver load the correct firmware automatically during
-initialization. Firmware files and updates will be available via the
-[`linux-firmware` repository][2].
 
 Further Resources
 -----------------
