@@ -1,9 +1,9 @@
 ##### Table of Contents
 1. [In-Driver Firmware Flashing](#in-driver-firmware-flashing)
 2. [External Tool Firmware Flashing](#external-tool-firmware-flashing)
-  1. [Mellanox Firmware Tools (`MFT`)](#mellanox-firmware-tools-mft)
-  2. [Getting the Firmware](#getting-the-firmware)
-  3. [Updating Firmware](#updating-firmware)
+    1. [Mellanox Firmware Tools (`MFT`)](#mellanox-firmware-tools-mft)
+    2. [Getting the Firmware](#getting-the-firmware)
+    3. [Updating Firmware](#updating-firmware)
 3. [Further Resources](#further-resources)
 
 In-Driver Firmware Flashing
