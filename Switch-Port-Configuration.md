@@ -15,7 +15,8 @@
 7. [Port Splitting](#port-splitting)
     1. [Splitting](#splitting)
     2. [Unsplitting](#unsplitting)
-8. [Further Resources](#further-resources)
+8. [Port Module Information](#port-module-information)
+9. [Further Resources](#further-resources)
 
 Port Identification
 -------------------
@@ -359,6 +360,46 @@ $ devlink port unsplit pci/0000:03:00.0/62
 The handle `DEV/PORT_INDEX` of any of the split ports can be used when
 unsplitting. The `unsplit` command re-spawns both previously present front
 panel ports: `sw1p1` and `sw1p2`.
+
+Port Module Information
+-----------------------
+
+In order to access the SFP+/QSFP internal EEPROM info, use the `ethtool -m`
+command. For example:
+
+```
+$ ethtool -m sw1p7
+Identifier                                : 0x0d (QSFP+)
+Extended identifier                       : 0x00
+Extended identifier description           : 1.5W max. Power consumption
+Extended identifier description           : No CDR in TX, No CDR in RX
+Extended identifier description           : High Power Class (> 3.5 W) not enabled
+Connector                                 : 0x23 (No separable connector)
+Transceiver codes                         : 0x88 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+Transceiver type                          : 40G Ethernet: 40G Base-CR4
+Transceiver type                          : 100G Ethernet: 100G Base-CR4 or 25G Base-CR CA-L
+Encoding                                  : 0x00 (unspecified)
+BR, Nominal                               : 25500Mbps
+Rate identifier                           : 0x00
+Length (SMF,km)                           : 0km
+Length (OM3 50um)                         : 0m
+Length (OM2 50um)                         : 0m
+Length (OM1 62.5um)                       : 0m
+Length (Copper or Active cable)           : 1m
+Transmitter technology                    : 0xa0 (Copper cable unequalized)
+Attenuation at 2.5GHz                     : 2db
+Attenuation at 5.0GHz                     : 3db
+Attenuation at 7.0GHz                     : 4db
+Attenuation at 12.9GHz                    : 7db
+Vendor name                               : Mellanox
+Vendor OUI                                : 00:02:c9
+Vendor PN                                 : MCP1600-E00A
+Vendor rev                                : A2
+Vendor SN                                 : MT1526VS05742
+Revision Compliance                       : SFF-8636 Rev 1.5
+Module temperature                        : 0.00 degrees C / 32.00 degrees F
+Module voltage                            : 0.0000 V
+```
 
 Further Resources
 -----------------
