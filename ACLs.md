@@ -79,6 +79,18 @@ To see the list of inserted rules, run:
 $ tc filter show dev enp3s0np1 root
 ```
 
+In order to observe the following statistics:
+
+* Packets
+* Bytes
+* Last used time
+
+Which are maintained on a per rule basis, add the `-s` flag:
+
+```
+$ tc -s filter show dev enp3s0np1 root
+```
+
 ##### More Examples
 
 ```
