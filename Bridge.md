@@ -416,7 +416,7 @@ maximum being 8192.
 
 As explained in the previous section, multicast is enabled in the Linux
 bridge by default. It is therefore important that a multicast querier
-will be present in the network.
+will be present on the network.
 
 If a querier is not available on the network, it is possible to
 configure the Linux bridge to act as a multicast querier:
