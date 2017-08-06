@@ -66,10 +66,10 @@ To update to a newer Fedora kernel, use the [`dnf`][8] tool, which is
 the package manager used in the Fedora project. It allows managing and
 updating different packages, including the kernel.
 
-To update the kernel, run:
+To update the entire system including the kernel, run:
 
 ```
-$ dnf update kernel
+$ dnf --refresh update
 $ reboot
 ```
 
@@ -98,10 +98,11 @@ needed:
 $ dnf config-manager --add-repo=http://alt.fedoraproject.org/pub/alt/rawhide-kernel-nodebug/fedora-rawhide-kernel-nodebug.repo
 ```
 
-Then, run the following commands to update to the Rawhide kernel:
+Then, run the following commands to update the entire system including
+the kernel which will be taken from the Rawhide repository:
 
 ```
-$ dnf update kernel
+$ dnf --refresh update
 $ reboot
 ```
 
