@@ -40,8 +40,8 @@ Set a default route in each table to prevent lookup from leaking into
 other tables:
 
 ```
-$ ip route add table 10 unreachable default
-$ ip route add table 20 unreachable default
+$ ip [-6] route add table 10 unreachable default
+$ ip [-6] route add table 20 unreachable default
 ```
 
 **Note:** This is mainly important for packets forwarded by the kernel.
@@ -72,7 +72,7 @@ automatically moved to the VRF's table from the local and main tables,
 respectively:
 
 ```
-$ ip route show table 10 dev sw1p3
+$ ip [-6] route show table 10 dev sw1p3
 broadcast 192.168.100.0  proto kernel  scope link  src 192.168.100.1
 192.168.100.0/24  proto kernel  scope link  src 192.168.100.1 offload
 local 192.168.100.1  proto kernel  scope host  src 192.168.100.1
@@ -87,7 +87,7 @@ first undergo a lookup in the local table and in case of a miss in the
 main table as well.
 
 ```
-$ ip rule show
+$ ip [-6] rule show
 0:      from all lookup local
 32766:  from all lookup main
 32767:  from all lookup default
@@ -99,7 +99,7 @@ devices to the VRF's table:
 
 ```
 $ ip link add name vrf-blue type vrf table 10
-$ ip rule show
+$ ip [-6] rule show
 0:      from all lookup local
 1000:   from all lookup [l3mdev-table]
 32766:  from all lookup main
@@ -115,9 +115,9 @@ It's thus recommended to change the order of the default rules, so that
 the rule for the local table is just before the main table:
 
 ```
-$ ip rule add pref 32765 table local
-$ ip rule del pref 0
-$ ip rule show
+$ ip [-6] rule add pref 32765 table local
+$ ip [-6] rule del pref 0
+$ ip [-6] rule show
 1000:   from all lookup [l3mdev-table]
 32765:  from all lookup local
 32766:  from all lookup main
