@@ -36,25 +36,29 @@ $ tc qdisc add dev enp3s0np1 handle 1: root prio
 
 #### Supported Keys
 
-* protocol (ethertype)
-* src_mac
-* dst_mac
-* src_ip (both IPv4 and IPv6)
-* dst_ip (both IPv4 and IPv6)
-* ip_proto ("tcp" and "udp")
-* src_port
-* dst_port
-* vlan_prio
-* vlan_id
+* protocol (ethertype) [4.11]
+* src_mac [4.11]
+* dst_mac [4.11]
+* src_ip (both IPv4 and IPv6) [4.11]
+* dst_ip (both IPv4 and IPv6) [4.11]
+* ip_proto ("tcp" and "udp") [4.11]
+* src_port [4.11]
+* dst_port [4.11]
+* vlan_prio [4.12]
+* vlan_id [4.12]
+* tcp_flags [4.13]
+* ip_ttl [4.14]
+* ip_tos [4.14]
 
 **Note:** Packets that arrive without 802.1q TCI or only priority-tagged are assigned bridge PVID by
 the hardware.  Thus a flower match on vlan_id of PVID will match untagged packets as well.
 
 #### Supported Actions
 
-* action drop
-* mirred egress redirect (forward)
-* action vlan modify
+* action drop [4.11]
+* mirred egress redirect (forward) [4.11]
+* action vlan modify [4.12]
+* trap [4.13]
 
 **Note:** Packets that arrive without 802.1q TCI or only priority-tagged are assigned bridge PVID by
 the hardware.  Thus a "vlan modify" to a non-PVID tag apparently pushes a VLAN tag on such packet,
