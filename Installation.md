@@ -11,7 +11,8 @@ installation is also possible. This document describes both
 methods.
 
 **Note:** Installing with PXE uninstalls ONIE, which might be required by
-other operating systems. Re-installing ONIE is not supported.
+other operating systems. In case you need to re-install ONIE please
+contact Mellanox global support.
 
 ##### Table of Contents
 1. [Getting the Installation Files](#getting-the-installation-files)
