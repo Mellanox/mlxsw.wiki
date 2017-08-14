@@ -2,7 +2,8 @@
 1. [TC flower](#tc-flower)
     1. [Supported Keys](#supported-keys)
     2. [Supported Actions](#supported-actions)
-    3. [Example Usage](#example-usage)
+    3. [Drop Action Example Usage](#drop-action-example-usage)
+    4. [Trap Action Example Usage](#trap-action-example-usage)
 2. [Further Resources](#further-resources)
 
 TC flower
@@ -65,7 +66,7 @@ the hardware.  Thus a "vlan modify" to a non-PVID tag apparently pushes a VLAN t
 and likewise "vlan modify" to a PVID tag pops it.  That's unlike the software pipeline, where "vlan
 modify" is only meaningful on packets that already are 802.1q-tagged.
 
-#### Example Usage
+#### Drop Action Example Usage
 
 ```
 $ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw src_ip fe01::1 action drop
@@ -94,6 +95,21 @@ Which are maintained on a per rule basis, add the `-s` flag:
 ```
 $ tc -s filter show dev enp3s0np1 root
 ```
+#### Trap Action Example Usage
+
+```
+$ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw src_ip fe01::1 action trap
+```
+
+This adds a rule with priority `2` matching every IPv6 packet with source
+address `fe01::1`. Selected action is `trap`. Note the `skip_sw` keyword that
+instructs TC to skip the insertion of the rule to the kernel's datapath,
+only in HW. If this keyword is omitted, the rule will be inserted
+in both kernel and HW.
+
+This rule insertion instructs hardware to send matched packets to kernel.
+Kernel then may do further analysis. They appear as they come from
+device `enp3s0np1`.
 
 ##### More Examples
 
