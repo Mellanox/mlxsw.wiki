@@ -74,9 +74,9 @@ $ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw s
 
 This adds a rule with priority `2` matching every IPv6 packet with source
 address `fe01::1`. Selected action is `drop`. Note the `skip_sw` keyword that
-instructs TC to skip the insertion of the rule to the kernel's datapath,
-only in HW. If this keyword is omitted, the rule will be inserted
-in both kernel and HW.
+instructs TC to skip the insertion of the rule to the kernel's datapath.
+If this keyword is omitted, the rule will be inserted in both kernel and
+HW.
 
 To see the list of inserted rules, run:
 
@@ -103,9 +103,9 @@ $ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw s
 
 This adds a rule with priority `2` matching every IPv6 packet with source
 address `fe01::1`. Selected action is `trap`. Note the `skip_sw` keyword that
-instructs TC to skip the insertion of the rule to the kernel's datapath,
-only in HW. If this keyword is omitted, the rule will be inserted
-in both kernel and HW.
+instructs TC to skip the insertion of the rule to the kernel's datapath.
+If this keyword is omitted, the rule will be inserted in both kernel and
+HW.
 
 This rule insertion instructs hardware to send matched packets to kernel.
 Kernel then may do further analysis. They appear as they come from
