@@ -11,8 +11,7 @@ installation is also possible. This document describes both
 methods.
 
 **Note:** Installing with PXE uninstalls ONIE, which might be required by
-other operating systems. In case you need to re-install ONIE please
-contact Mellanox global support.
+other operating systems.
 
 ##### Table of Contents
 1. [Getting the Installation Files](#getting-the-installation-files)
@@ -26,7 +25,10 @@ contact Mellanox global support.
     2. [Performing the Installation](#performing-the-installation-1)
 5. [Post Installation Steps (Ubuntu only)](#post-installation-steps-ubuntu-only)
 6. [Customizing the Installation](#customizing-the-installation)
-7. [Troubleshooting](#troubleshooting)
+7. [Installing ONIE](#installing-onie)
+    1. [Using PXE](#using-pxe)
+    2. [Using a USB drive](#using-a-usb-drive)
+8. [Troubleshooting](#troubleshooting)
     1. [Automatic Module Loading](#automatic-module-loading)
 
 Getting the Installation Files
@@ -237,6 +239,51 @@ different package selection by using [mock][11] and [pungi][12] as explained in
 Creating an ONIE-compatible installer from an ISO image is explained in
 [ONIE's Github repository][14].
 
+Installing ONIE
+---------------
+
+To install ONIE on the switch you might need to access the BIOS (Ctrl+b)
+and change the boot order. In case the BIOS is password-protected,
+please contact Mellanox global support.
+
+For both methods described below you will need the ONIE installation
+files which are available [here][17]. Version `r5.0.1410` is used as an
+example.
+
+Further information regarding ONIE installation can be found in ONIE's
+official documentation located [here][19].
+
+#### Using PXE
+
+Copy the following files to the appropriate place on the PXE server:
+
+```
+mlnx_x86-r5.0.1410.vmlinuz
+recovery-x86_64-mlnx_x86-r5.0.1410.initrd
+```
+
+Create the following PXE label on the server:
+
+```
+LABEL ONIE_r5.0.1410
+	KERNEL /mlnx_x86-r5.0.1410.vmlinuz
+	APPEND /recovery-x86_64-mlnx_x86-r5.0.1410.initrd panic=10 noexec=off console=ttyS0,115200n8 ramdisk_size=1048576 root=/dev/ram boot_reason=embed install_url=file:///lib/onie/onie-updater boot_env=recovery acpi_enforce_resources=no nmi_watchdog=0
+```
+
+Make sure the switch is configured to boot from PXE, reboot it and choose
+the `ONIE_r5.0.1410` label in the PXE menu.
+
+#### Using a USB drive
+
+Copy the ISO file (e.g., `onie-recovery-x86_64-mlnx_x86-r5.0.1410.iso`)
+to a USB drive. On Linux systems this can be done using the `dd`
+utility. On Windows, an application such as [this one][18] is needed.
+
+Connect the USB drive to the switch, make sure the switch is configured
+to boot from the USB drive and reboot the switch. When the ONIE menu is
+presented choose the `ONIE: Embed ONIE` option to install ONIE on the
+switch.
+
 Troubleshooting
 ---------------
 
@@ -276,3 +323,6 @@ $ dracut -f --add-drivers mlxsw_spectrum /boot/initramfs-$(uname -r).img
 [14]: https://github.com/opencomputeproject/onie/blob/master/contrib/debian-iso/README.md
 [15]: https://help.ubuntu.com/lts/installation-guide/armhf/apbs02.html
 [16]: https://help.ubuntu.com/community/Repositories/CommandLine
+[17]: http://switchdev.mellanox.com/onie/
+[18]: https://rufus.akeo.ie/
+[19]: https://opencomputeproject.github.io/onie/design-spec/x86_recovery.html
