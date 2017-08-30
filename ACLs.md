@@ -4,7 +4,7 @@
     2. [Supported Actions](#supported-actions)
     3. [Drop Action Example Usage](#drop-action-example-usage)
     4. [Trap Action Example Usage](#trap-action-example-usage)
-    5. [Multi-table/Multi-chain Support](#multi-table-multi-chain-support)
+    5. [Multi-table/Multi-chain Support](#multi-tablemulti-chain-support)
     6. [More Examples](#more-examples)
 2. [Further Resources](#further-resources)
 
