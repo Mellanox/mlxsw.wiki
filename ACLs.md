@@ -41,10 +41,8 @@ The benefit of clsact qdisc is that it can be used not only for insertion
 of ingress rules, but also egress rules.
 
 The rest of the examples here will use the ingress qdisc. To see couple
-of examples using clsact qdisc, please see
-the [More Examples](#more-examples) section.
-
-```
+of examples using clsact qdisc, please see the [More
+Examples](#more-examples) section.
 
 #### Supported Keys
 
