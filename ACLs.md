@@ -24,17 +24,26 @@ bond, vlan) or the management port.
 **Note:** Offloading is for now only supported for netdevs which are
 bridged or have IPv4 address assigned.
 
-In order to prepare for addition of ingress flower rules, add the ingress
-qdisc to `enp3s0np1`, run:
+In order to prepare for addition of flower rules, either add the ingress
+qdisc or clsact qdisc to `enp3s0np1`:
 
 ```
-$ tc qdisc add dev enp3s0np1 handle ffff: ingress
+$ tc qdisc add dev enp3s0np1 ingress
 ```
 
-And for egress, run:
+or:
 
 ```
-$ tc qdisc add dev enp3s0np1 handle 1: root prio
+$ tc qdisc add dev enp3s0np1 clsact
+```
+
+The benefit of clsact qdisc is that it can be used not only for insertion
+of ingress rules, but also egress rules.
+
+The rest of the examples here will use the ingress qdisc. To see couple
+of examples using clsact qdisc, please see
+the [More Examples](#more-examples) section.
+
 ```
 
 #### Supported Keys
@@ -138,6 +147,13 @@ $ tc filter add dev enp3s0np1 parent ffff: protocol ip pref 20 flower skip_sw ds
 $ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 10 flower skip_sw dst_ip fe01::3 ip_proto tcp dst_port 3333 action drop
 $ tc filter add dev enp3s0np1 parent ffff: protocol 802.1q flower vlan_id 95 skip_sw action drop
 $ tc filter add dev enp3s0np1 parent ffff: protocol all flower action vlan modify id 85
+```
+
+Using clsact qdisc:
+
+```
+$ tc filter add dev enp3s0np1 ingress protocol ip pref 10 flower skip_sw dst_ip 192.168.101.1 action trap
+$ tc filter add dev enp3s0np1 egress protocol ip pref 10 flower skip_sw dst_ip 192.168.101.3 action drop
 ```
 
 Further Resources
