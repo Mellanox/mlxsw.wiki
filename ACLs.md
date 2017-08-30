@@ -136,7 +136,9 @@ is omitted, the default chain 0 is assumed. Chain 0 is also the chain
 that always gets processed first. If we want other chains to be
 processed, we have to use "goto chain" action:
 
+```
 $ tc filter add dev enp3s0np1 parent ffff: protocol ip pref 10 flower skip_sw dst_ip 192.168.101.1 action goto chain 100
+```
 
 #### More Examples
 
