@@ -4,6 +4,7 @@
     2. [Supported Actions](#supported-actions)
     3. [Drop Action Example Usage](#drop-action-example-usage)
     4. [Trap Action Example Usage](#trap-action-example-usage)
+    5. [Multi-table/Multi-chain Support](#multi-table-multi-chain-support)
 2. [Further Resources](#further-resources)
 
 TC flower
@@ -110,6 +111,24 @@ HW.
 This rule insertion instructs hardware to send matched packets to kernel.
 Kernel then may do further analysis. They appear as they come from
 device `enp3s0np1`.
+
+#### Multi-table/Multi-chain Support
+
+TC rules (filters) are put together into chains in order according to
+priority (pref). Each chain can be looked at as a table of rules.
+
+To insert a rule into a specific chain, one has to use the "chain" option:
+
+```
+$ tc filter add dev enp3s0np1 parent ffff: protocol ip chain 100 pref 10 flower skip_sw dst_ip 192.168.101.1 action drop
+```
+
+In this example, we added the rule into chain 100. If the chain option
+is omitted, the default chain 0 is assumed. Chain 0 is also the chain
+that always gets processed first. If we want other chains to be
+processed, we have to use "goto chain" action:
+
+$ tc filter add dev enp3s0np1 parent ffff: protocol ip pref 10 flower skip_sw dst_ip 192.168.101.1 action goto chain 100
 
 ##### More Examples
 
