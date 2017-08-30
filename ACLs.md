@@ -5,6 +5,7 @@
     3. [Drop Action Example Usage](#drop-action-example-usage)
     4. [Trap Action Example Usage](#trap-action-example-usage)
     5. [Multi-table/Multi-chain Support](#multi-table-multi-chain-support)
+    6. [More Examples](#more-examples)
 2. [Further Resources](#further-resources)
 
 TC flower
@@ -130,7 +131,7 @@ processed, we have to use "goto chain" action:
 
 $ tc filter add dev enp3s0np1 parent ffff: protocol ip pref 10 flower skip_sw dst_ip 192.168.101.1 action goto chain 100
 
-##### More Examples
+#### More Examples
 
 ```
 $ tc filter add dev enp3s0np1 parent ffff: protocol ip pref 20 flower skip_sw dst_mac f4:52:14:10:df:92 action mirred egress redirect dev enp3s0np19
