@@ -170,13 +170,7 @@ port.
 $ bridge vlan show dev sw1p5
 port    vlan ids
 sw1p5    1 PVID Egress Untagged
-
-sw1p5    1 PVID Egress Untagged
 ```
-
-The first line is the configuration present on the software bridge, while the
-second one is the one present in hardware. Ideally, both should be identical.
-
 The `PVID` flag indicates that VLAN `1` is the PVID VLAN, which means any
 untagged packet coming through this bridge port gets tagged with VID `1`.
 
@@ -191,11 +185,7 @@ $ bridge vlan show dev sw1p5
 port    vlan ids
 sw1p5    1 PVID Egress Untagged
          20
-
-sw1p5    1 PVID Egress Untagged
-         20
 ```
-
 To allow packets with VID `20` to be bridged between `sw1p5` and `sw1p6`, VID
 `20` needs to be configured on `sw1p6` as well. Run:
 
@@ -218,9 +208,6 @@ $ bridge vlan show dev sw1p5
 port    vlan ids
 sw1p5    1 Egress Untagged
          20 PVID
-
-sw1p5    1 Egress Untagged
-         20 PVID
 ```
 
 The `PVID` flag is removed from VID `1`, as there can only be one `PVID` per
@@ -233,9 +220,6 @@ packets from entering the bridge through the port.
 $ bridge vlan add vid 20 dev sw1p5
 $ bridge vlan show dev sw1p5
 port    vlan ids
-sw1p5    1 Egress Untagged
-         20
-
 sw1p5    1 Egress Untagged
          20
 ```
@@ -268,21 +252,14 @@ device's `vlan_filtering` value (taken from `man bridge`):
 
 * Learning: Controls whether a given port learns MAC addresses from
 received traffic or not. By default this flag is on.
-* Learning sync: Controls whether a given port syncs MAC addresses
-learned on device port to bridge FDB. By default this flag is on.
 * Flooding: Controls whether a given port floods unicast traffic for
 which there is no FDB entry. By default this flag is on.
 
 To toggle off all of the above attributes, run:
 
 ```
-$ bridge link set dev sw1p5 learning off learning_sync off flood off self
+$ bridge link set dev sw1p5 learning off flood off
 ```
-
-By default, whenever using the `bridge` command, the `master` flag is set, but in
-this case the `self` flag is used which indicates that the
-configured settings should be set on the specified device instead of the
-software bridge.
 
 Forwarding Database Configuration
 ---------------------------------
@@ -290,8 +267,8 @@ Forwarding Database Configuration
 Assume we have the following configuration:
 
 ```
-      sw1p5    1 PVID Egress Untagged            sw1p6    1 PVID Egress Untagged
-               10                           br0           10
+      sw1p7    1 PVID Egress Untagged            sw1p8    1 PVID Egress Untagged
+                                            br0
                                          +------+
                         +----------------+switch+-----------------+
                         |                +------+                 |
@@ -303,7 +280,7 @@ Assume we have the following configuration:
                         |                                         |
            +------------------------+                +------------------------+
            |          HostA         |                |          HostB         |
-           | MAC: e4:1d:2d:16:30:91 |                | MAC: e4:1d:2d:0a:56:b1 |
+           | MAC: e4:1d:2d:a5:f0:4a |                | MAC: e4:1d:2d:a5:f1:7e |
            +------------------------+                +------------------------+
 ```
 
@@ -311,57 +288,62 @@ And that both hosts are communicating using both of the configured VLANs. To
 dump the FDB per port, run:
 
 ```
-$ bridge fdb show brport sw1p5
-e4:1d:2d:45:a9:f5 vlan 1 master br0 permanent
-e4:1d:2d:16:30:91 vlan 10 master br0 offload 
-e4:1d:2d:45:a9:f5 vlan 10 master br0 permanent
-e4:1d:2d:16:30:91 vlan 1 master br0 offload 
-e4:1d:2d:45:a9:f5 master br0 permanent
-e4:1d:2d:16:30:91 vlan 10 self 
-e4:1d:2d:16:30:91 vlan 1 self 
+$ bridge fdb show brport sw1p8
+e4:1d:2d:46:13:f3 vlan 1 master br0 permanent
+e4:1d:2d:a5:f1:7e vlan 1 extern_learn offload master br0
+e4:1d:2d:46:13:f3 master br0 permanent
+33:33:00:00:00:01 self permanent
+33:33:00:00:00:02 self permanent
+01:00:5e:00:00:01 self permanent
+33:33:ff:46:13:f3 self permanent
+33:33:ff:00:00:00 self permanent
 ```
 
 Or per bridge:
 
 ```
 $ bridge fdb show br br0
-e4:1d:2d:45:a9:f5 dev sw1p5 vlan 1 master br0 permanent
-e4:1d:2d:16:30:91 dev sw1p5 vlan 10 master br0 offload 
-e4:1d:2d:45:a9:f5 dev sw1p5 vlan 10 master br0 permanent
-e4:1d:2d:16:30:91 dev sw1p5 vlan 1 master br0 offload 
-e4:1d:2d:45:a9:f5 dev sw1p5 master br0 permanent
-e4:1d:2d:16:30:91 dev sw1p5 vlan 10 self 
-e4:1d:2d:16:30:91 dev sw1p5 vlan 1 self 
-e4:1d:2d:0a:56:b1 dev sw1p6 vlan 1 master br0 offload 
-e4:1d:2d:45:a9:f7 dev sw1p6 vlan 1 master br0 permanent
-e4:1d:2d:0a:56:b1 dev sw1p6 vlan 10 master br0 offload 
-e4:1d:2d:45:a9:f7 dev sw1p6 vlan 10 master br0 permanent
-e4:1d:2d:45:a9:f7 dev sw1p6 master br0 permanent
-e4:1d:2d:0a:56:b1 dev sw1p6 vlan 1 self 
-e4:1d:2d:0a:56:b1 dev sw1p6 vlan 10 self 
+e4:1d:2d:a5:f0:4a dev sw1p7 vlan 1 extern_learn offload master br0
+e4:1d:2d:46:13:f1 dev sw1p7 master br0 permanent
+e4:1d:2d:46:13:f1 dev sw1p7 vlan 1 master br0 permanent
+33:33:00:00:00:01 dev sw1p7 self permanent
+33:33:00:00:00:02 dev sw1p7 self permanent
+01:00:5e:00:00:01 dev sw1p7 self permanent
+33:33:ff:46:13:f1 dev sw1p7 self permanent
+33:33:ff:00:00:00 dev sw1p7 self permanent
+e4:1d:2d:46:13:f3 dev sw1p8 vlan 1 master br0 permanent
+e4:1d:2d:a5:f1:7e dev sw1p8 vlan 1 extern_learn offload master br0
+e4:1d:2d:46:13:f3 dev sw1p8 master br0 permanent
+33:33:00:00:00:01 dev sw1p8 self permanent
+33:33:00:00:00:02 dev sw1p8 self permanent
+01:00:5e:00:00:01 dev sw1p8 self permanent
+33:33:ff:46:13:f3 dev sw1p8 self permanent
+33:33:ff:00:00:00 dev sw1p8 self permanent
 33:33:00:00:00:01 dev br0 self permanent
+33:33:00:00:00:02 dev br0 self permanent
 01:00:5e:00:00:01 dev br0 self permanent
-33:33:ff:26:0c:50 dev br0 self permanent
+33:33:ff:46:13:f1 dev br0 self permanent
+33:33:ff:00:00:00 dev br0 self permanent
 ```
 
-The entries marked with the `self` flag are entries that are present in the
-ASIC's FDB. Entries marked with the `offload` flag are those present in the software
-bridge's FDB but were learned by the ASIC. Unless `learning_sync` is set to
-`0`, then the `self` and `offload` entries should be identical.
+Entries marked with the `offload` flag are are present in the ASIC's
+FDB. Entries marked with the `extern_learn` were learned by an external
+entity such as the ASIC, as opposed to those learned by the bridge
+driver.
 
 According to the configured aging time the entries become aged-out and removed
-from both the hardware and software FDB.
+from both the FDB.
 
 To manually add a static FDB entry, run:
 
 ```
-$ bridge fdb add aa:bb:cc:dd:ee:ff dev sw1p5 self vlan 1
+$ bridge fdb add aa:bb:cc:dd:ee:ff dev sw1p7 master vlan 1
 ```
 
 And to delete it, run:
 
 ```
-$ bridge fdb del aa:bb:cc:dd:ee:ff dev sw1p5 self vlan 1
+$ bridge fdb del aa:bb:cc:dd:ee:ff dev sw1p7 master vlan 1
 ```
 
 Multicast Database Configuration
