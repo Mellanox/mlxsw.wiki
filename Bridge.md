@@ -327,9 +327,9 @@ e4:1d:2d:46:13:f3 dev sw1p8 master br0 permanent
 ```
 
 Entries marked with the `offload` flag are are present in the ASIC's
-FDB. Entries marked with the `extern_learn` were learned by an external
-entity such as the ASIC, as opposed to those learned by the bridge
-driver.
+FDB. Entries marked with the `extern_learn` flag were learned by an
+external entity such as the ASIC, as opposed to those learned by the
+bridge driver.
 
 According to the configured aging time the entries become aged-out and removed
 from both the FDB.
