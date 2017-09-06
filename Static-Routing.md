@@ -145,7 +145,7 @@ To list the routes, run:
 ```
 $ ip route
 192.168.0.0/24 dev sw1p1  proto kernel  scope link  src 192.168.0.1 offload
-192.168.1.0/24 dev sw1p1  proto kernel  scope link  src 192.168.1.1 offload
+192.168.1.0/24 dev sw1p2  proto kernel  scope link  src 192.168.1.1 offload
 192.168.2.0/24 via 192.168.0.2 dev sw1p1 offload
 192.168.3.0/24 via 192.168.1.2 dev sw1p2 offload
 ```
