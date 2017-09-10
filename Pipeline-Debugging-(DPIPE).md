@@ -5,14 +5,14 @@ DPIPE's (Pipeline Debug) model which is used in order to provide visibility
 into the offloading process.
 
 ##### Table of Contents
-1. [DPIPE Model](#DPIPE-model)
+1. [DPIPE Model](#dpipe-model)
     1. [Header](#header)
     2. [Table](#table)
     3. [Entry](#entry)
 2. [Examples](#examples)
-    1. [ERIF table](#ERIF-table)
-    2. [IPv4 host table](#IPv4-host-table)
-    3. [IPv6 host table](#IPv6-host-table)
+    1. [ERIF table](#erif-table)
+    2. [IPv4 host table](#ipv4-host-table)
+    3. [IPv6 host table](#ipv6-host-table)
     4. [Adjacency table](#adjacency-table)
 5. [Further Resources](#further-resources)
 
