@@ -28,6 +28,7 @@ other operating systems.
 7. [Installing ONIE](#installing-onie)
     1. [Using PXE](#using-pxe)
     2. [Using a USB drive](#using-a-usb-drive)
+    3. [Using kexec](#using-kexec)
 8. [Troubleshooting](#troubleshooting)
     1. [Automatic Module Loading](#automatic-module-loading)
 
@@ -283,6 +284,23 @@ Connect the USB drive to the switch, make sure the switch is configured
 to boot from the USB drive and reboot the switch. When the ONIE menu is
 presented choose the `ONIE: Embed ONIE` option to install ONIE on the
 switch.
+
+#### Using kexec
+
+In case you are currently running Linux with kexec tools, booting into the
+recovery image directly from the current operating system might also be
+possible.
+
+Download the ISO file to the switch, and issue the following commands:
+
+```
+mkdir -p /mnt/cdrom
+mount -o loop onie-recovery-x86_64-mlnx_x86-r5.0.1410.iso /mnt/cdrom
+kexec -l /mnt/cdrom/vmlinuz --initrd=/mnt/cdrom/initrd.xz --command-line "console=tty0 console=ttyS0,115200n8 boot_env=recovery boot_reason=embed install_url=file:///lib/onie/onie-updater"
+kexec -e
+```
+
+This should now reinstall ONIE.
 
 Troubleshooting
 ---------------
