@@ -79,6 +79,14 @@ The following is a list of known issues that will be resolved in future releases
 3. ACL key size. It's not possible to specify rules that match on L2
    fields and a complete IPv6 header.
 4. ECMP size. 32 nexthops are currently supported.
+5. L2 multicast (Fixes queued for 4.15):
+    1. When multicast snooping is disabled:
+        1. MDB entries are still in use.
+        2. `mcast_flood` flag is ignored.
+    2. When multicast snooping is enabled:
+        1. Packets that hit an MDB entry will not be sent to ports that
+	   are makred as multicast router ports unless they are also
+           part of the MDB entry.
 
 [1]: https://www.kernel.org/doc/Documentation/networking/switchdev.txt
 [2]: http://www.mellanox.com/page/products_dyn?product_family=251&mtag=sn2000
