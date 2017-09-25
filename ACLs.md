@@ -3,9 +3,10 @@
     1. [Supported Keys](#supported-keys)
     2. [Supported Actions](#supported-actions)
     3. [Drop Action Example Usage](#drop-action-example-usage)
-    4. [Trap Action Example Usage](#trap-action-example-usage)
-    5. [Multi-table/Multi-chain Support](#multi-tablemulti-chain-support)
-    6. [More Examples](#more-examples)
+    4. [Pass Action Example Usage](#pass-action-example-usage)
+    5. [Trap Action Example Usage](#trap-action-example-usage)
+    6. [Multi-table/Multi-chain Support](#multi-tablemulti-chain-support)
+    7. [More Examples](#more-examples)
 2. [Further Resources](#further-resources)
 
 TC flower
@@ -65,10 +66,12 @@ the hardware.  Thus a flower match on vlan_id of PVID will match untagged packet
 
 #### Supported Actions
 
-* action drop [4.11]
+* drop [4.11]
 * mirred egress redirect (forward) [4.11]
-* action vlan modify [4.12]
+* vlan modify [4.12]
 * trap [4.13]
+* goto chain [4.14]
+* pass [4.15]
 
 **Note:** Packets that arrive without 802.1q TCI or only priority-tagged are assigned bridge PVID by
 the hardware.  Thus a "vlan modify" to a non-PVID tag apparently pushes a VLAN tag on such packet,
@@ -104,6 +107,17 @@ Which are maintained on a per rule basis, add the `-s` flag:
 ```
 $ tc -s filter show dev enp3s0np1 root
 ```
+
+#### Pass Action Example Usage
+
+```
+$ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw src_ip fe01::1 action pass
+```
+
+This adds a rule with priority `2` matching every IPv6 packet with source
+address `fe01::1`. Selected action is `pass`. The result is that matching
+packets are accepted and processing of further filters is avoided.
+
 #### Trap Action Example Usage
 
 ```
@@ -111,10 +125,7 @@ $ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw s
 ```
 
 This adds a rule with priority `2` matching every IPv6 packet with source
-address `fe01::1`. Selected action is `trap`. Note the `skip_sw` keyword that
-instructs TC to skip the insertion of the rule to the kernel's datapath.
-If this keyword is omitted, the rule will be inserted in both kernel and
-HW.
+address `fe01::1`. Selected action is `trap`.
 
 This rule insertion instructs hardware to send matched packets to kernel.
 Kernel then may do further analysis. They appear as they come from
