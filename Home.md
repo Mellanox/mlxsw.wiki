@@ -67,6 +67,7 @@ from the underlying hardware.
 | 4.12           | tc-vlan offload, VRFs, ACL activity and stats dumping, OVS offload     |
 | 4.13           | Match on TCP flags, firmware flashing, trap action, port module info   |
 | 4.14           | IPv6 unicast router, match on IP TTL and TOS, tc-multichain offload, GRE tunnels |
+| 4.15           | IPv4 multicast router                                                  |
 
 #### Known Issues
 
