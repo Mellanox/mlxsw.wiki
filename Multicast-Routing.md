@@ -1,0 +1,71 @@
+##### Table of Contents
+1. [Multicast Routing In Linux Kernel](#multicast-routing-in-linux-kernel)
+2. [Multicast Routing with Spectrum
+   Hardware](#multicast-routing-with-spectrum-hardware)
+3. [Dynamic Routing](#dynamic-routing)
+4. [Further Resources](#further-resources)
+
+Multicast Routing In Linux Kernel
+---------------------------------
+
+Multicast routing configuration in Linux is done via the [`mroute`][1] socket,
+similarly to the [BSD multicast routing API][2]. Currently, there is no
+`netlink` interface nor standard command line interface for creating new
+Multicast Forwarding Cache (MFC) entries, and users who are interested in adding
+static MFC entries (other than dynamic entires inserted by a multicast routing
+daemon) have to use the `mroute` interface directly.
+
+Using the `mroute` socket, a user can add MFC entries, configure interfaces to
+be multicast forwarding and get multicast notifications from the kernel.
+Multicast router daemons use this interface to manipulate the kernel routing
+table.
+
+To list the current MFC entries in the kernel, the `ip` tool can be used:
+
+```
+$ ip mroute
+(0.0.0.0, 239.255.0.1)           Iif: sw1p7      Oifs: sw1p7 t_br0 sw1p4  State: resolved offload
+(192.168.1.1, 239.255.0.1)       Iif: sw1p7      Oifs: sw1p6 sw1p4 sw1p2  State: resolved offload
+```
+
+Multicast Routing with Spectrum Hardware
+----------------------------------------
+
+Since kernel version 4.15, the `mlxsw` driver supports offloading of L3
+IPv4 multicast routes to the Spectrum ASIC. In a similar fashion to
+[unicast case](Static-Routing), the `ip` tool indicates whether an MFC
+entry is currently offloaded or not using the `offload` keyword.
+
+If a failure is encountered (for example, due to lack of resources), the
+[abort mechanism](Static-Routing#abort-mechanism) is invoked and all the
+MFC entries are evacuated from the hardware and routing is performed by
+the kernel instead.
+
+Dynamic Routing
+---------------
+
+There are several daemons that implement specific multicast routing protocols.
+Any daemon that uses the kernel IPv4 multicast routing mechanism can be used
+with the `mlxsw` driver, for example:
+
+ * [pimd][3] - a daemon implementing the [PIM-SM][4] protocol.
+ * [FRRouting (FRR)][5] - IP routing protocol suite for Linux and Unix platforms
+   which includes, among others, daemon for the [PIM-SM][4] protocol.
+ * [mrouted][6] - An implementation of the [DVMRP][7] protocol for Linux & BSD.
+
+Further Resources
+-----------------
+
+1. [Multicast Routing Code in the Linux Kernel][1]
+2. [freeBSD multicast API man page][2]
+3. [LNST][8] - The Linux Network Stack Test (LNST) has a Python module for the
+   `mroute` API.
+
+[1]: http://www.linuxjournal.com/article/6070
+[2]: https://www.freebsd.org/cgi/man.cgi?query=multicast&sektion=4&manpath=FreeBSD+5.2-RELEASE
+[3]: https://github.com/troglobit/pimd
+[4]: https://en.wikipedia.org/wiki/Protocol_Independent_Multicast
+[5]: https://frrouting.org/
+[6]: https://github.com/troglobit/mrouted
+[7]: https://en.wikipedia.org/wiki/Distance_Vector_Multicast_Routing_Protocol
+[8]: https://github.com/jpirko/lnst

@@ -22,6 +22,7 @@
 * [[Static Routing]]
 * [[Virtual Routing and Forwarding (VRF)]]
 * [[Tunneling|L3 Tunneling]]
+* [[Multicast Routing]]
 
 **Debugging**
 * [[Hardware Messages Monitoring]]
