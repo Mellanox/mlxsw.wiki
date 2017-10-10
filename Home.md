@@ -64,8 +64,8 @@ from the underlying hardware.
 | 4.9            | Extended ethtool support, HW stats query via iproute                   |
 | 4.10           | SwitchIB support, I2C support, CPU policer                             |
 | 4.11           | tc-flower offload, enhanced L3 offload, packet sampling                |
-| 4.12           | tc-vlan offload, VRFs, ACL activity and stats dumping, OVS offload     |
-| 4.13           | Match on TCP flags, firmware flashing, trap action, port module info   |
+| [4.12](4.12-Release-notes) | tc-vlan offload, VRFs, ACL activity and stats dumping, OVS offload     |
+| [4.13](4.13-Release-notes) | Match on TCP flags, firmware flashing, trap action, port module info   |
 | 4.14           | IPv6 unicast router, match on IP TTL and TOS, tc-multichain offload, GRE tunnels |
 | 4.15           | IPv4 multicast router                                                  |
 
