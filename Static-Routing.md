@@ -209,10 +209,6 @@ $ ip -6 route show 2001:db81::/32
 
 Alternatively, another nexthop can be added to the route.
 
-**Note:** Currently, maximum number of supported nexthops in `mlxsw_spectrum` driver is 32.
-
-**Note:** Currently, the `weight` values are ignored in `mlxsw_spectrum` driver.
-
 **Note:** Since kernel 4.14 the `offload` indication is reported on a
 per-nexthop basis and a matching `iproute2` version is required in order
 to display it.

@@ -67,7 +67,7 @@ from the underlying hardware.
 | [4.12](4.12-Release-notes) | tc-vlan offload, VRFs, ACL activity and stats dumping, OVS offload     |
 | [4.13](4.13-Release-notes) | Match on TCP flags, firmware flashing, trap action, port module info   |
 | 4.14           | IPv6 unicast router, match on IP TTL and TOS, tc-multichain offload, GRE tunnels |
-| 4.15           | IPv4 multicast router                                                  |
+| 4.15           | IPv4 multicast router, IPv4 non-equal-cost multi-path                  |
 
 #### Known Issues
 
@@ -79,7 +79,7 @@ The following is a list of known issues that will be resolved in future releases
 4.7-rc3).
 3. ACL key size. It's not possible to specify rules that match on L2
    fields and a complete IPv6 header.
-4. ECMP size. 32 nexthops are currently supported.
+4. ~~ECMP size. 32 nexthops are currently supported~~ (Added in 4.15).
 5. ~~L2 multicast~~ (Fixed in 4.15):
     1. ~~When multicast snooping is disabled:~~
         1. ~~MDB entries are still in use.~~
