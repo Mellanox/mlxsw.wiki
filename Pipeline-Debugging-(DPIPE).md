@@ -199,27 +199,34 @@ sets the egress RIF and destination MAC of the packet. Example of a
 dump:
 
 ```
-$ devlink dpipe table dump pci/0000:03:00.0 name mlxsw_adj
-pci/0000:03:00.0:
-  index 0
+$ devlink dpipe table dump pci/0000:01:00.0 name mlxsw_adj
+pci/0000:01:00.0:
+  index 0 counter 8247263
   match_value:
-    type field_exact header mlxsw_meta field adj_index value 16384
+    type field_exact header mlxsw_meta field adj_index value 65536
+    type field_exact header mlxsw_meta field adj_size value 512
     type field_exact header mlxsw_meta field adj_hash_index value 0
   action_value:
-    type field_modify header ethernet field destination mac value e4:1d:2d:a5:f0:4a
-    type field_modify header mlxsw_meta field erif_port mapping ifindex mapping_value 703 value 1
+    type field_modify header ethernet field destination mac value e4:1d:2d:a5:f3:64
+    type field_modify header mlxsw_meta field erif_port mapping ifindex mapping_value 3 value 1
 
-  index 1
+  index 1 counter 81135
   match_value:
-    type field_exact header mlxsw_meta field adj_index value 16384
-    type field_exact header mlxsw_meta field adj_hash_index value 1
+    type field_exact header mlxsw_meta field adj_index value 65536
+    type field_exact header mlxsw_meta field adj_size value 512
+    type field_exact header mlxsw_meta field adj_hash_index value 507
   action_value:
-    type field_modify header ethernet field destination mac value e4:1d:2d:a5:f0:4b
-    type field_modify header mlxsw_meta field erif_port mapping ifindex mapping_value 705 value 2
+    type field_modify header ethernet field destination mac value e4:1d:2d:a5:f3:65
+    type field_modify header mlxsw_meta field erif_port mapping ifindex mapping_value 4 value 2
 ```
 
-The above example shows configuration with one ECMP group which contains two
-nexthops. The base index of the group is 16384 (16K).
+The above example shows configuration with one adjacency group which
+contains two nexthops. The first nexthop occupies 507 adjacency entries
+whereas the second one occupies the remaining 5 entries. This is because
+the nexthops were configured with weights of 100 to 1.
+
+**Note:** The adjacency group's size (`adj_size`) match parameter was
+added in kernel 4.15.
 
 Further Resources
 -----------------
