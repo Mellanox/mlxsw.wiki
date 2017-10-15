@@ -94,9 +94,9 @@ The `MFT` capable firmware is packed in a tarball together with the
 [installation files][3], as an `*.mfa` file. In addition, firmware files
 are available separately [here][4].
 
-Installations using kernel 4.11 and earlier should use firmware version
-`13.1302.120`, whereas kernel 4.12 based installations should use
-version `13.1302.122`.
+4.12+ kernel installations should use firmware matching the requirements of the
+kernel as listed in its [release notes](Home#mlxsw); Earlier versions should use
+firmware version `13.1302.120`.
 
 #### Updating Firmware
 
