@@ -199,8 +199,8 @@ sets the egress RIF and destination MAC of the packet. Example of a
 dump:
 
 ```
-$ devlink dpipe table dump pci/0000:01:00.0 name mlxsw_adj
-pci/0000:01:00.0:
+$ devlink dpipe table dump pci/0000:03:00.0 name mlxsw_adj
+pci/0000:03:00.0:
   index 0 counter 8247263
   match_value:
     type field_exact header mlxsw_meta field adj_index value 65536
