@@ -61,7 +61,7 @@ Examples](#more-examples) section.
 * ip_ttl [4.14]
 * ip_tos [4.14]
 
-**Note:** Packets that arrive without 802.1q TCI or which are only priority-tagged are assigned a bridge
+**Note:** Packets arriving without 802.1q TCI, or which are only priority-tagged, are assigned a bridge
 PVID by the hardware. Thus, a flower match on vlan_id of PVID will match untagged packets as well.
 
 #### Supported Actions
@@ -73,7 +73,7 @@ PVID by the hardware. Thus, a flower match on vlan_id of PVID will match untagge
 * goto chain [4.14]
 * pass [4.15]
 
-**Note:** Packets which arrive without 802.1q TCI or which are only priority-tagged, are assigned a bridge
+**Note:** Packets which arrive without 802.1q TCI, or which are only priority-tagged, are assigned a bridge
 PVID by the hardware. Thus, a "vlan modify" to a non-PVID tag apparently pushes a VLAN tag on such packet,
 and likewise "vlan modify" to a PVID tag pops it. That is unlike the software pipeline, where "vlan modify"
 is only meaningful on packets which are already 802.1q-tagged.
@@ -84,13 +84,13 @@ is only meaningful on packets which are already 802.1q-tagged.
 $ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw src_ip fe01::1 action drop
 ```
 
-This would add a rule with priority `2` matching every IPv6 packet with source
-address `fe01::1`. The selected action is `drop`. Note that the keyword `skip_sw`
+This would add a rule with priority `2` matching every IPv6 packet with the source
+address `fe01::1`. The selected action is `drop`. Note the parameter `skip_sw`
 which instructs TC to skip the insertion of the rule to the kernel's datapath.
-If this keyword is omitted, the rule will be inserted in both kernel and
+If this keyword is omitted, the rule will be inserted in both the kernel and
 HW.
 
-To see the list of inserted rules, run:
+To see a list of inserted rules, run:
 
 ```
 $ tc filter show dev enp3s0np1 root
@@ -114,8 +114,8 @@ $ tc -s filter show dev enp3s0np1 root
 $ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw src_ip fe01::1 action pass
 ```
 
-This adds a rule with priority `2` matching every IPv6 packet with source
-address `fe01::1`. Selected action is `pass`. The result is that matching
+This adds a rule with priority `2` matching every IPv6 packet with the source
+address `fe01::1`. The selected action is `pass`. The result is that matching
 packets are accepted and processing of further filters is avoided.
 
 #### Trap Action Example Usage
@@ -124,28 +124,28 @@ packets are accepted and processing of further filters is avoided.
 $ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw src_ip fe01::1 action trap
 ```
 
-This adds a rule with priority `2` matching every IPv6 packet with source
-address `fe01::1`. Selected action is `trap`.
+This adds a rule with priority `2` matching every IPv6 packet with the source
+address `fe01::1`. The selected action is `trap`.
 
-This rule insertion instructs hardware to send matched packets to kernel.
-Kernel then may do further analysis. They appear as they come from
-device `enp3s0np1`.
+This rule insertion instructs the hardware to send matched packets to 
+the kernel which may then perform further analysis on them. They appear 
+as if they come from device `enp3s0np1`.
 
 #### Multi-table/Multi-chain Support
 
 TC rules (filters) are put together into chains in order according to
 priority (pref). Each chain can be looked at as a table of rules.
 
-To insert a rule into a specific chain, one has to use the "chain" option:
+To insert a rule into a specific chain, one has to use the `chain` parameter:
 
 ```
 $ tc filter add dev enp3s0np1 parent ffff: protocol ip chain 100 pref 10 flower skip_sw dst_ip 192.168.101.1 action drop
 ```
 
-In this example, we added the rule into chain 100. If the chain option
-is omitted, the default chain 0 is assumed. Chain 0 is also the chain
-that always gets processed first. If we want other chains to be
-processed, we have to use "goto chain" action:
+In this example, we added the rule into `chain 100`. If the chain parameter
+is omitted, the default chain 0 is assumed. Chain 0 is also the chain which
+is always processed first. If we want other chains to be processed, we have
+to use the action `goto chain`:
 
 ```
 $ tc filter add dev enp3s0np1 parent ffff: protocol ip pref 10 flower skip_sw dst_ip 192.168.101.1 action goto chain 100
