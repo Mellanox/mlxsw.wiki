@@ -16,23 +16,23 @@ It is possible to offload TC flower rules with limited set of keys and
 actions to netdevs which represent `mlxsw` ports.
 
 Before configuring match rules on `enp3s0np1`, one must first create the
-queueing disciplines (qdiscs) to which the `flower` classifier will be
+queueing disciplines (qdiscs) to which the `flower` classifier is
 attached.
 
-**Note:** Offloading is not yet supported for soft-netdevs (e.g., bridge,
-bond, vlan) or the management port.
+**Note:** Offloading is not yet supported for soft-netdevs (e.g. bridge,
+bond, VLAN) or the management port.
 
-**Note:** Offloading is for now only supported for netdevs which are
-bridged or have IPv4 address assigned.
+**Note:** For now, offloading is only supported for netdevs which are
+bridged or have an IPv4 address assigned.
 
-In order to prepare for addition of flower rules, either add the ingress
-qdisc or clsact qdisc to `enp3s0np1`:
+In order to prepare for the addition of flower rules, either add the 
+ingress qdisc or clsact qdisc to `enp3s0np1`:
 
 ```
 $ tc qdisc add dev enp3s0np1 ingress
 ```
 
-or:
+Or:
 
 ```
 $ tc qdisc add dev enp3s0np1 clsact
@@ -41,8 +41,8 @@ $ tc qdisc add dev enp3s0np1 clsact
 The benefit of clsact qdisc is that it can be used not only for insertion
 of ingress rules, but also egress rules.
 
-The rest of the examples here will use the ingress qdisc. To see couple
-of examples using clsact qdisc, please see the [More
+The rest of the examples here use the ingress qdisc. To see more
+examples using clsact qdisc, please see the [More
 Examples](#more-examples) section.
 
 #### Supported Keys
@@ -61,8 +61,8 @@ Examples](#more-examples) section.
 * ip_ttl [4.14]
 * ip_tos [4.14]
 
-**Note:** Packets that arrive without 802.1q TCI or only priority-tagged are assigned bridge PVID by
-the hardware.  Thus a flower match on vlan_id of PVID will match untagged packets as well.
+**Note:** Packets that arrive without 802.1q TCI or which are only priority-tagged are assigned a bridge
+PVID by the hardware. Thus, a flower match on vlan_id of PVID will match untagged packets as well.
 
 #### Supported Actions
 
@@ -73,10 +73,10 @@ the hardware.  Thus a flower match on vlan_id of PVID will match untagged packet
 * goto chain [4.14]
 * pass [4.15]
 
-**Note:** Packets that arrive without 802.1q TCI or only priority-tagged are assigned bridge PVID by
-the hardware.  Thus a "vlan modify" to a non-PVID tag apparently pushes a VLAN tag on such packet,
-and likewise "vlan modify" to a PVID tag pops it.  That's unlike the software pipeline, where "vlan
-modify" is only meaningful on packets that already are 802.1q-tagged.
+**Note:** Packets which arrive without 802.1q TCI or which are only priority-tagged, are assigned a bridge
+PVID by the hardware. Thus, a "vlan modify" to a non-PVID tag apparently pushes a VLAN tag on such packet,
+and likewise "vlan modify" to a PVID tag pops it. That is unlike the software pipeline, where "vlan modify"
+is only meaningful on packets which are already 802.1q-tagged.
 
 #### Drop Action Example Usage
 
@@ -84,9 +84,9 @@ modify" is only meaningful on packets that already are 802.1q-tagged.
 $ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw src_ip fe01::1 action drop
 ```
 
-This adds a rule with priority `2` matching every IPv6 packet with source
-address `fe01::1`. Selected action is `drop`. Note the `skip_sw` keyword that
-instructs TC to skip the insertion of the rule to the kernel's datapath.
+This would add a rule with priority `2` matching every IPv6 packet with source
+address `fe01::1`. The selected action is `drop`. Note that the keyword `skip_sw`
+which instructs TC to skip the insertion of the rule to the kernel's datapath.
 If this keyword is omitted, the rule will be inserted in both kernel and
 HW.
 
