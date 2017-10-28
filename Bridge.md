@@ -18,13 +18,12 @@ VLAN-aware and VLAN-unaware Bridges
 -----------------------------------
 
 The [IEEE 802.1Q standard][1] defines two types of bridges:
-* VLAN-unaware bridge: A bridge that does not recognize VLAN-tagged frames.
-* VLAN-aware bridge: A bridge that recognizes frames with a VLAN tag and can
-insert or remove tag headers.
+* VLAN-unaware bridge - a bridge that does not recognize VLAN-tagged frames
+* VLAN-aware bridge - a bridge that recognizes frames with a VLAN tag and can
+insert or remove tag headers
 
-The Linux bridge is by default a VLAN-unaware bridge, but it can be
-configured to VLAN-aware as described in the [VLAN-aware Configuration
-section](#vlan-aware-configuration).
+The Linux bridge is by default a VLAN-unaware bridge, but that can be changed
+as described in the [VLAN-aware Configuration section](#vlan-aware-configuration).
 
 Bridge Device Configuration
 ---------------------------
@@ -36,7 +35,7 @@ $ ip link add name br0 type bridge
 ```
 
 By default, the bridge is VLAN-unaware (indicated by `vlan_filtering` being set
-to `0`:
+to `0`):
 
 ```
 $ ip -d link show dev br0
@@ -45,14 +44,14 @@ $ ip -d link show dev br0
     bridge forward_delay 1500 hello_time 200 max_age 2000 ageing_time 30000 stp_state 0 priority 32768 vlan_filtering 0 vlan_protocol 802.1Q addrgenmode eui64 
 ```
 
-The default aging time is 300 seconds. To change the aging time to 10 seconds,
-run:
+The default aging time is 300 seconds. To change the aging time to 10 
+seconds, run:
 
 ```
 $ ip link set dev br0 type bridge ageing_time 1000
 ```
 
-Aging time range: 10 - 1,000,000 seconds.
+Aging time range: 10-1,000,000 hundredth of a seconds.
 
 **Note:** The aging time in seconds is the value entered divided by 100.
 Therefore, in the example above 1000/100=10 seconds.
@@ -158,7 +157,7 @@ $ ip link set dev sw1p7 master br1
 RTNETLINK answers: Operation not permitted
 ```
 
-**Note:** Adding a non-switch port (e.g. The management port) to a bridge with
+**Note:** Adding a non-switch port (e.g. management port) to a bridge with
 switch ports is not supported.
 
 ###### VLAN Configuration
@@ -171,7 +170,7 @@ $ bridge vlan show dev sw1p5
 port    vlan ids
 sw1p5    1 PVID Egress Untagged
 ```
-The `PVID` flag indicates that VLAN `1` is the PVID VLAN, which means any
+The `PVID` flag indicates that VLAN `1` is the PVID VLAN, which means that any
 untagged packet coming through this bridge port gets tagged with VID `1`.
 
 Similarly, the `Egress Untagged` flag causes packets going out of the bridge
@@ -226,9 +225,9 @@ sw1p5    1 Egress Untagged
 
 ##### VLAN-unaware Bridge
 
-Unlike the VLAN-aware bridge it is possible to create multiple VLAN-unaware
-bridges and use them to bridge VLAN devices. This can be used, for example, to
-bridge two VLAN devices with different VIDs.
+Unlike the VLAN-aware bridge, it is possible to create multiple VLAN-unaware
+bridges and use them to bridge VLAN devices. This can be used, for example,
+to bridge two VLAN devices with different VIDs.
 
 ```
 $ ip link add link sw1p5 name sw1p5.30 type vlan id 30
@@ -250,9 +249,9 @@ Bridge Port Configuration
 The following bridge port attributes can be configured regardless of the bridge
 device's `vlan_filtering` value (taken from `man bridge`):
 
-* Learning: Controls whether a given port learns MAC addresses from
+* Learning - controls whether a given port learns MAC addresses from
 received traffic or not. By default this flag is on.
-* Flooding: Controls whether a given port floods unicast traffic for
+* Flooding - controls whether a given port floods unicast traffic for
 which there is no FDB entry. By default this flag is on.
 
 To toggle off all of the above attributes, run:
@@ -326,13 +325,13 @@ e4:1d:2d:46:13:f3 dev sw1p8 master br0 permanent
 33:33:ff:00:00:00 dev br0 self permanent
 ```
 
-Entries marked with the `offload` flag are are present in the ASIC's
+Entries marked with the `offload` flag are present in the ASIC's
 FDB. Entries marked with the `extern_learn` flag were learned by an
 external entity such as the ASIC, as opposed to those learned by the
 bridge driver.
 
-According to the configured aging time the entries become aged-out and removed
-from both the FDB.
+According to the configured aging time, the entries become aged-out 
+and removed from the FDB.
 
 To manually add a static FDB entry, run:
 
@@ -349,7 +348,7 @@ $ bridge fdb del aa:bb:cc:dd:ee:ff dev sw1p7 master vlan 1
 Multicast Database Configuration
 --------------------------------
 
-On each host connected to the switch, you may add a new route for the multicast
+On each host connected to the switch, you may add a new route for multicast
 traffic. Run:
 
 ```
@@ -397,8 +396,8 @@ maximum being 8192.
 #### Multicast Querier
 
 As explained in the previous section, multicast is enabled in the Linux
-bridge by default. It is therefore important that a multicast querier
-will be present on the network.
+bridge by default. It is therefore important for a multicast querier to
+be present on the network.
 
 If a querier is not available on the network, it is possible to
 configure the Linux bridge to act as a multicast querier:
@@ -408,19 +407,19 @@ $ ip link set dev <brdev> type bridge mcast_querier 1
 ```
 
 IGMP queries are sent with source IP 0.0.0.0 by default, but it is
-possible to send queries using the bridge's IP address instead:
+possible to send queries using the bridge's IP address instead. Run:
 
 ```
 $ ip link set dev <brdev> type bridge mcast_query_use_ifaddr 1
 ```
 
 In IPv6 environments, it is especially important to have a querier
-present on the network where MLD snooping is performed. In case MLD
+present on the network where MLD snooping is performed. If MLD
 queries are not sent, MDB records for [Solicited-Node multicast
-addresses][2] will expire and neighbour discovery will fail.
+addresses][2] expire and neighbour discovery fails.
 
-**Note:** In case the bridge is VLAN-aware, only untagged general
-queries will be sent.
+**Note:** If the bridge is VLAN-aware, only untagged general
+queries are sent.
 
 Spanning Tree Protocol Configuration
 ------------------------------------
