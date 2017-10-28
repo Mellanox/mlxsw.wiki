@@ -1,5 +1,5 @@
 ##### Table of Contents
-1. [TC flower](#tc-flower)
+1. [TC Flower](#tc-flower)
     1. [Supported Keys](#supported-keys)
     2. [Supported Actions](#supported-actions)
     3. [Drop Action Example Usage](#drop-action-example-usage)
@@ -9,7 +9,7 @@
     7. [More Examples](#more-examples)
 2. [Further Resources](#further-resources)
 
-TC flower
+TC Flower
 ---------
 
 It is possible to offload TC flower rules with limited set of keys and
