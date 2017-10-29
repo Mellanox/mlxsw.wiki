@@ -44,7 +44,7 @@ $ ip -d link show dev br0
     bridge forward_delay 1500 hello_time 200 max_age 2000 ageing_time 30000 stp_state 0 priority 32768 vlan_filtering 0 vlan_protocol 802.1Q addrgenmode eui64 
 ```
 
-The default aging time is 300 seconds. To change the aging time to 10 
+The default aging time is 300 seconds. To change the aging time to 10
 seconds, run:
 
 ```
@@ -330,7 +330,7 @@ FDB. Entries marked with the `extern_learn` flag were learned by an
 external entity such as the ASIC, as opposed to those learned by the
 bridge driver.
 
-According to the configured aging time, the entries become aged-out 
+According to the configured aging time, the entries become aged-out
 and removed from the FDB.
 
 To manually add a static FDB entry, run:

@@ -25,7 +25,7 @@ bond, VLAN) or the management port.
 **Note:** For now, offloading is only supported for netdevs which are
 bridged or have an IPv4 address assigned.
 
-In order to prepare for the addition of flower rules, either add the 
+In order to prepare for the addition of flower rules, either add the
 ingress qdisc or clsact qdisc to `enp3s0np1`:
 
 ```
@@ -127,8 +127,8 @@ $ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw s
 This adds a rule with priority `2` matching every IPv6 packet with the source
 address `fe01::1`. The selected action is `trap`.
 
-This rule insertion instructs the hardware to send matched packets to 
-the kernel which may then perform further analysis on them. They appear 
+This rule insertion instructs the hardware to send matched packets to
+the kernel which may then perform further analysis on them. They appear
 as if they come from device `enp3s0np1`.
 
 #### Multi-table/Multi-chain Support
