@@ -29,33 +29,19 @@ attached to.
 It is not supported for virtual devices (e.g., bridge, bond, vlan) or
 the management port.
 
-For ingress mirroring, add the ingress qdisc to `sw1p1`, run:
+A `clsact` qdisc can support mirroring of either the ingress or egress
+(or both) to another port. To add such a qdisc to `sw1p1` run:
 
 ```
-$ tc qdisc add dev sw1p1 handle ffff: ingress
+$ tc qdisc add dev sw1p1 clsact
 ```
 
-And for egress mirroring:
+To enable mirroring, attach the `matchall` classifier with action `mirred`
+to qdisc of `sw1p1`, specify whether mirroring ingress/egress and specify
+`sw1p2` as the destination port:
 
 ```
-$ tc qdisc add dev sw1p1 handle 1: root prio
-```
-
-To enable ingress mirroring, attach the `matchall` classifier with action
-`mirred` to the ingress qdisc of `sw1p1` and specify `sw1p2` as the destination
-port:
-
-```
-$ tc filter add dev sw1p1 parent ffff:			\
-        matchall skip_sw                        \
-        action mirred egress mirror             \
-        dev sw1p2
-```
-
-And to mirror packets egressing through `sw1p1` to `sw1p2`, run:
-
-```
-$ tc filter add dev sw1p1 parent 1:				\
+$ tc filter add dev sw1p1 (ingress|egress)	\
         matchall skip_sw                        \
         action mirred egress mirror             \
         dev sw1p2
@@ -64,8 +50,33 @@ $ tc filter add dev sw1p1 parent 1:				\
 The `skip_sw` flag indicates that mirroring should only take place in hardware.
 Therefore, packets going via slow path will only be mirrored once.
 
-It's possible to add more than one mirror target, in which case the original
-qdiscs can be used.
+It's possible to add more than one mirror target.
+
+**Note:** Prior to 4.14 an egress (e.g, prio) or ingress qdiscs were
+required for mirroring. Adding those for `sw1p1` was done via:
+
+```
+$ tc qdisc add dev sw1p1 handle ffff: ingress
+$ tc qdisc add dev sw1p1 handle 1: root prio
+```
+
+And attaching the `matchall` classifier was done for ingress:
+
+```
+$ tc filter add dev sw1p1 parent ffff:		\
+        matchall skip_sw                        \
+        action mirred egress mirror             \
+        dev sw1p2
+```
+
+And for egress:
+
+```
+$ tc filter add dev sw1p1 parent 1:				\
+        matchall skip_sw                        \
+        action mirred egress mirror             \
+        dev sw1p2
+```
 
 #### Listing Current Mirroring Entries
 
