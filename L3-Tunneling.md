@@ -18,9 +18,9 @@ See [[Static Routing]] for more details.
 
 #### Topology
 
-In abstract, the reason for an IP-in-IP tunnel is to connect two IP networks
-separated by another IP network. In the example here, the two domains to be
-connected are represented by two hosts with arbitrarily-chosen addresses
+In abstract, the reason to create an IP-in-IP tunnel is to connect two IP
+networks separated by another IP network. In the example here, the two domains
+to be connected are represented by two hosts with arbitrarily-chosen addresses
 192.168.1.33 resp. 192.168.2.33. The two hosts are each connected to a tunnel
 endpoint, addressed 1.2.3.4/31, that wraps up the host traffic and delivers it
 through a tunnel to the other endpoint. The encapsulated traffic travels over a
@@ -34,7 +34,7 @@ traffic, and the network where it flows underlay network.
 ```
 +--------------+         +--------------+
 |              |         |              |
-|     host     |         |     host     |
+|    host1     |         |    host2     |
 |              |         |              |
 | 192.168.1.33 |         | 192.168.2.33 |
 |      +       |         |      +       |
@@ -46,7 +46,7 @@ traffic, and the network where it flows underlay network.
 |      +       |         |      +       |   Overlay
 | 192.168.1.1  |         | 192.168.2.1  | - - - - - -
 |              |         |              |   Underlay
-|    switch    |         |    switch    |
+|   switch1    |         |   switch2    |
 |              |         |              |
 |   1.2.3.4    |         |   1.2.3.5    |
 |      +       |         |      +       |
@@ -63,11 +63,14 @@ The switch, as a tunneling gateway, naturally handles both overlay and underlay
 traffic. Both can be in the same VRF (possibly the default one), or each can be
 in a different VRF. See below for details of each of these configurations.
 
-To set up a tunnel, a tunnel device needs to be created, and a route directing
-traffic to that tunnel added. Currently only GRE netdevices are supported, and
-of those only a subset of possible configurations. See
-[below](#features-and-limitations) for the list of constraints that the tunnel
-needs to satisfy to be offloaded.
+Currently, mlxsw offloads GRE tunnels, but not all possible configurations are
+supported. See [below](#features-and-limitations) for the list of constraints
+that the tunnel needs to satisfy to be offloaded.
+
+Besides setting up a tunnel device, one needs to also have a local route
+matching tunnel local address, which is offloaded to decapsulate packets; and
+possibly one or more routes that direct traffic to the tunnel, which are
+offloaded to encapsulate packets.
 
 Overlay Configuration
 ---------------------
@@ -76,16 +79,27 @@ First, set up connection to local overlay network and route for tunneling of
 traffic destined for the remote overlay network (here, 192.168.2.0/24):
 
 ```
-host $ ip link set dev eth0 up
-host $ ip address add dev eth0 192.168.1.33/24
-host $ ip route add 192.168.2.0/24 via 192.168.1.1
+host1 $ ip link set dev eth0 up
+host1 $ ip address add dev eth0 192.168.1.33/24
+host1 $ ip route add 192.168.2.0/24 via 192.168.1.1
+```
+
+```
+host2 $ ip link set dev eth0 up
+host2 $ ip address add dev eth0 192.168.2.33/24
+host2 $ ip route add 192.168.1.0/24 via 192.168.2.1
 ```
 
 On the switch, set up the overlay interface accordingly:
 
 ```
-sw $ ip link set dev sw1p49 up
-sw $ ip address add dev sw1p49 192.168.1.1/24
+sw1 $ ip link set dev sw1p49 up
+sw1 $ ip address add dev sw1p49 192.168.1.1/24
+```
+
+```
+sw2 $ ip link set dev sw1p49 up
+sw2 $ ip address add dev sw1p49 192.168.2.1/24
 ```
 
 Tunnel Configuration
@@ -96,6 +110,11 @@ You need a GRE module in order to set up GRE tunnels:
 ```
 sw $ modprobe ip-gre
 ```
+
+There are two ways that GRE tunnel endpoint can be set up. Either overlay and
+underlay are each in a different VRF (which we call hierarchical configuration),
+or they share the same VRF (flat configuration). The following sections
+elaborate how to set up each of these options.
 
 #### Flat Configuration
 
@@ -113,38 +132,55 @@ In flat configuration, overlay and underlay traffic share the same VRF:
 First, set up the tunnel itself:
 
 ```
-sw $ ip tunnel add name g mode gre local 1.2.3.4 remote 1.2.3.5 tos inherit
-sw $ ip link set dev g up
-sw $ ip address add dev g 1.2.3.4/32
+sw1 $ ip tunnel add name g mode gre local 1.2.3.4 remote 1.2.3.5 tos inherit
+sw1 $ ip link set dev g up
+sw1 $ ip address add dev g 1.2.3.4/32
+```
+
+```
+sw2 $ ip tunnel add name g mode gre local 1.2.3.5 remote 1.2.3.4 tos inherit
+sw2 $ ip link set dev g up
+sw2 $ ip address add dev g 1.2.3.5/32
 ```
 
 Or, if you want to use GRE keys:
 
 ```
-sw $ ip tunnel add name g mode gre local 1.2.3.4 remote 1.2.3.5 tos inherit \
+sw1 $ ip tunnel add name g mode gre local 1.2.3.4 remote 1.2.3.5 tos inherit \
          key 123
 ```
 
 Or:
 
 ```
-sw $ ip tunnel add name g mode gre local 1.2.3.4 remote 1.2.3.5 tos inherit \
+sw1 $ ip tunnel add name g mode gre local 1.2.3.4 remote 1.2.3.5 tos inherit \
          ikey 456 okey 789
 ```
 
 Note that the tunnel remote address must be reachable from this node. E.g.:
 
 ```
-sw $ ip link set dev sw1p51 up
-sw $ ip address add dev sw1p51 192.168.99.1/24
-sw $ ip route add 1.2.3.5/32 via 192.168.99.2
+sw1 $ ip link set dev sw1p51 up
+sw1 $ ip address add dev sw1p51 192.168.99.1/24
+sw1 $ ip route add 1.2.3.5/32 via 192.168.99.2
+```
+
+```
+sw2 $ ip link set dev sw1p51 up
+sw2 $ ip address add dev sw1p51 192.168.99.2/24
+sw2 $ ip route add 1.2.3.4/32 via 192.168.99.1
 ```
 
 At this point, it's possible to direct traffic at the tunnel:
 
 ```
-sw $ ip route add 192.168.2.0/24 dev g
-sw $ ip route add 2001:db8:2::/56 dev g
+sw1 $ ip route add 192.168.2.0/24 dev g
+sw1 $ ip route add 2001:db8:2::/56 dev g
+```
+
+```
+sw2 $ ip route add 192.168.1.0/24 dev g
+sw2 $ ip route add 2001:db8:1::/56 dev g
 ```
 
 And verify that the individual routes have been offloaded:
@@ -164,6 +200,15 @@ This is similar in spirit to the flat configuration, however now the GRE
 netdevice has a bound device that selects a VRF to use for underlay traffic.
 Typically this would be a different VRF than the one with the GRE netdevice
 itself, but it doesn't have to be.
+
+**Note:** Bound devices are offloaded correctly only when their master is a VRF
+device. In that case, the bound device is only used to select the VRF to use for
+underlay traffic. Without a VRF, the bound device serves to actually select
+interface to egress encapsulated traffic through. That use is not recognized by
+mlxsw, a bound device is assumed to always just select an underlay VRF, even in
+cases when the bound device is not a member of a VRF. That's the reason we use a
+dummy device in this tutorial: it's the only device that makes sense as an
+anchor to select VRF.
 
 This is how the setting looks like:
 
@@ -194,22 +239,31 @@ sw $ ip link set dev ul up
 Next create a dummy device to use to select the underlay VRF:
 
 ```
-sw $ ip link add name d type dummy
-sw $ ip link set dev d master ul
-sw $ ip link set dev d up
-sw $ ip address add dev d 1.2.3.4/32
+sw1 $ ip link add name d type dummy
+sw1 $ ip link set dev d master ul
+sw1 $ ip link set dev d up
+sw1 $ ip address add dev d 1.2.3.4/32
 ```
 
-**Note:** In 4.14, it is important that the dummy device is moved to the right
-VRF before the first encap route is added. VRF changes after the initial offload
-will lead to traffic loss.
+```
+sw2 $ ip link add name d type dummy
+sw2 $ ip link set dev d master ul
+sw2 $ ip link set dev d up
+sw2 $ ip address add dev d 1.2.3.5/32
+```
 
 Now create a tunnel, using the dummy as a bound device:
 
 ```
-sw $ ip tunnel add name g mode gre local 1.2.3.4 remote 1.2.3.5 dev d tos inherit
-sw $ ip link set dev g master ol
-sw $ ip link set dev g up
+sw1 $ ip tunnel add name g mode gre local 1.2.3.4 remote 1.2.3.5 dev d tos inherit
+sw1 $ ip link set dev g master ol
+sw1 $ ip link set dev g up
+```
+
+```
+sw2 $ ip tunnel add name g mode gre local 1.2.3.5 remote 1.2.3.4 dev d tos inherit
+sw2 $ ip link set dev g master ol
+sw2 $ ip link set dev g up
 ```
 
 You can of course set input and/or output GRE key like in the case of flat
@@ -218,8 +272,13 @@ configuration.
 At this point, it's possible to direct traffic at the tunnel:
 
 ```
-sw $ ip route add vrf ol 192.168.2.0/24 dev g
-sw $ ip route add vrf ol 2001:db8:2::/56 dev g
+sw1 $ ip route add vrf ol 192.168.2.0/24 dev g
+sw1 $ ip route add vrf ol 2001:db8:2::/56 dev g
+```
+
+```
+sw2 $ ip route add vrf ol 192.168.1.0/24 dev g
+sw2 $ ip route add vrf ol 2001:db8:1::/56 dev g
 ```
 
 Also remember to put the ports that connect to overlay and underlay network to
@@ -230,8 +289,45 @@ sw $ ip link set dev sw1p49 master ol
 sw $ ip link set dev sw1p51 master ul
 ```
 
+Decap-only Tunnels
+------------------
+
+Tunnel decap is offloaded as soon as there is a local route matching the local
+address of a tunnel. However in slow path, if the decapsulated packets are to be
+forwarded to hosts, one of the following conditions needs to hold:
+
+- either there actually needs to be a corresponding route that would direct
+  traffic from those hosts to the tunnel device, i.e. an encapsulating route
+- or reverse path filtering needs to be disabled:
+    ```
+    sysctl -w net.ipv4.conf.all.rp_filter=0
+    ```
+- or the decapsulated traffic needs to be IPv6
+
+mlxsw ignores the rp_filter setting and offloads as if it were disabled. This
+might create a discrepancy between how slow path and fast path packets are
+processed.
+
+Another possibility to create a decap-only tunnel is to actually introduce the
+encapsulating routes, but set the bound device down. In that scenario, Linux
+(and mlxsw) doesn't forward encapsulated traffic, but the existence of the route
+makes the reverse path filtering work.
+
+Configuration Changes
+---------------------
+
+As of Linux 4.15, changes to configuration of tunnel netdevice, or its bound
+netdevice, lead to updates of switch ASIC configuration. If the configuration
+ends up not being offloadable, all impacted tunnels are moved to slow path.
+
+The opposite logic that would notice that a netdevice became eligible for
+offloading due to configuration changes is currently not implemented. What falls
+to slow path, stays there.
+
 Features and Limitations
 ------------------------
+
+#### In 4.15
 
 Only tunnels satisfying the following conditions are currently offloaded:
 
@@ -240,12 +336,23 @@ Only tunnels satisfying the following conditions are currently offloaded:
   currently not supported).
 - TTL and TOS shall both be `inherit` (note that the latter is not a default
   setting in Linux).
-- No two tunnels that share underlay will share local address (i.e. dispatch
-  based on tunnel key is not supported). Violating this rule leads to invocation
-  of abort mechanism (see [[Static Routing]]).
+- No two tunnels that share underlay VRF will share local address (i.e. dispatch
+  based on tunnel key is not supported).
 - Sequence numbers and checksumming shall not be used.
-- There shall be an encapsulating route, decap-only tunnels are currently not
-  supported.
+
+#### In 4.14
+
+All that are mentioned for 4.15, plus the following:
+
+- Forming encapsulating routes to two tunnels that have the same local address
+  and underlay VRF, leads to invocation of abort mechanism (see [[Static
+  Routing]]).
+- Nothings is offloaded until an encapsulating route is added. I.e. the
+  decap-only flow is not supported.
+- Changes to configuration done after the tunnel is offloaded are not reflected.
+  This can be worked around by removing and re-adding of all encapsulating
+  routes (at once, not one at a time).
+- State of bound device (up/down) is not reflected.
 
 The tunnel may have ikey and/or okey set, and if it has both, the two may
 differ.
