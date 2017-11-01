@@ -158,9 +158,6 @@ sw $ ip -6 route show dev g
 2001:db8:2::/56 metric 1024 offload pref medium
 ```
 
-**Note:** In 4.14, IPv6 routes as not marked as offloaded even though they
-actually are.
-
 #### Hierarchical Configuration
 
 This is similar in spirit to the flat configuration, however now the GRE
