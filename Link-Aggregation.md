@@ -196,7 +196,7 @@ switch$ ip link set dev br1 up
 port attributes can be configured for them.
 
 ```
-switch$ bridge link set dev team0 learning off learning_sync off flood off self
+switch$ bridge link set dev team0 learning off flood off
 ```
 
 For more information about these attributes please refer to the
