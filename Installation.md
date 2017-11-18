@@ -1,16 +1,15 @@
 The operating system shipped with the switch is either a [Fedora
 Remix][1] with a [Stable kernel][2], which tracks the `stable` tree or
-an out-of-the-box Ubuntu.  Refer to the [Installing a New Kernel
+an out-of-the-box Ubuntu. Please refer to the [Installing a New Kernel
 page](Installing-a-New-Kernel) for more information regarding kernel
 versioning. It is possible to use other Linux distributions, including
 unmodified Fedora, which is available [here][3].
 
-By default, the switch comes pre-installed with [ONIE][4], which "defines an
-open 'install environment' for bare metal network switches." However, [PXE][5]
-installation is also possible. This document describes both
-methods.
+By default, the switch comes pre-installed with [ONIE][4], which provides an
+open install environment for bare metal network switches. However, [PXE][5]
+installation is also possible. This document describes both methods.
 
-**Note:** Installing with PXE uninstalls ONIE, which might be required by
+**Note:** Installing using PXE uninstalls ONIE, which might be required by
 other operating systems.
 
 ##### Table of Contents
