@@ -35,13 +35,13 @@ Getting the Installation Files
 ------------------------------
 
 Both the Fedora Remix and Ubuntu installation tarballs are available
-[here][8]. The following files are included in the provided Fedora Remix
-/ Ubuntu tarballs:
+[here][8]. The following files are included in the provided Fedora Remix/Ubuntu
+tarballs:
 
 * The operating system ISO file
-* The operating system ONIE installer, if using ONIE
+* The operating system ONIE installer (if using ONIE)
 * An auto-install file ([kickstart][6] or [preseed][15] for Fedora Remix
-  and Ubuntu, respectively).
+  and Ubuntu, respectively)
 * A matching firmware file
 
 Default Credentials
@@ -71,7 +71,7 @@ To extract the contents from the ISO file, you must first mount it. Run:
 $ mount -o loop,ro -t iso9660 /path/file.iso /path/iso/directory
 ```
 
-Then copy the contents over to the HTTP server directory:
+Then copy the contents over to the HTTP server directory. Run:
 
 ```
 $ cp -r /path/iso/directory /path/http/server
@@ -85,7 +85,7 @@ Finally, edit the auto-install file to point to the HTTP server:
   `mirror/http/directory` values to point to the HTTP server and the
   directory within the server, respectively.
 
-**Note:** The ONIE installer assumes some things about the location and
+**Note:** The ONIE installer makes a few assumptions about the location and
 name of the auto-install. In the provided Fedora Remix ONIE package, it
 is assumed that the kickstart file is named `install-onie.ks` and that
 it is located in a directory called `ks`, placed next to the ONIE
@@ -98,7 +98,7 @@ installer. For example:
 ```
 
 And in the provided Ubuntu ONIE package, it is assumed that the file is named
-preseed.cfg and is located in directory called `preseed` placed next to the ONIE
+preseed.cfg and is located in a directory called `preseed` placed next to the ONIE
 installer. For example:
 
 ```
@@ -122,7 +122,7 @@ phase][9] is unnecessary:
  |                                                                            |
 ```
 
-In ONIE prompt type:
+In the ONIE prompt run the following:
 
 ```
 ONIE:/ # onie-nos-install http://server/provided-ONIE-installer.bin
@@ -155,7 +155,7 @@ However, [other methods][10] are possible.
 #### Preparing the Installation
 
 As with the ONIE installation, the extracted contents of the ISO file and the
-kickstart file (e.g. `install-pxe.ks`) should all be accessible via an HTTP
+kickstart file (e.g. `install-pxe.ks`) should all be accessible through an HTTP
 server.
 
 To extract the contents from the ISO file, first mount it. Run:
@@ -185,8 +185,8 @@ Next, edit the auto-install file to point to the HTTP server:
   `mirror/http/directory` values to point to the HTTP server and the
   directory within the server, respectively.
 
-Finally, add the following lines to the
-`/tftpboot/pxelinux.cfg/default` file on the PXE server:
+Finally, if using Fedora Remix, add the following lines to the file
+`/tftpboot/pxelinux.cfg/default` on the PXE server:
 
 ```
 LABEL MY_LABEL
@@ -194,7 +194,7 @@ LABEL MY_LABEL
         append initrd=directory/initrd.img inst.ks=http://server/path/install-pxe.ks console=ttyS0,115200n8 modprobe.blacklist=mlxsw_pci
 ```
 
-In case using Fedora Remix, or for Ubuntu:
+Or for Ubuntu:
 
 ```
 LABEL MY_LABEL
@@ -206,20 +206,20 @@ LABEL MY_LABEL
 
 Make sure network boot is enabled in the BIOS (Ctrl+b) and reboot the switch.
 Once up, select the recently configured PXE label (e.g. `MY_LABEL`) and the
-automated installation will then begin.
+automated installation should begin.
 
-Once done, the switch will reboot into the newly installed system.
+Once done, the switch reboots into the newly installed system.
 
-Post Installation Steps (Ubuntu only)
+Post Installation Steps (Ubuntu Only)
 -------------------------------------
 
-After the Ubuntu installation is complete, it's recommended to add
+After the Ubuntu installation is complete, it is recommended to add
 official Ubuntu repositories from which packages can be obtained. See
 [this page][16] for more details.
 
 The Ubuntu provided kernel and iproute2 packages might be older than the
 latest stable upstream counterparts. Therefore, if new features are
-required, it's recommended to update these packages. Please refer to
+required, it is recommended to update these packages. Please refer to
 [Installing a New Kernel page](Installing-a-New-Kernel) for more
 information.
 
@@ -243,11 +243,11 @@ Installing ONIE
 ---------------
 
 To install ONIE on the switch you might need to access the BIOS (Ctrl+b)
-and change the boot order. In case the BIOS is password-protected,
-please contact Mellanox global support.
+and change the boot order. If the BIOS is password-protected, please 
+contact Mellanox global support.
 
-For both methods described below you will need the ONIE installation
-files which are available [here][17]. Version `r5.0.1410` is used as an
+For both methods described below you need the ONIE installation files
+which are available [here][17]. Version `r5.0.1410` is used as an
 example.
 
 Further information regarding ONIE installation can be found in ONIE's
@@ -273,9 +273,9 @@ LABEL ONIE_r5.0.1410
 Make sure the switch is configured to boot from PXE, reboot it and choose
 the `ONIE_r5.0.1410` label in the PXE menu.
 
-#### Using a USB drive
+#### Using a USB Drive
 
-Copy the ISO file (e.g., `onie-recovery-x86_64-mlnx_x86-r5.0.1410.iso`)
+Copy the ISO file (e.g. `onie-recovery-x86_64-mlnx_x86-r5.0.1410.iso`)
 to a USB drive. On Linux systems this can be done using the `dd`
 utility. On Windows, an application such as [this one][18] is needed.
 
@@ -286,7 +286,7 @@ switch.
 
 #### Using kexec
 
-In case you are currently running Linux with kexec tools, booting into the
+If you are currently running Linux with kexec tools, booting into the
 recovery image directly from the current operating system might also be
 possible.
 
@@ -299,15 +299,15 @@ kexec -l /mnt/cdrom/vmlinuz --initrd=/mnt/cdrom/initrd.xz --command-line "consol
 kexec -e
 ```
 
-This should now reinstall ONIE.
+This should reinstall ONIE.
 
 Troubleshooting
 ---------------
 
 #### Automatic Module Loading
 
-If the driver is not loaded following a reboot, then it's possible the driver
-isn't included in the initramfs. To verify that, run:
+If the driver is not loaded following a reboot, then it is possible the driver
+is not included in the initramfs. To verify that, run:
 
 ```
 $ lsinitrd /boot/initramfs-$(uname -r).img | grep mlxsw
@@ -317,8 +317,8 @@ drwxr-xr-x   2 root     root            0 Feb  3 22:28 usr/lib/modules/4.7.0-0.r
 -rw-r--r--   1 root     root        18560 Feb  3 22:28 usr/lib/modules/4.7.0-0.rc4.git2.2.fc25.x86_64/kernel/drivers/net/ethernet/mellanox/mlxsw/mlxsw_switchx2.ko.xz
 ```
 
-If the output isn't similar to the above, then add the missing drivers to the
-initramfs. Assuming `mlxsw_spectrum` is missing:
+If the output is not similar to the above, then the missing drivers must be added
+to the initramfs. Assuming `mlxsw_spectrum` is missing, run:
 
 ```
 $ dracut -f --add-drivers mlxsw_spectrum /boot/initramfs-$(uname -r).img
