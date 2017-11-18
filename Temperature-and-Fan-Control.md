@@ -14,15 +14,16 @@ interface called [`hwmon`][1].
 
 `sysfs` files may be accessed directly to monitor temperature and control fans.
 
-Drivers that want to use the kernel sysfs interface, create a hwmon instance
+Drivers which want to use the kernel sysfs interface, create a `hwmon` instance
 under the /sys/class/hwmon/ directory. To check if a `hwmon` instance is of the
 `mlxsw` driver, run:
+
 ```
 $ cat /sys/class/hwmon/hwmon1/name 
 mlxsw
 ```
 
-To query the ASIC for current and highest temperature:
+To query the ASIC for current and highest temperature, run:
 
 ```
 $ cat /sys/class/hwmon/hwmon1/temp1_input 
@@ -54,7 +55,7 @@ $ cat /sys/class/hwmon/hwmon1/fan*_input
 10948
 ```
 
-Regulating the speed of a fan is done by altering the PWM value:
+Regulating the speed of a fan is done by altering the PWM value. For example:
 
 ```
 $ cat /sys/class/hwmon/hwmon1/pwm1 
@@ -91,8 +92,8 @@ temp1:        +38.0°C  (highest = +39.0°C)
 ```
 
 For automatic fan regulation, `fancontrol` (part of `lm_sensors`) may be used.
-However, the user first needs to create `/etc/fancontrol`. In order to generate it,
-it is recommended to use `pwmconfig`:
+However, the user must first create `/etc/fancontrol`. In order to generate it,
+it is recommended to use `pwmconfig`. Run:
 
 ```
 $ pwmconfig
