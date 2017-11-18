@@ -9,11 +9,11 @@
 In-Driver Firmware Flashing
 ---------------------------
 
-Since kernel version 4.13 and firmware version `13.1420.122`, firmware
-flashing is supported from within the `mlxsw` driver. The supported
+Firmware flashing is supported from within the `mlxsw` driver ever
+since kernel version 4.13 and firmware version `13.1420.122`. The supported
 firmware version is packaged in the `linux-firmware` package, relieving
-the user from the need to flash the firmware himself and synchronize
-between the kernel and firmware versions.
+users from the need to flash the firmware themselves and synchronize
+the kernel and firmware versions.
 
 The `linux-firmware` package is based on the [`linux-firmware`][2]
 repository and contains the kernel-required firmware binaries, which can
@@ -27,28 +27,28 @@ To check the current firmware version, run:
 $ ethtool -i <DEV>
 ```
 
-Where `DEV` is some switch port interface.
+Where `DEV` is any switch port interface.
 
 There are two ways to flash a firmware using the `mlxsw` driver:
  - Upon driver initialization, the current firmware version used by the
    device is validated against the minimum version supported by the
-   driver. If the current version is older, the driver will flash the
+   driver. If the current version is older, the driver flashes the
    newer firmware.
- - Using `ethtool`, via the `ethtool -f <DEV> <firmware>` command
+ - Using the `ethtool -f <DEV> <firmware>` command
    where the firmware file is a relative path to the `/lib/firmware`
    directory and `DEV` is some switch port interface.
 
-Both ways require a full reboot for changes to take effect.
+Both methods require a full reboot for changes to take effect.
 
 Note that in-driver firmware flashing requires both the firmware and the
-kernel to be in a sufficiently up to date version, and if either the
-kernel is older than 4.13 or the firmware is older than `13.1420.122`,
-in-driver firmware flashing will fail.
+kernel to be in a sufficiently up-to-date version, and if either the
+kernel or firmware versions are older than 4.13 or 13.1420.122 
+respectively, then in-driver firmware flashing fails.
 
 External Tool Firmware Flashing
 -------------------------------
 
-In case it is not possible to use in-driver firmware flashing, the `MFT`
+If it is not possible to use in-driver firmware flashing, `MFT`
 software package should be used instead.
 
 #### Mellanox Firmware Tools (`MFT`)
@@ -90,7 +90,7 @@ MST devices:
 
 #### Getting the Firmware
 
-The `MFT` capable firmware is packed in a tarball together with the
+`MFT` capable firmware is packed in a tarball together with the
 [installation files][3], as an `*.mfa` file. In addition, firmware files
 are available separately [here][4].
 
@@ -100,7 +100,7 @@ firmware version `13.1302.120`.
 
 #### Updating Firmware
 
-To update the firmware, `mlxfwmanager` utility from the `MFT` package may be used:
+To update the firmware, the utility `mlxfwmanager` from the `MFT` package may be used. Run:
 
 ```
 $ mlxfwmanager -d /dev/mst/mt52100_pciconf0 -i mlxsw_spectrum-13.1100.0064.mfa -u -f
@@ -109,7 +109,7 @@ $ mlxfwmanager -d /dev/mst/mt52100_pciconf0 -i mlxsw_spectrum-13.1100.0064.mfa -
 Where `mlxsw_spectrum-13.1100.0064.mfa` is the firmware file described in the
 previous section.
 
-**Note:** The changes take effect following reboot.
+**Note:** Changes take effect following reboot.
 
 Further Resources
 -----------------
