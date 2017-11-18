@@ -39,7 +39,7 @@ net-next reopens to collect content for the next (vX.Y+1) release.
 
 The "net" tree continues to collect fixes for the vX.Y content, and is fed back
 to Linus at regular (~weekly) intervals.  Meaning that the focus for "net" is on
-stabilization and bugfixes.
+stabilization and bug fixes.
 
 Finally, the vX.Y gets released, and the whole cycle starts over.
 ```
@@ -109,21 +109,21 @@ $ reboot
 Updating Ubuntu Kernel
 ----------------------
 
-The [Ubuntu kernel team][21] creates on a daily basis various [mainline
-kernel builds][23] packages that can be used to update the kernel on
-your Ubuntu machine. The various packages can be downloaded from
-[here][24], and installed according to the instructions [here][23].
+The [Ubuntu kernel team][21] creates various [mainline kernel builds][23] 
+packages on a daily basis which can be used to update the kernel on
+your Ubuntu machine. The various packages can be downloaded [here][24], 
+and installed according to the instructions found [here][23].
 
 Building Kernels From Source
 ----------------------------
 
 As mentioned above, bug fixes sent to the `net` tree are sent on a weekly basis
 to the `mainline` tree. However, if a critical bug is found and a fix is not
-yet available in `mainline`, it is possible to apply the patch on the currently
+yet available in `mainline`, it is possible to apply a patch on the currently
 running kernel.
 
 The following instructions refer to the Fedora Rawhide kernel. However, the same
-instructions apply for upstream kernels.
+instructions may also apply for upstream kernels.
 
 Clone the [Fedora kernel git tree][14]. Run:
 
@@ -145,7 +145,7 @@ Check out the tag corresponding to the kernel version. Run:
 $ git checkout -b some-branch kernel-4.6.0-0.rc3.git1.1.fc25
 ```
 
-Assuming the patch to apply is called `0001-mlxsw-Bug-fix.patch`, copy it to the
+Assuming the patch is called `0001-mlxsw-Bug-fix.patch`, copy it to the
 kernel directory and apply it. Run:
 
 ```
@@ -177,14 +177,14 @@ $ reboot
 
 #### Kernel Options
 
-In case a configuration file isn't already available, then it needs to be
+If a configuration file is not already available, then it must be
 created manually. Run:
 
 ```
 $ make menuconfig
 ```
 
-At minimum, the following configuration options should be set:
+At a minimum, the following configuration options should be set:
 
 ```
 CONFIG_NET_SWITCHDEV=y
@@ -214,19 +214,19 @@ the different distributions and made available via package managers (such as
 `dnf`).
 
 Therefore, if a release candidate is used (e.g. 4.6-rc5), its matching
-`iproute2` release is still in development and only available from [source][20].
-Unless features from this release are needed, it's perfectly fine to use the
+`iproute2` release may still be in development and only available from [source][20].
+Unless features from this release are needed, it is perfectly fine to use the
 latest official release.
 
 #### Installing from Source
 
-Clone the `iproute2` repository:
+Clone the `iproute2` repository. Run:
 
 ```
 $ git clone git://git.kernel.org/pub/scm/linux/kernel/git/shemminger/iproute2.git
 ```
 
-Compile and install:
+Compile and install. Run:
 
 ```
 $ cd iproute2/
@@ -238,7 +238,7 @@ $ make && make install
 Further Resources
 -----------------
 
-1. [A Guide To The Kernel Development Process][15]
+1. [Guide To The Kernel Development Process][15]
 2. [Building a custom kernel][16]
 3. [Building and adding patches to the Fedora kernel][17]
 4. [Grabbing kernel patches from mailing lists and the internet][18]
