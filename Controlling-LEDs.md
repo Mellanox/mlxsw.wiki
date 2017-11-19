@@ -14,33 +14,33 @@ make sure that the module is compiled and loaded.
 
 Module compilation is controlled via the `CONFIG_LEDS_MLXCPLD` config option.
 
-To verify whether the module is loaded, the following command can be used:
+To verify whether the module is loaded, the following command may be used:
 
 ```
 $ lsmod | grep leds_mlxcpld
 ```
 
-If the module is not loaded, it can be loaded using:
+If the module is not loaded, it can be loaded by running:
 
 ```
 $ modprobe leds_mlxcpld
 ```
 
 When installing the provided `.iso` file according to the
-[instructions](Installation), the module will be automatically loaded on boot
-via `/etc/modules-load.d/mlxleds.conf`.
+[instructions](Installation), the module will be automatically loaded upon 
+boot via `/etc/modules-load.d/mlxleds.conf`.
 
 Controlling LEDs
 ----------------
 
-To control the LEDs' status from user space, the sysfs interface can be used.
-For every LED and every color, there exist a directory named:
+To control the LEDs' status from the user space, the sysfs interface can be used.
+For every LED and every color, there exists a directory named:
 
 ```
 /sys/class/leds/<driver>:<LED name>:<LED color>
 ```
 
-For example, on a Spectrum machine, the following directories are created:
+For example, on a Mellanox Spectrum machine, the following directories are available:
 
 ```
 $ ls /sys/class/leds/
@@ -62,11 +62,10 @@ mlxcpld:status:red
 #### Controlling LEDs Brightness
 
 Controlling or querying the brightness of a specific LED and color can be done
-via the `<LED dir>/brightness` file. This file contains integer values that vary
-from 0 to `<LED dir>/max_brightness` value.
+via the file `<LED dir>/brightness`. This file contains integer values that vary
+from 0 to `<LED dir>/max_brightness`.
 
-For example, to set the `status` LED to be green, the following commands can be
-used:
+For example, to set the `status` LED to be green, run:
 
 ```
 $ cd /sys/class/leds
@@ -76,8 +75,8 @@ $ cat mlxcpld\:status\:green/max_brightness > mlxcpld\:status\:green/brightness
 
 #### LEDs Triggers
 
-The kernel LEDs infrastructure allows connecting certain LEDs to certain
-triggers. To control a LED trigger, the `<LED dir>/trigger` file can be used.
+The kernel's LED infrastructure allows connecting certain LEDs to certain
+triggers. To control a LED trigger, the file `<LED dir>/trigger` may be used.
 
 To list all available triggers, use the command:
 
@@ -85,8 +84,7 @@ To list all available triggers, use the command:
 $ cat <LED dir>/trigger
 ```
 
-For example, to make a led blink, the `timer` trigger can be used. Once the
-following command is ran:
+For example, to make a LED blink, the `timer` trigger may be used:
 
 ```
 $ echo timer > <LED dir>/trigger
@@ -94,11 +92,11 @@ $ echo timer > <LED dir>/trigger
 
 The files `delay_on` and `delay_off` are added under `<LED dir>`. With those
 two files, it is possible to set the LED frequency and duty-cycle, as the
-`delay_on` sets the number of milliseconds that the LED will be in ON state, and
-the `delay_off` sets the number of milliseconds that the LED will be in OFF
-state. Hence, the total frequency is `1.0/(delay_on + delay_off) KHz`.
+`delay_on` sets the number of milliseconds for which the LED would be ON, and
+the `delay_off` sets the number of milliseconds for which the LED would be OFF. 
+Hence, the total frequency is `1.0/(delay_on + delay_off) KHz`.
 
-**Note**: To use the timer trigger, one must make sure that the `ledtrig-timer`
+**Note**: To use the timer trigger, make sure that the `ledtrig-timer`
 module is loaded. In the provided `.iso` file, the module is loaded on startup.
 
 Further Resources
