@@ -88,12 +88,12 @@ $ ip -d link show dev sw1p1 | grep switchid
 In this case, the switch ID would be `e41d2d45a9c0`. The aforementioned rule
 creates net devices named `sw1p1 ... sw1p{NUM PORTS}`.
 
-For more information regrading switch ID and port naming, please refer to
+For more information regarding switch ID and port naming, please refer to
 the kernel's [switchdev documentation][1].
 
 #### Using `ethtool`
 
-It is possible to blink the LED next to a port using `ethtool` and therefore
+It is possible to make the port LED blink using `ethtool` and thereby
 identify the corresponding physical interface:
 
 ```
@@ -101,7 +101,7 @@ $ ethtool -p sw1p1
 ```
 
 This command turns on the LED next to the port until it is explicitly turned off by
-killing `ethtool`. It is possible to turn the LED on for a specified number of
+killing `ethtool`. It is possible to turn the LED on for a specific number of
 seconds by running:
 
 ```
@@ -111,7 +111,7 @@ $ ethtool -p sw1p1 5
 #### Using `systemd`
 
 `systemd` 234 can automatically rename the ports according to their
-front panel numbering without user intervention. This will result in
+front panel numbering without user intervention. This results in
 names such as `enp3s0np5`, which represents front panel port 5.
 
 **Note:** This functionality was backported to `systemd` 231 in Fedora
@@ -120,16 +120,16 @@ and thus available in Fedora 25 and onwards.
 Port Administrative State
 -------------------------
 
-After booting the switch or loading the driver, all the ports are down. The
+After booting the switch or loading the driver, all the ports go down. The
 following command changes the _administrative_ state of the port to up:
 
 ```
 $ ip link set dev sw1p5 up
 ```
 
-However, the _operational_ state of the port only changes to up if it
-can negotiate the link with its partner. In which case, the output is as
-follows:
+However, the _operational_ state of the port only changes to up if the port
+is able to negotiate the link with its partner. In which case, the output appears
+as follows:
 
 ```
 $ ip link show dev sw1p5
@@ -152,7 +152,7 @@ To set the port MTU, run:
 $ ip link set dev sw1p1 mtu 1400
 ```
 
-The switch supports [jumbo frames][2], so values higher than 1500 can be used.
+The switch supports [jumbo frames][2], so values higher than 1500 may be used.
 
 Port Speed
 ----------
@@ -172,9 +172,9 @@ $ ethtool -s sw1p5 speed 10000 autoneg off
 ```
 
 This sets the port's speed to 10Gb/s. Assuming the administrative state of
-the port is up, that command makes the port go through link negotiation
-again by setting its administrative state down and then back up. However, the
-port only goes up if its partner also supports the requested speed.
+the port is up, this command makes the port go through link negotiation
+again by toggling its administrative state to down and then up. However, the
+port only goes up if its partner also supports the configured speed.
 
 The command also disables speed auto-negotiation by setting only one desired
 speed. To allow the switch to auto-negotiate and choose the highest advertised
@@ -199,8 +199,8 @@ Two types of statistics exist for each port:
 * Hardware
 
 Software statistics account for packets trapped to the CPU or packets sent from
-the CPU. Hardware statistics account for all the packets going through the port,
-including those not trapped to CPU and those not originating from the CPU.
+the CPU. Hardware statistics account for all packets going through the port,
+including those not trapped to or originating from the CPU.
 
 #### Software Statistics
 
@@ -267,7 +267,7 @@ buffer. This applies for `a_octets_received_ok` as well.
 This applies for `a_pause_mac_ctrl_frames_xmitted` as well.
 4. `rx_pause_prio_X`: Number of PFC frames received from the far-end port with
 priority `X`. PAUSE frames increment the counters of all priorities.
-5. `rx_pause_duration_prio_X`: The total time in microseconds that transmission
+5. `rx_pause_duration_prio_X`: The total time in microseconds in which transmission
 of packets with priority `X` to the far-end port has been paused. PAUSE frames
 increment the counters of all priorities.
 6. `tx_pause_prio_X`: Number of PFC frames sent to the far-end port with
@@ -296,7 +296,7 @@ Interface        RX Pkts/Rate    TX Pkts/Rate    RX Data/Rate    TX Data/Rate
 sw1p5                  1 0             1 0            98 0           114 0
                        0 0             0 0             0 0             0 0
 
-(... some time passes ...)
+(... after some time passes ...)
 
 $ ifstat sw1p5
 #kernel
@@ -309,10 +309,9 @@ sw1p5                  9 0             9 0           882 0          1026 0
 Port Splitting
 --------------
 
-Starting with kernel 4.6, it is possible to split and unsplit the front panel
+Beginning with kernel 4.6, it is possible to split and unsplit the front panel
 ports using the `devlink` utility, which is part of the `iproute2` package.
-Note that the `devlink` utility is available in `iproute2` starting with
-version 4.6.0.
+Note that `devlink` is available in `iproute2` starting with version 4.6.0.
 
 #### Splitting
 
@@ -332,8 +331,8 @@ pci/0000:03:00.0/61: type eth netdev sw1p1
 ...
 ```
 
-Assuming the previously described `udev` rule is used, the following net devices
-are created:
+Assuming the previously described `udev` rule is used, `sw1p1` disappears 
+and the following net devices are created:
 
 ```
 $ devlink port show
@@ -344,8 +343,6 @@ pci/0000:03:00.0/63: type eth netdev sw1p1s2 split_group 0
 pci/0000:03:00.0/64: type eth netdev sw1p1s3 split_group 0
 ...
 ```
-
-And `sw1p1` disappears.
 
 **Note:** In SN2700 and SN2410, splitting a port by four disables the adjacent
 port in the front panel column. So in the case above, both `sw1p1` and `sw1p2`
@@ -360,7 +357,7 @@ $ devlink port unsplit pci/0000:03:00.0/62
 ```
 
 The handle `DEV/PORT_INDEX` of any of the split ports can be used when
-unsplitting. The `unsplit` command re-spawns both previously present front
+unsplitting. The `unsplit` command re-spawns the previously present front
 panel ports: `sw1p1` and `sw1p2`.
 
 Port Module Information
