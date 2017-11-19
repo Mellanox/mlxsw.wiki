@@ -21,7 +21,7 @@
 Port Identification
 -------------------
 
-Management ports do not use the same driver as the front panel ports and can
+Management ports do not use the same driver as front panel ports and can
 therefore be distinguished using the Linux `ethtool` utility.
 
 The following is an output example of a management port on a Mellanox SN2700
@@ -56,8 +56,8 @@ supports-register-dump: no
 supports-priv-flags: no
 ```
 
-The output example above shows that the management port is using Intel's
-`e1000e` driver while the front panel port is using Mellanox's `mlxsw_spectrum`
+The output example above shows that the management port uses Intel's
+`e1000e` driver whereas the front panel port uses Mellanox's `mlxsw_spectrum`
 driver.
 
 Physical Port Identification
@@ -65,7 +65,7 @@ Physical Port Identification
 
 #### Using `udev` rules
 
-Starting with kernel 4.7 it has become possible to create `udev` rules that
+Beginning with kernel 4.7 it has become possible to create `udev` rules which
 rename the software interfaces (port netdevs) corresponding to the front panel
 ports according to the front panel numbering. To do so, create the following
 rule in `/etc/udev/rules.d/10-local.rules`:
@@ -77,7 +77,9 @@ SUBSYSTEM=="net", ACTION=="add", ATTR{phys_switch_id}=="<phys_switch_id>", \
 
 Where `phys_switch_id` is the switch ID, which is a unique identifier within
 the system which is common to all the front panel ports. It can be retrieved
-using the `ip` utility.
+using the `ip` utility. 
+
+Example:
 
 ```
 $ ip -d link show dev sw1p1 | grep switchid
