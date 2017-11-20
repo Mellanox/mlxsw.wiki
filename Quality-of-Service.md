@@ -19,8 +19,8 @@ supported by the ASIC and how they affect the previously described path.
     5. [Pool Occupancy](#pool-occupancy)
 5. [Further Resources](#further-resources)
 
-Packet's Path
--------------
+The Packet's Path
+-----------------
 
 When a packet enters the chip, it is assigned an internal identifier,
 Switch Priority (SP), based on its [IEEE 802.1p][1] priority. This priority is
@@ -36,10 +36,10 @@ switch's shared buffer. However, if there is no room for the packet in the
 headroom, it gets dropped. Mapping an SP to a PG buffer is explained in the
 [ETS section](#enhanced-transmission-selection-ets).
 
-Once out of the switch's pipeline, the packet's ingress port, internal
+Once outside the switch's pipeline, the packet's ingress port, internal
 SP, egress port, and traffic class (TC) are known. Based on these
 parameters the packet is classified to ingress and egress buffers in the
-switch's shared buffer. In order to be eligible to enter the shared
+switch's shared buffer. In order for it to be eligible to enter the shared
 buffer, certain quotas associated with the packet need to be checked.
 These quotas and their configuration are described in the [shared
 buffers section](#shared-buffers).
@@ -56,19 +56,19 @@ Packets which are not eligible to enter the shared buffer stay in the
 headroom if they are associated with a lossless flow (mapped to a
 lossless PG).  Otherwise, they are dropped. The configuration of
 lossless flows is discussed in the
-[PFC](#priority-based-flow-control-pfc) and  [PAUSE
+[PFC](#priority-based-flow-control-pfc) and [PAUSE
 frames](#pause-frames) sections.
 
 Data Center Bridging
 --------------------
 
 The ASIC supports certain enhancements defined under DCB. For an overview of DCB
-and particularly DCB operation in Linux please refer [this article][3].
+and particularly DCB operation in Linux please refer to [this article][3].
 The DCB configuration described below is done using the [Open-LLDP][4]
 software package. Therefore, it is advised to first go over the
 [LLDP document](Link-Layer-Discovery-Protocol).
 
-To enable DCB support in the `mlxsw_spectrum` driver
+To enable DCB support in the `mlxsw_spectrum` driver,
 `CONFIG_MLXSW_SPECTRUM_DCB=y` is needed.
 
 #### Enhanced Transmission Selection (ETS)
@@ -88,8 +88,8 @@ $ lldptool -T -i sw1p5 -V ETS-CFG up2tc=0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7
 
 The above command creates 1:1 mapping between SP to TC. In
 addition, the command creates 1:1 mapping between SP and PG buffer, as mapping
-different flows to different TCs at egress also implies they should be separated
-at ingress. Since there is 1:1 mapping between PCP value and SP, the
+different flows to different TCs at egress also implies that they should be 
+separated at ingress. Since there is 1:1 mapping between PCP value and SP, the
 aforementioned effectively means that packets with different PCP values are to
 be directed to different buffers at ingress and different TCs at egress.
 
@@ -99,6 +99,7 @@ robin (WRR)][6] algorithm. The device requires that the sum of the weights used
 amounts to `100`. Otherwise, changes do not take effect.
 
 To set the TSA for each TC to ETS, run:
+
 ```
 $ lldptool -T -i sw1p5 -V ETS-CFG tsa=0:ets,1:ets,2:ets,3:ets,4:ets,5:ets,6:ets,7:ets tcbw=12,12,12,12,13,13,13,13
 ```
@@ -187,7 +188,7 @@ And on `hostA`:
 $ lldptool -T -i enp6s0 -V PFC willing=yes
 ```
 
-When `hostA` receives the switch's PFC TLV it uses its settings:
+When `hostA` receives the switch's PFC TLV, it will use its settings:
 
 ```
 hostA$ lldptool -t -i enp6s0 -V PFC
@@ -233,7 +234,7 @@ TX:             on
 ```
 
 Unlike PFC configuration, it is not possible to set the delay parameter.
-Therefore, this delay is automatically set according to the worst-case
+Therefore, this delay is automatically set according to the worst case
 scenario.
 
 **Note:** Enabling PAUSE frames on a port that has too many PG buffers
@@ -268,7 +269,7 @@ buffer only if:
 Ingress{Port}.Usage < Thres && Ingress{Port,PG}.Usage < Thres && Egress{Port}.Usage < Thres && Egress{Port,TC}.Usage < Thres
 ```
 
-A packet admitted to the shared buffer will update all four quotas.
+A packet admitted to the shared buffer updates all four quotas.
 
 #### Pool Size
 
@@ -326,6 +327,7 @@ $ devlink sb tc bind set pci/0000:03:00.0/1 tc 0 type ingress pool 0 th 9
 ```
 
 Or use port name instead:
+
 ```
 $ devlink sb tc bind set sw1p17 tc 0 type ingress pool 0 th 9
 ```
@@ -338,13 +340,13 @@ alpha = 2 ^ (th - 10)
 ```
 
 The range of the passed value is between 3 and 16. The computed `alpha` is used
-to determine the maximum usage of the flow.
+to determine the maximum usage of the flow according to the following formula:
 
 ```
 max_usage = alpha / (1 + alpha) * Free_Buffer
 ```
 
-Where `Free_Buffer` is the amount of none-occupied buffer in the relevant pool.
+Where `Free_Buffer` is the amount of non-occupied buffer in the relevant pool.
 
 The following table shows the possible `th` values and their corresponding
 maximum usage:
@@ -390,17 +392,17 @@ maximum usage. To set a threshold for a port, run:
 $ devlink sb port pool set sw1p17 pool 0 th 15
 ```
 
-The static threshold can be used to set minimal and maximal usage. In the first
-case, the static threshold should be set to 0, in which case the flow never
-enters the specified pool. Maximal usage can be configured by setting the
-threshold to the pool's size or larger.
+The static threshold can be used to set minimal and maximal usage. To set 
+minimal usage, the static threshold should be set to 0, in which case the
+flow never enters the specified pool. Maximal usage can be configured by
+setting the threshold to the pool's size or larger.
 
 **Note:** Packets associated with a lossless flow can only stay in the headroom
 if the per-Port and per-{Port, TC} quotas of the egress port are set to
 the maximum allowed. Otherwise, they are dropped.
 
 **Note:** When binding a lossless PG to a pool, the size of the pool and
-the quota assigned to the {Port, PG} must be non-zero.
+the quota assigned to the {Port, PG} must be something other than zero.
 
 #### Pool Occupancy
 
@@ -412,7 +414,7 @@ $ devlink sb occupancy snapshot pci/0000:03:00.0
 ```
 
 Once the snapshot is taken, the user may query the current and maximum usage
-per:
+by:
 * Pool
 * {Port, Pool}
 * {Port, PG}
@@ -426,7 +428,8 @@ snapshot as accurate as possible.
 
 **Note:** Queries following a failed snapshot are invalid.
 
-To monitor the current and maximum occupancy of port in a pool and to display current and maximum usage of {Port, PG/TC} in a pool, run:
+To monitor the current and maximum occupancy of a port in a pool and to
+display current and maximum usage of {Port, PG/TC} in a pool, run:
 
 ```
 $ devlink sb occupancy show sw1p17
