@@ -12,9 +12,10 @@ Port Mirroring
 Port mirroring enables the mirroring of any packet going through a
 physical switch port (ingress or egress) to a different switch port.
 
-Since kernel 4.8 it's possible to mirror packets from one switch port to another
-using `tc` and the `matchall` classifier. Mirroring between a switch port and
-the management port isn't supported.
+Beginning with kernel 4.8, it has become possible to mirror packets from one
+switch port to another using `tc` and the `matchall` classifier. 
+
+Mirroring between a switch port and management port is not supported.
 
 Port Mirroring Configuration
 ----------------------------
