@@ -26,8 +26,8 @@ $ ip link add name bond0 type bond
 ```
 
 Different [operation modes][5] can be used with both bond and team
-devices. However, currently only the LACP mode is supported in the ASIC. To set
-the bond device to LACP (802.3ad) mode:
+devices. However, currently only LACP mode is supported in the ASIC. To set
+the bond device to LACP (802.3ad) mode, run:
 
 ```
 $ ip link set dev bond0 type bond mode 802.3ad
@@ -54,7 +54,7 @@ And to delete the bond device, run:
 $ ip link del dev bond0
 ```
 
-**Note:** Enslaving a port netdev that already has a VLAN device as an upper
+**Note:** Enslaving a port netdev which already has a VLAN device as an upper
 device to a LAG device (either bond or team) is not supported.
 
 Team Device Configuration
