@@ -22,7 +22,7 @@ In abstract, the reason to create an IP-in-IP tunnel is to connect two IP
 networks separated by another IP network. In the example here, the two domains
 to be connected are represented by two hosts with arbitrarily-chosen addresses
 192.168.1.33 resp. 192.168.2.33. The two hosts are each connected to a tunnel
-endpoint, addressed 1.2.3.4/31, that wraps up the host traffic and delivers it
+endpoint, addressed 1.2.3.4/31, which wraps up the host traffic and delivers it
 through a tunnel to the other endpoint. The encapsulated traffic travels over a
 transport network, here addressed 192.168.99.0/24.
 
@@ -64,8 +64,8 @@ traffic. Both can be in the same VRF (possibly the default one), or each can be
 in a different VRF. See below for details of each of these configurations.
 
 Currently, mlxsw offloads GRE tunnels, but not all possible configurations are
-supported. See [below](#features-and-limitations) for the list of constraints
-that the tunnel needs to satisfy to be offloaded.
+supported. Refer to [Features and Limitations](#features-and-limitations)
+for the list of constraints that the tunnel needs to satisfy to be offloaded.
 
 Besides setting up a tunnel device, one needs to also have a local route
 matching tunnel local address, which is offloaded to decapsulate packets; and
@@ -76,7 +76,8 @@ Overlay Configuration
 ---------------------
 
 First, set up connection to local overlay network and route for tunneling of
-traffic destined for the remote overlay network (here, 192.168.2.0/24):
+traffic destined for the remote overlay network
+(in this case, 192.168.2.0/24):
 
 ```
 host1 $ ip link set dev eth0 up
@@ -157,7 +158,7 @@ sw1 $ ip tunnel add name g mode gre local 1.2.3.4 remote 1.2.3.5 tos inherit \
          ikey 456 okey 789
 ```
 
-Note that the tunnel remote address must be reachable from this node. E.g.:
+Note that the tunnel remote address must be reachable from this node. For example:
 
 ```
 sw1 $ ip link set dev sw1p51 up
@@ -171,7 +172,7 @@ sw2 $ ip address add dev sw1p51 192.168.99.2/24
 sw2 $ ip route add 1.2.3.4/32 via 192.168.99.1
 ```
 
-At this point, it's possible to direct traffic at the tunnel:
+At this point, it is possible to direct traffic at the tunnel:
 
 ```
 sw1 $ ip route add 192.168.2.0/24 dev g
@@ -183,7 +184,7 @@ sw2 $ ip route add 192.168.1.0/24 dev g
 sw2 $ ip route add 2001:db8:1::/56 dev g
 ```
 
-And verify that the individual routes have been offloaded:
+To verify that the individual routes have been offloaded:
 
 ```
 sw $ ip route show table local dev g
@@ -199,18 +200,18 @@ sw $ ip -6 route show dev g
 This is similar in spirit to the flat configuration, however now the GRE
 netdevice has a bound device that selects a VRF to use for underlay traffic.
 Typically this would be a different VRF than the one with the GRE netdevice
-itself, but it doesn't have to be.
+itself, but it does not have to be.
 
 **Note:** Bound devices are offloaded correctly only when their master is a VRF
 device. In that case, the bound device is only used to select the VRF to use for
 underlay traffic. Without a VRF, the bound device serves to actually select
 interface to egress encapsulated traffic through. That use is not recognized by
 mlxsw, a bound device is assumed to always just select an underlay VRF, even in
-cases when the bound device is not a member of a VRF. That's the reason we use a
-dummy device in this tutorial: it's the only device that makes sense as an
+cases when the bound device is not a member of a VRF. That is the reason we use
+a dummy device in this tutorial; it is the only device that makes sense as an
 anchor to select VRF.
 
-This is how the setting looks like:
+This is what the setting looks like:
 
 ```
    +------------------( switch )-------------------+
@@ -269,7 +270,7 @@ sw2 $ ip link set dev g up
 You can of course set input and/or output GRE key like in the case of flat
 configuration.
 
-At this point, it's possible to direct traffic at the tunnel:
+At this point, it is possible to direct traffic at the tunnel:
 
 ```
 sw1 $ ip route add vrf ol 192.168.2.0/24 dev g
@@ -281,8 +282,8 @@ sw2 $ ip route add vrf ol 192.168.1.0/24 dev g
 sw2 $ ip route add vrf ol 2001:db8:1::/56 dev g
 ```
 
-Also remember to put the ports that connect to overlay and underlay network to
-their right VRF. E.g.:
+Also remember to put the ports which connect to the overlay and 
+underlay networks to their right VRF. For example:
 
 ```
 sw $ ip link set dev sw1p49 master ol
@@ -296,13 +297,13 @@ Tunnel decap is offloaded as soon as there is a local route matching the local
 address of a tunnel. However in slow path, if the decapsulated packets are to be
 forwarded to hosts, one of the following conditions needs to hold:
 
-- either there actually needs to be a corresponding route that would direct
-  traffic from those hosts to the tunnel device, i.e. an encapsulating route
-- or reverse path filtering needs to be disabled:
+– There actually needs to be a corresponding route that would direct
+  traffic from those hosts to the tunnel device (i.e. an encapsulating route)
+– Reverse path filtering needs to be disabled:
     ```
     sysctl -w net.ipv4.conf.all.rp_filter=0
     ```
-- or the decapsulated traffic needs to be IPv6
+– The decapsulated traffic needs to be IPv6
 
 mlxsw ignores the rp_filter setting and offloads as if it were disabled. This
 might create a discrepancy between how slow path and fast path packets are
@@ -310,7 +311,7 @@ processed.
 
 Another possibility to create a decap-only tunnel is to actually introduce the
 encapsulating routes, but set the bound device down. In that scenario, Linux
-(and mlxsw) doesn't forward encapsulated traffic, but the existence of the route
+(and mlxsw) does not forward encapsulated traffic, but the existence of the route
 makes the reverse path filtering work.
 
 Configuration Changes
@@ -320,41 +321,41 @@ As of Linux 4.15, changes to configuration of tunnel netdevice, or its bound
 netdevice, lead to updates of switch ASIC configuration. If the configuration
 ends up not being offloadable, all impacted tunnels are moved to slow path.
 
-The opposite logic that would notice that a netdevice became eligible for
-offloading due to configuration changes is currently not implemented. What falls
-to slow path, stays there.
+The opposite logic which would notice that a netdevice became eligible for
+offloading due to configuration changes is currently not implemented. What 
+falls to slow path, stays there.
 
 Features and Limitations
 ------------------------
 
-#### In 4.15
+#### In Linux 4.15
 
 Only tunnels satisfying the following conditions are currently offloaded:
 
-- Only GRE tunnels (IPv4 underlay).
-- Both local and remote addresses shall be given (NBMA tunnels and LWT are
-  currently not supported).
-- TTL and TOS shall both be `inherit` (note that the latter is not a default
-  setting in Linux).
-- No two tunnels that share underlay VRF will share local address (i.e. dispatch
-  based on tunnel key is not supported).
-- Sequence numbers and checksumming shall not be used.
+– Only GRE tunnels (IPv4 underlay)
+– Both local and remote addresses shall be given (NBMA tunnels and LWT are
+  currently not supported)
+– TTL and TOS shall both be `inherit` (note that the latter is not a default
+  setting in Linux)
+– No two tunnels that share underlay VRF shall share a local address (i.e. 
+  dispatch based on tunnel key is not supported)
+– Sequence numbers and checksumming shall not be used
 
-#### In 4.14
+#### In Linux 4.14
 
-All that are mentioned for 4.15, plus the following:
+Everything mentioned for Linux 4.15 as well as the following:
 
-- Forming encapsulating routes to two tunnels that have the same local address
+– Forming encapsulating routes to two tunnels that have the same local address
   and underlay VRF, leads to invocation of abort mechanism (see [[Static
-  Routing]]).
-- Nothings is offloaded until an encapsulating route is added. I.e. the
-  decap-only flow is not supported.
-- Changes to configuration done after the tunnel is offloaded are not reflected.
-  This can be worked around by removing and re-adding of all encapsulating
-  routes (at once, not one at a time).
-- State of bound device (up/down) is not reflected.
+  Routing]])
+– Nothings is offloaded until an encapsulating route is added (i.e. the
+  decap-only flow is not supported)
+– Changes to configuration done after the tunnel is offloaded are not reflected.
+  This can be circumvented by removing and re-adding of all encapsulating
+  routes at once (not one at a time).
+– State of bound device (up/down) is not reflected
 
-The tunnel may have ikey and/or okey set, and if it has both, the two may
+The tunnel may have i-key and/or o-key set, and if it has both, the two may
 differ.
 
 Further Resources
