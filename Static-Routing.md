@@ -212,7 +212,7 @@ $ ip -6 route show 2001:db81::/32
 
 Alternatively, another nexthop can be added to the route.
 
-**Note:** Beginning with kernel 4.14 the `offload` indication is reported
+**Note:** As of Linux 4.14 the `offload` indication is reported
 on a per-nexthop basis and a matching `iproute2` version is required in
 order to display it.
 
