@@ -11,7 +11,7 @@
     3. [Multi-path Hash Policy](#multi-path-hash-policy)
         1. [IPv4](#ipv4)
         2. [IPv6](#ipv6)
-6. [IPv6 Source-Specific Routing](#ipv6-source-specific-routing)
+6. [IPv6 Source-specific Routing](#ipv6-source-specific-routing)
 7. [Abort Mechanism](#abort-mechanism)
 8. [Further Resources](#further-resources)
 
@@ -286,7 +286,7 @@ Unlike IPv4, the kernel always performs the multi-path hash according to
 the same set of fields: The source and destination IP addresses, the
 flow label, and the next header field.
 
-IPv6 Source-Specific Routing
+IPv6 Source-specific Routing
 ----------------------------
 
 The kernel supports [IPv6 source-specific routing][4], which allows
