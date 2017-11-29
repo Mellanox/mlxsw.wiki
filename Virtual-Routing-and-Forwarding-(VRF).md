@@ -1,7 +1,7 @@
 The VRF documentation in the [Linux kernel source][1] already provides a
-very good overview of VRFs and extensive `iproute2` usage examples.
-Therefore, this section won't repeat everything already written there.
-Instead, it'll focus on the issues specific to VRF offload using a basic
+comprehensive overview of VRFs and extensive `iproute2` usage examples.
+Therefore, this section does not repeat everything written there.
+Instead, it will focus on the issues specific to VRF offload using a basic
 example of two offloaded VRFs on top of the switch ports.
 
 ##### Table of Contents
@@ -47,8 +47,8 @@ $ ip [-6] route add table 20 unreachable default
 **Note:** This is mainly important for packets forwarded by the kernel.
 The device, upon route miss will drop the packet.
 
-Then, enslave the ports to these devices like enslaving to any other
-master device (e.g., bridge, bond):
+Then, enslave the ports to these devices like you would any other
+master device (e.g. bridge, bond):
 
 ```
 $ ip link set dev sw1p3 master vrf-blue
@@ -93,9 +93,9 @@ $ ip [-6] rule show
 32767:  from all lookup default
 ```
 
-Upon the creation of the first VRF device, a FIB rule is inserted with
-priority `1000` to direct lookup of packets passing through enslaved
-devices to the VRF's table:
+Upon the creation of the first VRF device, an FIB rule is inserted 
+with priority `1000` to direct lookup of packets passing through 
+enslaved devices to the VRF's table:
 
 ```
 $ ip link add name vrf-blue type vrf table 10
@@ -106,12 +106,12 @@ $ ip [-6] rule show
 32767:  from all lookup default
 ```
 
-Therefore, when packets are forwarded by the kernel they'll first
+Therefore, when packets are forwarded by the kernel they first
 undergo a lookup in the local table and then in the VRF's table. This is
 in contrast to the device's data path, where packets only perform a
 lookup in the VRF's table.
 
-It's thus recommended to change the order of the default rules, so that
+It is thus recommended to change the order of the default rules, so that
 the rule for the local table is just before the main table:
 
 ```
@@ -124,11 +124,11 @@ $ ip [-6] rule show
 32767:  from all lookup default
 ```
 
-**Note:** Prior to the 4.8 kernel, `iif` and `oif` FIB rules were needed
+**Note:** Prior to kernel 4.8, `iif` and `oif` FIB rules were needed
 for each VRF device, instead of a single `l3mdev` rule for all VRF
-devices. The old model isn't supported and upon the insertion of such
-rules the device's FIB tables will be flushed and forwarding will be
-performed by the kernel.
+devices. The old model is not supported and upon the insertion of such
+rules the device's FIB tables are flushed and forwarding is performed 
+by the kernel.
 
 ### Inter-VRF Routing
 
@@ -156,8 +156,8 @@ full lookup in the VRF's table:
 $ ip route add table 10 192.168.200.0/24 dev vrf-red
 ```
 
-However, these routes aren't currently offloaded. Packets hitting them
-will be forwarded by the kernel instead:
+However, these routes are not currently offloaded. Packets hitting them
+are forwarded by the kernel instead:
 
 ```
 $ ip route show table 10
@@ -165,7 +165,7 @@ $ ip route show table 10
 192.168.200.0/24 dev vrf-red  scope link
 ```
 
-Note that the `offload` flag isn't set.
+Note that the `offload` flag is not set.
 
 Further Resources
 -----------------
