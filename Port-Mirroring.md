@@ -15,30 +15,32 @@ physical switch port (ingress or egress) to a different switch port.
 Beginning with kernel 4.8, it has become possible to mirror packets from one
 switch port to another using `tc` and the `matchall` classifier. 
 
-Mirroring between a switch port and management port is not supported.
+Mirroring between a switch port and a management port is not supported.
 
 Port Mirroring Configuration
 ----------------------------
 
 #### Adding a Port Mirroring Entry
 
-Before configuring mirroring from `sw1p1` to `sw1p2`, one must first create the
-queueing disciplines (qdiscs) to which the `matchall` classifier will be
-attached to.
+Before configuring mirroring from `sw1p1` to `sw1p2`, the user must first create
+the queueing disciplines (qdiscs) to which the `matchall` classifier will be
+attached.
 
 **Note:** Mirroring is supported only between two physical switch ports.
-It is not supported for virtual devices (e.g., bridge, bond, vlan) or
+It is not supported for virtual devices (e.g. bridge, bond, VLAN) or
 the management port.
 
-A `clsact` qdisc can support mirroring of either the ingress or egress
-(or both) to another port. To add such a qdisc to `sw1p1` run:
+A `clsact` qdisc can support mirroring of either ingress or egress traffic
+(or both) to another port. 
+
+To add such a qdisc to `sw1p1` run:
 
 ```
 $ tc qdisc add dev sw1p1 clsact
 ```
 
 To enable mirroring, attach the `matchall` classifier with action `mirred`
-to qdisc of `sw1p1`, specify whether mirroring ingress/egress and specify
+to qdisc of `sw1p1`, specify whether to mirror ingress/egress, and specify
 `sw1p2` as the destination port:
 
 ```
@@ -48,13 +50,15 @@ $ tc filter add dev sw1p1 (ingress|egress)	\
         dev sw1p2
 ```
 
-The `skip_sw` flag indicates that mirroring should only take place in hardware.
-Therefore, packets going via slow path will only be mirrored once.
+The `skip_sw` flag indicates that mirroring should only take place in the
+hardware. Therefore, packets going via slow path will only be mirrored
+once.
 
-It's possible to add more than one mirror target.
+It is possible to add more than one mirror target.
 
-**Note:** Prior to 4.14 an egress (e.g, prio) or ingress qdiscs were
-required for mirroring. Adding those for `sw1p1` was done via:
+**Note:** Prior to kernel 4.14, an egress (e.g prio) or ingress qdiscs 
+were required for mirroring. Adding those for `sw1p1` was done by
+running:
 
 ```
 $ tc qdisc add dev sw1p1 handle ffff: ingress
