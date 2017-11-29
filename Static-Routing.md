@@ -7,7 +7,7 @@
 4. [Neighbours](#neighbours)
 5. [ECMP Routes](#ecmp-routes)
     1. [IPv6 ECMP Routes](#ipv6-ecmp-routes)
-    2. [`linkdown` Nexthops](#linkdown-nexthops)
+    2. [Linkdown Nexthops](#linkdown-nexthops)
     3. [Multi-path Hash Policy](#multi-path-hash-policy)
         1. [IPv4](#ipv4)
         2. [IPv6](#ipv6)
@@ -18,7 +18,7 @@
 Basic Settings
 --------------
 
-In order for routing to work on a Linux system, forwarding has to be enabled.
+In order for routing to work on a Linux system, forwarding must be enabled.
 To check if forwarding is enabled, run:
 
 ```
@@ -28,7 +28,7 @@ $ sysctl net.ipv6.conf.all.forwarding
 net.ipv6.conf.all.forwarding = 0
 ```
 
-In this case, IPv4 / IPv6 forwarding is disabled. To enable it, run:
+In this case, IPv4/IPv6 forwarding is disabled. To enable it, run:
 
 ```
 $ sysctl -w net.ipv4.ip_forward=1
@@ -64,15 +64,15 @@ $ ip link set dev sw1p2 up
 ```
 
 For each address and its broadcast and network addresses, traps are inserted
-into hardware which cause the appropriate packets to be delivered to the kernel.
+into the hardware which cause the appropriate packets to be delivered to the
+kernel.
 
 **Note:** MAC addresses of all the router interfaces must have the same
 38 MSBs.
 
 #### IPv6 Addresses and Interface Down
 
-By default, the kernel flushes all the IPv6 addresses upon interface
-down:
+By default, the kernel flushes all the IPv6 addresses upon interface down:
 
 ```
 $ ip -6 address show dev sw1p1
@@ -112,7 +112,7 @@ files][3].
 
 #### Bridge Layer 3 Configuration
 
-As previously stated, it's possible to create router interfaces on top
+As previously stated, it is possible to create router interfaces on top
 of bridge netdevs by assigning them an IP address. In the case of the
 VLAN-aware bridge, a router interface can be created for each of its
 upper VLAN devices.
@@ -136,7 +136,7 @@ $ ip addr add 192.168.1.1/24 dev br0.10
 Nexthop Routes
 --------------
 
-Once the router interface is created, it's possible to add routes:
+Once the router interface is created, it is possible to add routes:
 
 ```
 $ ip route add 192.168.2.0/24 via 192.168.0.2 dev sw1p1
@@ -212,16 +212,16 @@ $ ip -6 route show 2001:db81::/32
 
 Alternatively, another nexthop can be added to the route.
 
-**Note:** Since kernel 4.14 the `offload` indication is reported on a
-per-nexthop basis and a matching `iproute2` version is required in order
-to display it.
+**Note:** Beginning with kernel 4.14 the `offload` indication is reported
+on a per-nexthop basis and a matching `iproute2` version is required in
+order to display it.
 
-#### `linkdown` Nexthops
+#### Linkdown Nexthops
 
 By default, when the carrier of a netdevice goes down, the routing
-subsystem doesn't invalidate the nexthops using it and therefore
-continues to try and forward packets through them. Such nexthops are
-marked using the `linkdown` flag. For example:
+subsystem does not invalidate the nexthops using it and therefore
+continues to try and forward packets through them. Such nexthops 
+are marked using the `linkdown` flag. For example:
 
 ```
 $ ip route show 192.168.100.0/24
@@ -230,7 +230,7 @@ $ ip route show 192.168.100.0/24
         nexthop via 192.168.1.1  dev sw1p18 weight 1 offload
 ```
 
-It's possible to make the kernel exclude such nexthops from its ECMP
+It is possible to make the kernel exclude such nexthops from its ECMP
 groups by setting the following sysctl:
 
 ```
@@ -238,9 +238,9 @@ $ sysctl -w net.ipv4.conf.sw1p17.ignore_routes_with_linkdown=1
 ```
 
 With this sysctl set, when the carrier of `sw1p17` goes down the kernel
-will start forwarding packets via the nexthop using `sw1p18` as its
-nexthop device. It will also mark the nexthop as `dead` for various
-listeners in user space:
+starts forwarding packets via the nexthop using `sw1p18` as its nexthop
+device. It also marks the nexthop as `dead` for various listeners in
+the user space:
 
 ```
 $ ip route show 192.168.100.0/24
@@ -253,7 +253,7 @@ To make this option the default for all the netdevices on the system
 upon boot set `net.ipv4.conf.default.ignore_routes_with_linkdown=1` in
 the [sysctl configuration files][3].
 
-**Note:** The above isn't reflected to the device in kernel versions
+**Note:** The above is not reflected to the device in kernel versions
 prior to 4.11.
 
 **Note:** The mlxsw driver currently does not support this functionality
@@ -270,8 +270,8 @@ The packet fields used for the multi-path hash are controlled by the
 `net.ipv4.fib_multipath_hash_policy` sysctl. By default, it is set to
 `0`, which means only the source and destination IP addresses are used.
 
-In case the sysctl is set to `1`, a 5-tuple is used: The source and
-destination IP addresses, the source and destination ports and the IP
+If the sysctl is set to `1`, a 5-tuple is used: The source and
+destination IP addresses, the source and destination ports, and the IP
 protocol.
 
 **Note:** When the sysctl is set to `0`, the kernel performs the
@@ -284,14 +284,14 @@ addresses. Currently, this is not supported by the device.
 
 Unlike IPv4, the kernel always performs the multi-path hash according to
 the same set of fields: The source and destination IP addresses, the
-flow label and the next header field.
+flow label, and the next header field.
 
 IPv6 Source-Specific Routing
 ----------------------------
 
 The kernel supports [IPv6 source-specific routing][4], which allows
 packets to be forwarded according to the destination _and_ source
-addresses. In case a packet matches two routes matching the destination
+addresses. If a packet matches two routes matching the destination
 address without one being more specific than the other, then it is
 possible to use the route with the most specific source prefix to route
 the packet.
@@ -304,15 +304,16 @@ invoked and forwarding is performed by the kernel.
 Abort Mechanism
 ---------------
 
-It is possible that insertion of a prefix route into the hardware will fail.
-The reason might be the maximal capacity has been reached, missing feature, etc.
-In that case the `abort` mechanism is initiated in kernel. That leads to removal
-of all routes from hardware resulting in processing all the packets in kernel.
+It is possible for the insertion of a prefix route into the hardware to fail.
+The reason might be that maximal capacity is reached, missing feature, etc.
+In that case, the `abort` mechanism is initiated in kernel which leads to the 
+removal of all routes from the hardware resulting in all the packets being
+processed in the kernel.
 
-**Note** Currently, this process irreversible. One has to reboot the system
+**Note:** Currently, this process irreversible. One has to reboot the system
 to re-enable routes offloading to hardware.
 
-**Note** There is a constant discussion going on in order to fix the `abort`
+**Note:** There is an ongoing discussion regarding fixing the `abort`
 mechanism and make the behaviour more sane for the end user.
 
 Further Resources
