@@ -12,7 +12,7 @@
 TC Flower
 ---------
 
-It is possible to offload TC flower rules with limited set of keys and
+It is possible to offload TC flower rules with a limited set of keys and
 actions to netdevs which represent `mlxsw` ports.
 
 Before configuring match rules on `enp3s0np1`, one must first create the
@@ -38,8 +38,8 @@ Or:
 $ tc qdisc add dev enp3s0np1 clsact
 ```
 
-The benefit of clsact qdisc is that it can be used not only for insertion
-of ingress rules, but also egress rules.
+The benefit of clsact qdisc is that it can be used for insertion of not
+only ingress rules, but also egress rules.
 
 The rest of the examples here use the ingress qdisc. To see more
 examples using clsact qdisc, please see the [More
@@ -61,8 +61,9 @@ Examples](#more-examples) section.
 * ip_ttl [4.14]
 * ip_tos [4.14]
 
-**Note:** Packets arriving without 802.1q TCI, or which are only priority-tagged, are assigned a bridge
-PVID by the hardware. Thus, a flower match on vlan_id of PVID will match untagged packets as well.
+**Note:** Packets arriving without 802.1q TCI, or ones which are only
+priority-tagged, are assigned a bridge PVID by the hardware. Thus, a
+flower match on a vlan_id of PVID will match untagged packets as well.
 
 #### Supported Actions
 
@@ -73,10 +74,12 @@ PVID by the hardware. Thus, a flower match on vlan_id of PVID will match untagge
 * goto chain [4.14]
 * pass [4.15]
 
-**Note:** Packets which arrive without 802.1q TCI, or which are only priority-tagged, are assigned a bridge
-PVID by the hardware. Thus, a "vlan modify" to a non-PVID tag apparently pushes a VLAN tag on such packet,
-and likewise "vlan modify" to a PVID tag pops it. That is unlike the software pipeline, where "vlan modify"
-is only meaningful on packets which are already 802.1q-tagged.
+**Note:** Packets which arrive without 802.1q TCI, or which are only
+priority-tagged, are assigned a bridge PVID by the hardware. Thus, a
+"vlan modify" to a non-PVID tag apparently pushes a VLAN tag on such
+packet, and likewise "vlan modify" to a PVID tag pops it. That is unlike
+the software pipeline, where "vlan modify" is only meaningful on packets
+which are already 802.1q-tagged.
 
 #### Drop Action Example Usage
 
@@ -87,8 +90,7 @@ $ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw s
 This would add a rule with priority `2` matching every IPv6 packet with the source
 address `fe01::1`. The selected action is `drop`. Note the parameter `skip_sw`
 which instructs TC to skip the insertion of the rule to the kernel's datapath.
-If this keyword is omitted, the rule will be inserted in both the kernel and
-HW.
+If this keyword is omitted, the rule is inserted in both the kernel and HW.
 
 To see a list of inserted rules, run:
 
@@ -96,13 +98,8 @@ To see a list of inserted rules, run:
 $ tc filter show dev enp3s0np1 root
 ```
 
-In order to observe the following statistics:
-
-* Packets
-* Bytes
-* Last used time
-
-Which are maintained on a per rule basis, add the `-s` flag:
+In order to observe statistics related to packets, bytes transmitted, or
+last time used, which are maintained on a per rule basis, add the `-s` flag:
 
 ```
 $ tc -s filter show dev enp3s0np1 root
@@ -133,8 +130,8 @@ as if they come from device `enp3s0np1`.
 
 #### Multi-table/Multi-chain Support
 
-TC rules (filters) are put together into chains in order according to
-priority (pref). Each chain can be looked at as a table of rules.
+TC rules (filters) are put together into chains by order of priority (pref).
+Each chain can be looked at as a table of rules.
 
 To insert a rule into a specific chain, one has to use the `chain` parameter:
 
