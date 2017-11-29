@@ -47,7 +47,7 @@ hostA$ lldptool -L -i enp6s0 adminStatus=rxtx
 switch$ lldptool -L -i sw1p5 adminStatus=rxtx
 ```
 
-Query the LLDP statistics on `switch`'s interface. Run:
+Query LLDP statistics on `switch`'s interface. Run:
 
 ```
 switch$ lldptool -S -i sw1p5
