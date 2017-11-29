@@ -18,8 +18,8 @@ VLAN-aware and VLAN-unaware Bridges
 -----------------------------------
 
 The [IEEE 802.1Q standard][1] defines two types of bridges:
-* VLAN-unaware bridge - a bridge that does not recognize VLAN-tagged frames
-* VLAN-aware bridge - a bridge that recognizes frames with a VLAN tag and can
+* VLAN-unaware bridge – a bridge that does not recognize VLAN-tagged frames
+* VLAN-aware bridge – a bridge that recognizes frames with a VLAN tag and can
 insert or remove tag headers
 
 The Linux bridge is by default a VLAN-unaware bridge, but that can be changed
@@ -28,7 +28,7 @@ as described in the [VLAN-aware Configuration section](#vlan-aware-configuration
 Bridge Device Configuration
 ---------------------------
 
-A bridge may be created using the following command:
+A bridge may be created by running:
 
 ```
 $ ip link add name br0 type bridge
@@ -170,6 +170,7 @@ $ bridge vlan show dev sw1p5
 port    vlan ids
 sw1p5    1 PVID Egress Untagged
 ```
+
 The `PVID` flag indicates that VLAN `1` is the PVID VLAN, which means that any
 untagged packet coming through this bridge port gets tagged with VID `1`.
 
@@ -185,6 +186,7 @@ port    vlan ids
 sw1p5    1 PVID Egress Untagged
          20
 ```
+
 To allow packets with VID `20` to be bridged between `sw1p5` and `sw1p6`, VID
 `20` needs to be configured on `sw1p6` as well. Run:
 
@@ -199,7 +201,7 @@ The above command also specifies the `untagged` flag which sets the
 $ bridge vlan add vid 20 dev sw1p6
 ```
 
-To change the PVID the `pvid` flag can be used.
+To change the PVID, the flag `pvid` may be used.
 
 ```
 $ bridge vlan add vid 20 dev sw1p5 pvid
@@ -209,7 +211,7 @@ sw1p5    1 Egress Untagged
          20 PVID
 ```
 
-The `PVID` flag is removed from VID `1`, as there can only be one `PVID` per
+The `PVID` flag is removed from VID `1`, as there can only be one PVID per
 bridge port.
 
 Removing the `PVID` flag entirely from the bridge port prevents untagged
@@ -249,12 +251,12 @@ Bridge Port Configuration
 The following bridge port attributes can be configured regardless of the bridge
 device's `vlan_filtering` value (taken from `man bridge`):
 
-* Learning - controls whether a given port learns MAC addresses from
+* Learning – controls whether a given port learns MAC addresses from
 received traffic or not. By default this flag is on.
-* Flooding - controls whether a given port floods unicast traffic for
+* Flooding – controls whether a given port floods unicast traffic for
 which there is no FDB entry. By default this flag is on.
 
-To toggle off all of the above attributes, run:
+To toggle off all of the aforementioned attributes, run:
 
 ```
 $ bridge link set dev sw1p5 learning off flood off
@@ -298,7 +300,7 @@ e4:1d:2d:46:13:f3 master br0 permanent
 33:33:ff:00:00:00 self permanent
 ```
 
-Or per bridge:
+Or per bridge, run:
 
 ```
 $ bridge fdb show br br0
@@ -356,7 +358,7 @@ hostA$ ip route add 224.0.0.0/4 dev <dev>
 hostB$ ip route add 224.0.0.0/4 dev <dev>
 ```
 
-Test multicast traffic using `iperf`. Run:
+Multicast traffic may be tested using `iperf`. Run:
 
 ```
 hostA$ iperf -s -B 239.255.1.3 -u -f m -i 1
@@ -406,8 +408,9 @@ configure the Linux bridge to act as a multicast querier:
 $ ip link set dev <brdev> type bridge mcast_querier 1
 ```
 
-IGMP queries are sent with source IP 0.0.0.0 by default, but it is
-possible to send queries using the bridge's IP address instead. Run:
+IGMP queries are sent with the source IP 0.0.0.0 by default, but it 
+is possible to send queries using the bridge's IP address instead. 
+To do so, run:
 
 ```
 $ ip link set dev <brdev> type bridge mcast_query_use_ifaddr 1
