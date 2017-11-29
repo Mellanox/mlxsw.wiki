@@ -65,10 +65,10 @@ Physical Port Identification
 
 #### Using `udev` rules
 
-Beginning with kernel 4.7 it has become possible to create `udev` rules which
-rename the software interfaces (port netdevs) corresponding to the front panel
-ports according to the front panel numbering. To do so, create the following
-rule in `/etc/udev/rules.d/10-local.rules`:
+As of Linux 4.7 it has become possible to create `udev` rules which rename the
+software interfaces (port netdevs) corresponding to the front panel ports
+according to the front panel numbering. To do so, create the following rule in
+`/etc/udev/rules.d/10-local.rules`:
 
 ```
 SUBSYSTEM=="net", ACTION=="add", ATTR{phys_switch_id}=="<phys_switch_id>", \
@@ -309,7 +309,7 @@ sw1p5                  9 0             9 0           882 0          1026 0
 Port Splitting
 --------------
 
-Beginning with kernel 4.6, it is possible to split and unsplit the front panel
+As of Linux 4.6 it has become possible to split and unsplit the front panel
 ports using the `devlink` utility, which is part of the `iproute2` package.
 Note that `devlink` is available in `iproute2` starting with version 4.6.0.
 
