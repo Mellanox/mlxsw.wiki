@@ -1,8 +1,8 @@
-While doing the hardware offloading process much of the hardware specifics
-cannot be presented. Those details can be useful for debugging and should be
-exposed in some standard way. This section provides a description of the
-DPIPE's (Pipeline Debug) model which is used in order to provide visibility
-into the offloading process.
+While performing the hardware offloading process, much of the hardware
+specifics cannot be presented. Those details can be useful for debugging
+and should be exposed in a standardized way. This section provides a
+description of the DPIPE's (Pipeline Debug) model which is used in order
+to provide visibility into the offloading process.
 
 ##### Table of Contents
 1. [DPIPE Model](#dpipe-model)
@@ -54,15 +54,15 @@ pci/0000:03:00.0:
     name destination mac bitwidth 48
 ```
 
-Each driver can introduce special metadata header as well as standard protocol
-headers like Ethernet. Metadata fields can have mapping to kernel objects. For
-example the RIF's (Router Interface) index (erif_index), which is a driver's
+Each driver can introduce special metadata headers as well as standard protocol
+headers like Ethernet. Metadata fields may be mapped to kernel objects. For
+example, the RIF's (Router Interface) index (erif_index), which is a driver's
 internal object index, is logically mapped to a netdevice's ifindex.
 
 #### Table
 
-The table is an abstraction of an hardware process which can be described
-by a match/action behavior. In order to observe a specific table:
+The table is an abstraction of a hardware process which can be described by
+a match/action behavior. In order to observe a specific table:
 
 ```
 $ devlink dpipe table show pci/0000:03:00.0 name mlxsw_host6
@@ -117,10 +117,10 @@ Examples
 --------
 
 This sections covers the available tables for the Spectrum ASIC. For more
-detailed description of the tables please refer to the [DPIPE's Netdev2.1
+detailed description of the tables, please refer to [DPIPE's Netdev2.1
 conference paper][1].
 
-#### ERIF table
+#### ERIF Table
 
 The ERIF (Egress Router Interface) table controls the output of the router.
 It contains the L3 statistics for each RIF. Example of a dump:
@@ -143,7 +143,7 @@ pci/0000:03:00.0:
 
 Currently only statistics regarding forwarded packets are available.
 
-#### IPv4 host table
+#### IPv4 Host Table
 
 The IPv4 host table is a hash table that matches on the IPv4 destination
 address and egress RIF and sets the destination MAC address. Example of
@@ -167,7 +167,7 @@ pci/0000:03:00.0:
     type field_modify header ethernet field destination mac value e4:1d:2d:a5:f0:4a
 ```
 
-#### IPv6 host table
+#### IPv6 Host Table
 
 The IPv6 host table is very similar the IPv4 one. The only difference is
 that it matches on the IPv6 destination address. Example of a dump:
@@ -190,7 +190,7 @@ pci/0000:03:00.0:
     type field_modify header ethernet field destination mac value e4:1d:2d:a5:f0:4a
 ```
 
-#### Adjacency table
+#### Adjacency Table
 
 The adjacency table is used in case of a remote route. This table
 performs direct lookup for the nexthop group. The local offset of the
@@ -225,8 +225,8 @@ contains two nexthops. The first nexthop occupies 507 adjacency entries
 whereas the second one occupies the remaining 5 entries. This is because
 the nexthops were configured with weights of 100 to 1.
 
-**Note:** The adjacency group's size (`adj_size`) match parameter was
-added in kernel 4.15.
+**Note:** The adjacency group's size (`adj_size`) match parameter had
+been added in Linux 4.15.
 
 Further Resources
 -----------------
