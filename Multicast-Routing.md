@@ -1,6 +1,6 @@
 ##### Table of Contents
 1. [Multicast Routing In Linux Kernel](#multicast-routing-in-linux-kernel)
-2. [Multicast Routing with Spectrum
+2. [Multicast Routing With Spectrum
    Hardware](#multicast-routing-with-spectrum-hardware)
 3. [Dynamic Routing](#dynamic-routing)
 4. [Further Resources](#further-resources)
