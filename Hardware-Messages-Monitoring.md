@@ -1,23 +1,23 @@
 The driver communicates with the device using Ethernet packets called [Ethernet
-Management Datagrams (EMADs)][1]. Since kernel 4.8 it is possible to monitor all
-messages sent between the driver and the device using a kernel tracepoint called
-`devlink:devlink_hwmsg`.
+Management Datagrams (EMADs)][1]. As of Linux 4.8, it has become possible to
+monitor all messages sent between the driver and the device using a kernel
+tracepoint called `devlink:devlink_hwmsg`.
 
 Using a simple Python script called `devlink-hwmsg.py` it is possible to hook on
-the tracepoint and convert the generated events into a PCAP file. The script can
+the tracepoint and convert the generated events into a PCAP file. The script may
 be found in the following repository:
 
 ```
 switch$ git clone https://github.com/jpirko/hwmsg_tracing.git
 ```
 
-For an easier view, Wireshark can be used:
+For an easier view, Wireshark may be used:
 
 ```
 laptop$ ssh switch sudo ~/hwmsg_tracing/devlink-hwmsg.py | wireshark -k -i -
 ```
 
-In case `devlink-hwmsg.py` complains about a missing `tracepoint` object, then
+If `devlink-hwmsg.py` complains about a missing `tracepoint` object, then
 make sure to update the `python-perf` package to at least version 4.8. An
 adequate version is currently available via [Koji][2]:
 
