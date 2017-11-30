@@ -1,9 +1,3 @@
-##### Table of Contents
-1. [Hardware Messages Monitoring](#hardware-messages-monitoring)
-
-Hardware Messages Monitoring
-----------------------------
-
 The driver communicates with the device using Ethernet packets called [Ethernet
 Management Datagrams (EMADs)][1]. Since kernel 4.8 it is possible to monitor all
 messages sent between the driver and the device using a kernel tracepoint called
