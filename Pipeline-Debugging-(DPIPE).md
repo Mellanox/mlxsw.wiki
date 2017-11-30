@@ -10,10 +10,10 @@ to provide visibility into the offloading process.
     2. [Table](#table)
     3. [Entry](#entry)
 2. [Examples](#examples)
-    1. [ERIF table](#erif-table)
-    2. [IPv4 host table](#ipv4-host-table)
-    3. [IPv6 host table](#ipv6-host-table)
-    4. [Adjacency table](#adjacency-table)
+    1. [ERIF Table](#erif-table)
+    2. [IPv4 Host Table](#ipv4-host-table)
+    3. [IPv6 Host Table](#ipv6-host-table)
+    4. [Adjacency Table](#adjacency-table)
 5. [Further Resources](#further-resources)
 
 DPIPE Model
