@@ -28,17 +28,17 @@ $ ip mroute
 (192.168.1.1, 239.255.0.1)       Iif: sw1p7      Oifs: sw1p6 sw1p4 sw1p2  State: resolved offload
 ```
 
-Multicast Routing with Spectrum Hardware
+Multicast Routing With Spectrum Hardware
 ----------------------------------------
 
-Since kernel version 4.15, the `mlxsw` driver supports offloading of L3
-IPv4 multicast routes to the Spectrum ASIC. In a similar fashion to
+As of Linux 4.15, the `mlxsw` driver supports offloading of L3 IPv4
+multicast routes to the Spectrum ASIC. In a similar fashion to
 [unicast case](Static-Routing), the `ip` tool indicates whether an MFC
 entry is currently offloaded or not using the `offload` keyword.
 
 If a failure is encountered (for example, due to lack of resources), the
-[abort mechanism](Static-Routing#abort-mechanism) is invoked and all the
-MFC entries are evacuated from the hardware and routing is performed by
+[abort mechanism](Static-Routing#abort-mechanism) is invoked, all the
+MFC entries are evacuated from the hardware, and routing is performed by
 the kernel instead.
 
 Dynamic Routing
@@ -48,10 +48,10 @@ There are several daemons that implement specific multicast routing protocols.
 Any daemon that uses the kernel IPv4 multicast routing mechanism can be used
 with the `mlxsw` driver, for example:
 
- * [pimd][3] - a daemon implementing the [PIM-SM][4] protocol.
- * [FRRouting (FRR)][5] - IP routing protocol suite for Linux and Unix platforms
-   which includes, among others, daemon for the [PIM-SM][4] protocol.
- * [mrouted][6] - An implementation of the [DVMRP][7] protocol for Linux & BSD.
+ * [pimd][3] – a daemon implementing the [PIM-SM][4] protocol
+ * [FRRouting (FRR)][5] – IP routing protocol suite for Linux and Unix platforms
+   which includes, among others, a daemon for the [PIM-SM][4] protocol
+ * [mrouted][6] – an implementation of the [DVMRP][7] protocol for Linux & BSD
 
 Further Resources
 -----------------
