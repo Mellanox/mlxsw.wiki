@@ -77,7 +77,7 @@ SUBSYSTEM=="net", ACTION=="add", ATTR{phys_switch_id}=="<phys_switch_id>", \
 
 Where `phys_switch_id` is the switch ID, which is a unique identifier within
 the system which is common to all the front panel ports. It can be retrieved
-using the `ip` utility. 
+using the `ip` utility.
 
 Example:
 
@@ -331,7 +331,7 @@ pci/0000:03:00.0/61: type eth netdev sw1p1
 ...
 ```
 
-Assuming the previously described `udev` rule is used, `sw1p1` disappears 
+Assuming the previously described `udev` rule is used, `sw1p1` disappears
 and the following net devices are created:
 
 ```

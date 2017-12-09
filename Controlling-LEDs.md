@@ -27,7 +27,7 @@ $ modprobe leds_mlxcpld
 ```
 
 When installing the provided `.iso` file according to the
-[instructions](Installation), the module will be automatically loaded upon 
+[instructions](Installation), the module will be automatically loaded upon
 boot via `/etc/modules-load.d/mlxleds.conf`.
 
 Controlling LEDs
@@ -93,7 +93,7 @@ $ echo timer > <LED dir>/trigger
 The files `delay_on` and `delay_off` are added under `<LED dir>`. With those
 two files, it is possible to set the LED frequency and duty-cycle, as the
 `delay_on` sets the number of milliseconds for which the LED would be ON, and
-the `delay_off` sets the number of milliseconds for which the LED would be OFF. 
+the `delay_off` sets the number of milliseconds for which the LED would be OFF.
 Hence, the total frequency is `1.0/(delay_on + delay_off) KHz`.
 
 **Note**: To use the timer trigger, make sure that the `ledtrig-timer`

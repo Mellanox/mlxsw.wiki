@@ -282,7 +282,7 @@ sw2 $ ip route add vrf ol 192.168.1.0/24 dev g
 sw2 $ ip route add vrf ol 2001:db8:1::/56 dev g
 ```
 
-Also remember to put the ports which connect to the overlay and 
+Also remember to put the ports which connect to the overlay and
 underlay networks to their right VRF. For example:
 
 ```
@@ -322,7 +322,7 @@ netdevice, lead to updates of switch ASIC configuration. If the configuration
 ends up not being offloadable, all impacted tunnels are moved to slow path.
 
 The opposite logic which would notice that a netdevice became eligible for
-offloading due to configuration changes is currently not implemented. What 
+offloading due to configuration changes is currently not implemented. What
 falls to slow path, stays there.
 
 Features and Limitations
@@ -337,7 +337,7 @@ Only tunnels satisfying the following conditions are currently offloaded:
   currently not supported)
 – TTL and TOS shall both be `inherit` (note that the latter is not a default
   setting in Linux)
-– No two tunnels that share underlay VRF shall share a local address (i.e. 
+– No two tunnels that share underlay VRF shall share a local address (i.e.
   dispatch based on tunnel key is not supported)
 – Sequence numbers and checksumming shall not be used
 

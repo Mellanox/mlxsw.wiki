@@ -88,7 +88,7 @@ $ lldptool -T -i sw1p5 -V ETS-CFG up2tc=0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7
 
 The above command creates 1:1 mapping between SP to TC. In
 addition, the command creates 1:1 mapping between SP and PG buffer, as mapping
-different flows to different TCs at egress also implies that they should be 
+different flows to different TCs at egress also implies that they should be
 separated at ingress. Since there is 1:1 mapping between PCP value and SP, the
 aforementioned effectively means that packets with different PCP values are to
 be directed to different buffers at ingress and different TCs at egress.
@@ -392,7 +392,7 @@ maximum usage. To set a threshold for a port, run:
 $ devlink sb port pool set sw1p17 pool 0 th 15
 ```
 
-The static threshold can be used to set minimal and maximal usage. To set 
+The static threshold can be used to set minimal and maximal usage. To set
 minimal usage, the static threshold should be set to 0, in which case the
 flow never enters the specified pool. Maximal usage can be configured by
 setting the threshold to the pool's size or larger.

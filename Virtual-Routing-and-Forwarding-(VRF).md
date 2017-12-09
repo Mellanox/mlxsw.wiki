@@ -93,8 +93,8 @@ $ ip [-6] rule show
 32767:  from all lookup default
 ```
 
-Upon the creation of the first VRF device, an FIB rule is inserted 
-with priority `1000` to direct lookup of packets passing through 
+Upon the creation of the first VRF device, an FIB rule is inserted
+with priority `1000` to direct lookup of packets passing through
 enslaved devices to the VRF's table:
 
 ```
@@ -127,7 +127,7 @@ $ ip [-6] rule show
 **Note:** Prior to kernel 4.8, `iif` and `oif` FIB rules were needed
 for each VRF device, instead of a single `l3mdev` rule for all VRF
 devices. The old model is not supported and upon the insertion of such
-rules the device's FIB tables are flushed and forwarding is performed 
+rules the device's FIB tables are flushed and forwarding is performed
 by the kernel.
 
 ### Inter-VRF Routing

@@ -220,7 +220,7 @@ order to display it.
 
 By default, when the carrier of a netdevice goes down, the routing
 subsystem does not invalidate the nexthops using it and therefore
-continues to try and forward packets through them. Such nexthops 
+continues to try and forward packets through them. Such nexthops
 are marked using the `linkdown` flag. For example:
 
 ```
@@ -306,7 +306,7 @@ Abort Mechanism
 
 It is possible for the insertion of a prefix route into the hardware to fail.
 The reason might be that maximal capacity is reached, missing feature, etc.
-In that case, the `abort` mechanism is initiated in kernel which leads to the 
+In that case, the `abort` mechanism is initiated in kernel which leads to the
 removal of all routes from the hardware resulting in all the packets being
 processed in the kernel.
 

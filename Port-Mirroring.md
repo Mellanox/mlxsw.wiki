@@ -13,7 +13,7 @@ Port mirroring enables the mirroring of any packet going through a
 physical switch port (ingress or egress) to a different switch port.
 
 As of Linux 4.8 it has become possible to mirror packets from one
-switch port to another using `tc` and the `matchall` classifier. 
+switch port to another using `tc` and the `matchall` classifier.
 
 Mirroring between a switch port and a management port is not supported.
 
@@ -31,7 +31,7 @@ It is not supported for virtual devices (e.g. bridge, bond, VLAN) or
 the management port.
 
 A `clsact` qdisc can support mirroring of either ingress or egress traffic
-(or both) to another port. 
+(or both) to another port.
 
 To add such a qdisc to `sw1p1` run:
 
@@ -56,7 +56,7 @@ once.
 
 It is possible to add more than one mirror target.
 
-**Note:** Prior to kernel 4.14, an egress (e.g prio) or ingress qdiscs 
+**Note:** Prior to kernel 4.14, an egress (e.g prio) or ingress qdiscs
 were required for mirroring. Adding those for `sw1p1` was done by
 running:
 

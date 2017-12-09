@@ -243,7 +243,7 @@ Installing ONIE
 ---------------
 
 To install ONIE on the switch you might need to access the BIOS (Ctrl+b)
-and change the boot order. If the BIOS is password-protected, please 
+and change the boot order. If the BIOS is password-protected, please
 contact Mellanox global support.
 
 For both methods described below you need the ONIE installation files

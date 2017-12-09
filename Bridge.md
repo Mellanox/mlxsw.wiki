@@ -408,8 +408,8 @@ configure the Linux bridge to act as a multicast querier:
 $ ip link set dev <brdev> type bridge mcast_querier 1
 ```
 
-IGMP queries are sent with the source IP 0.0.0.0 by default, but it 
-is possible to send queries using the bridge's IP address instead. 
+IGMP queries are sent with the source IP 0.0.0.0 by default, but it
+is possible to send queries using the bridge's IP address instead.
 To do so, run:
 
 ```

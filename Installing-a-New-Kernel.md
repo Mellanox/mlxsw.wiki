@@ -109,9 +109,9 @@ $ reboot
 Updating Ubuntu Kernel
 ----------------------
 
-The [Ubuntu kernel team][21] creates various [mainline kernel builds][23] 
+The [Ubuntu kernel team][21] creates various [mainline kernel builds][23]
 packages on a daily basis which can be used to update the kernel on
-your Ubuntu machine. The various packages can be downloaded [here][24], 
+your Ubuntu machine. The various packages can be downloaded [here][24],
 and installed according to the instructions found [here][23].
 
 Building Kernels From Source
