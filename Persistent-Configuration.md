@@ -1,0 +1,144 @@
+Sometimes it is desirable to have the network configuration persist
+across reboots. This section describes how to achieve that using
+`systemd`.
+
+##### Table of Contents
+1. [Prerequisites](#prerequisites)
+2. [Configuration](#configuration)
+    1. [Port Splitting](#port-splitting)
+    2. [Network Configuration](#network-configuration)
+3. [Further Resources](#further-resources)
+
+Prerequisites
+-------------
+
+This section assumes `systemd` is used as the service manager on the
+system and that `NetworkManager` is disabled. To disable
+`NetworkManger`, which is mainly aimed at desktop environments, run:
+
+```
+$ systemctl disable NetworkManager
+```
+
+In addition, `systemd-networkd` needs to be enabled:
+
+```
+$ systemctl enable systemd-networkd
+```
+
+To prevent `systemd` from waiting until all the links are configured,
+edit the following file as specified below:
+
+```
+# /usr/lib/systemd/system/systemd-networkd-wait-online.service
+...
+ExecStart=/usr/lib/systemd/systemd-networkd-wait-online -i <mgmt>
+...
+```
+
+Where `<mgmt>` is replaced with the name of the management interface
+(e.g., enp0s20f0). This will make `systemd` only wait for the management
+interface to be configured and gain carrier.
+
+Configuration
+-------------
+
+##### Port Splitting
+
+In case it is desired to split ports during system initialization and
+have the configuration persist across reboots, it is possible to use a
+`systemd` service unit file.
+
+```
+# /etc/systemd/system/port-split.service
+[Unit]
+Description=Port Split
+Documentation=man:devlink-port(8)
+After=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/devlink port split sw1p12 count 4
+ExecStop=/usr/sbin/devlink port unsplit sw1p12s0
+
+[Install]
+WantedBy=multi-user.target
+```
+
+The above service will split port `sw1p12` by 4 when executed:
+
+```
+$ systemctl start port-split
+```
+
+And unsplit the port when stopped:
+
+```
+$ systemctl stop port-split
+```
+
+To have the port split during system initialization, enable the
+`port-split` service:
+
+```
+$ systemctl enable port-split
+```
+
+##### Network Configuration
+
+`systemd` can configure many aspects of the network. To see the full
+list of possible configuration options please refer to the [Further
+Resources section](#further-resources).
+
+The example below shows how to create a VLAN-aware bridge between two
+switch ports.
+
+```
+# /etc/systemd/network/25-bridge.netdev
+[NetDev]
+Description=Simple VLAN-aware bridge
+Name=br0
+Kind=bridge
+
+[Bridge]
+DefaultPVID=1
+VLANFiltering=true
+
+# /etc/systemd/network/25-bridge.network
+[Match]
+Name=br0
+
+[Network]
+Address=192.0.2.1/24
+
+# /etc/systemd/network/25-bridge-slave-1.network
+[Match]
+Name=sw1p1
+
+[Network]
+Bridge=br0
+
+# /etc/systemd/network/25-bridge-slave-2.network
+[Match]
+Name=sw1p3
+
+[Network]
+Bridge=br0
+```
+
+To make the changes take effect, start the `systemd-networkd` services:
+
+```
+$ systemctl start systemd-networkd
+```
+
+Assuming the service is enabled, the configuration will persist across
+reboots.
+
+Further Resources
+-----------------
+
+1. man systemd-networkd
+2. man systemd.network
+3. man systemd.netdev
