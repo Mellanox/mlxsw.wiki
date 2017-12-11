@@ -67,7 +67,7 @@ from the underlying hardware.
 | [4.12](4.12-Release-notes) | tc-vlan offload, VRFs, ACL activity and stats dumping, OVS offload     |
 | [4.13](4.13-Release-notes) | Match on TCP flags, firmware flashing, trap action, port module info   |
 | [4.14](4.14-Release-notes) | IPv6 unicast router, match on IP TTL and TOS, tc-multichain offload, GRE tunnels |
-| 4.15           | IPv4 multicast router, IPv4 non-equal-cost multi-path, multi-path hash policy |
+| 4.15           | IPv4 multicast router, IPv4 non-equal-cost multi-path, multi-path hash policy, RED queueing discipline |
 
 #### Known Issues
 

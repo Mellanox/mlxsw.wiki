@@ -11,6 +11,7 @@
 * [[Switch Port Configuration]]
 * [[Persistent Configuration]]
 * [[Quality of Service]]
+* [[Queueing Disciplines]]
 * [[Port Mirroring]]
 * [[ACLs]]
 
