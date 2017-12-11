@@ -45,9 +45,9 @@ Configuration
 
 ##### Port Splitting
 
-In case it is desired to split ports during system initialization and
-have the configuration persist across reboots, it is possible to use a
-`systemd` service unit file.
+To split a port during system initialization and have the configuration
+persist across reboots, it is possible to use a `systemd` service unit
+file.
 
 ```
 # /etc/systemd/system/port-split.service
@@ -127,7 +127,7 @@ Name=sw1p3
 Bridge=br0
 ```
 
-To make the changes take effect, start the `systemd-networkd` services:
+To make the changes take effect, start the `systemd-networkd` service:
 
 ```
 $ systemctl start systemd-networkd
