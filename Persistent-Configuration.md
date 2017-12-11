@@ -50,17 +50,17 @@ persist across reboots, it is possible to use a `systemd` service unit
 file.
 
 ```
-# /etc/systemd/system/port-split.service
+# /etc/systemd/system/split-port@.service
 [Unit]
-Description=Port Split
+Description=Split port sw1p%i by 4
 Documentation=man:devlink-port(8)
 After=network.target
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/sbin/devlink port split sw1p12 count 4
-ExecStop=/usr/sbin/devlink port unsplit sw1p12s0
+ExecStart=/usr/sbin/devlink port split sw1p%i count 4
+ExecStop=/usr/sbin/devlink port unsplit sw1p%is0
 
 [Install]
 WantedBy=multi-user.target
@@ -69,20 +69,20 @@ WantedBy=multi-user.target
 The above service will split port `sw1p12` by 4 when executed:
 
 ```
-$ systemctl start port-split
+$ systemctl start split-port@12
 ```
 
 And unsplit the port when stopped:
 
 ```
-$ systemctl stop port-split
+$ systemctl stop split-port@12
 ```
 
 To have the port split during system initialization, enable the
 `port-split` service:
 
 ```
-$ systemctl enable port-split
+$ systemctl enable split-port@12
 ```
 
 ##### Network Configuration
