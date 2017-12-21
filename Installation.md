@@ -1,5 +1,5 @@
-By default, the switch comes pre-installed with [ONIE][1], which defines an
-open install environment for bare metal network switches. However, [PXE][2]
+By default, the switch comes pre-installed with [ONIE][1], which "defines an
+open 'install environment' for bare metal network switches." However, [PXE][2]
 installation is also possible. This document describes both methods.
 
 **Note:** Installing using PXE uninstalls ONIE, which might be required by
@@ -55,6 +55,7 @@ describes installation using an HTTP server accessible through the management
 port on the switch.
 
 #### Preparing the Installation
+
 The extracted contents of the ISO file, the ONIE installer and the kickstart
 file (e.g. `install-onie.ks`), should all be accessible through an HTTP server.
 
@@ -212,7 +213,7 @@ that are not part of the ISO. Some notable packages worthy of mentioning are:
 
 This can be achieved by using:
 
-` ``
+```
 $ dnf install <package>
 ```
 
