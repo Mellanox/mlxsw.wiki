@@ -55,11 +55,9 @@ for more information about Linux kernel releases.
 Updating Fedora Kernel Using `dnf`
 ----------------------------------
 
-The Linux distribution shipped with the switch is a [Fedora Remix][5]
-with a Fedora kernel, which tracks the Linux `stable` tree. The Fedora
-kernel team keeps updating the [kernel package][21] with both bug fixes
-and newer stable versions using the [`fedora`][11] and [`updates`][12]
-package repositories.
+The Fedora kernel team keeps updating the [kernel package][21] with both
+bug fixes and newer stable versions using the [`fedora`][11] and
+[`updates`][12] package repositories.
 
 To update to a newer Fedora kernel, use the [`dnf`][8] tool, which is
 the package manager used in the Fedora project. It allows managing and
@@ -238,7 +236,6 @@ Further Resources
 [2]: https://git.kernel.org/cgit/linux/kernel/git/davem/net-next.git/
 [3]: https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/
 [4]: https://git.kernel.org/cgit/linux/kernel/git/davem/net.git/
-[5]: https://fedoraproject.org/wiki/Remix
 [6]: https://fedoraproject.org/wiki/Releases/Rawhide
 [7]: https://fedoraproject.org/wiki/RawhideKernelNodebug
 [8]: http://dnf.readthedocs.org/en/latest/
