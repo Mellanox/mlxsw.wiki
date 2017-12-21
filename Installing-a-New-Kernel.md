@@ -2,12 +2,11 @@
 1. [The Kernel Development Process](#the-kernel-development-process)
 2. [Updating Fedora Kernel Using `dnf`](#updating-fedora-kernel-using-dnf)
     1. [Using Rawhide Kernels](#using-rawhide-kernels)
-3. [Updating Ubuntu Kernel](#updating-ubuntu-kernel)
-4. [Building Kernels From Source](#building-kernels-from-source)
+3. [Building Kernels From Source](#building-kernels-from-source)
     1. [Kernel Options](#kernel-options)
-5. [Installing `iproute2`](#installing-iproute2)
+4. [Installing `iproute2`](#installing-iproute2)
     1. [Installing from Source](#installing-from-source)
-6. [Further Resources](#further-resources)
+5. [Further Resources](#further-resources)
 
 The Kernel Development Process
 ------------------------------
@@ -105,14 +104,6 @@ the kernel which will be taken from the Rawhide repository:
 $ dnf --refresh update
 $ reboot
 ```
-
-Updating Ubuntu Kernel
-----------------------
-
-The [Ubuntu kernel team][21] creates various [mainline kernel builds][23]
-packages on a daily basis which can be used to update the kernel on
-your Ubuntu machine. The various packages can be downloaded [here][24],
-and installed according to the instructions found [here][23].
 
 Building Kernels From Source
 ----------------------------
@@ -264,6 +255,3 @@ Further Resources
 [19]: https://www.kernel.org/pub/linux/utils/net/iproute2/
 [20]: https://git.kernel.org/cgit/linux/kernel/git/shemminger/iproute2.git/
 [21]: https://fedoraproject.org/wiki/Kernel
-[22]: https://wiki.ubuntu.com/KernelTeam
-[23]: https://wiki.ubuntu.com/Kernel/MainlineBuilds
-[24]: http://kernel.ubuntu.com/~kernel-ppa/mainline
