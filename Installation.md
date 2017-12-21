@@ -1,5 +1,5 @@
 By default, the switch comes pre-installed with [ONIE][1], which "defines an
-open 'install environment' for bare metal network switches." However, [PXE][2]
+open install environment for bare metal network switches." However, [PXE][2]
 installation is also possible. This document describes both methods.
 
 **Note:** Installing using PXE uninstalls ONIE, which might be required by
