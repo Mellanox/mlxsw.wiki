@@ -34,9 +34,11 @@ There are two ways to flash a firmware using the `mlxsw` driver:
    device is validated against the minimum version supported by the
    driver. If the current version is older, the driver flashes the
    newer firmware.
- - Using the `ethtool -f <DEV> <firmware>` command
-   where the firmware file is a relative path to the `/lib/firmware`
-   directory and `DEV` is some switch port interface.
+ - Using the `ethtool -f <DEV> <firmware>` command where the firmware
+   file is a relative path to the `/lib/firmware` directory and `DEV` is
+   some switch port interface. This should preferably be done while ports
+   are down, as under heavy traffic the upgrade might sporadically hit
+   timeouts causing it to fail.
 
 Both methods require a full reboot for changes to take effect.
 
