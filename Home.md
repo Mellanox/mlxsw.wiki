@@ -3,6 +3,7 @@
 2. [mlxsw](#mlxsw)
     1. [Features by Version](#features-by-version)
     2. [Known Issues](#known-issues)
+3. [Reporting Issues](#reporting-issues)
 
 Motivation
 ----------
@@ -88,6 +89,11 @@ The following is a list of known issues that will be resolved in future releases
         1. ~~Packets that hit an MDB entry will not be sent to ports that~~
 	   ~~are makred as multicast router ports unless they are also~~
            ~~part of the MDB entry.~~
+
+#### Reporting Issues
+
+To report issues in the Wiki please send an email to:
+`mlxsw-wiki [at] mellanox [dot] com`
 
 [1]: https://www.kernel.org/doc/Documentation/networking/switchdev.txt
 [2]: http://www.mellanox.com/page/products_dyn?product_family=251&mtag=sn2000
