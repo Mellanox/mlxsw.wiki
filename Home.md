@@ -90,7 +90,8 @@ The following is a list of known issues that will be resolved in future releases
 	   ~~are makred as multicast router ports unless they are also~~
            ~~part of the MDB entry.~~
 
-#### Reporting Issues
+Reporting Issues
+----------------
 
 To report issues in the Wiki please send an email to:
 `mlxsw-wiki [at] mellanox [dot] com`
