@@ -166,7 +166,7 @@ Next, edit the auto-install file to point to the HTTP server:
 ```
 LABEL MY_LABEL
         kernel directory/vmlinuz
-        append initrd=directory/initrd.img inst.ks=http://server/path/install-pxe.ks console=ttyS0,115200n8 modprobe.blacklist=mlxsw_pci
+        append initrd=directory/initrd.img inst.ks=http://server/path/install-pxe.ks console=ttyS0,115200n8 modprobe.blacklist=mlxsw_spectrum
 ```
 
 #### Performing the Installation
