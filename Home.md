@@ -94,7 +94,7 @@ Reporting Issues
 ----------------
 
 To report issues in the Wiki please send an email to:
-`mlxsw-wiki [at] mellanox [dot] com`
+`mlxsw [at] mellanox [dot] com`
 
 [1]: https://www.kernel.org/doc/Documentation/networking/switchdev.txt
 [2]: http://www.mellanox.com/page/products_dyn?product_family=251&mtag=sn2000
