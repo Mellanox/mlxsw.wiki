@@ -44,15 +44,15 @@ $ cat /sys/class/hwmon/hwmon1/fan1_input
 Or to query all the fans in the system, run:
 
 ```
-$ cat /sys/class/hwmon/hwmon1/fan*_input 
-13043
-10775
-12798
-10691
-12562
-10861
-12335
-10948
+$ grep -H . /sys/class/hwmon/hwmon1/fan*_input
+/sys/class/hwmon/hwmon1/fan1_input:13043
+/sys/class/hwmon/hwmon1/fan2_input:10775
+/sys/class/hwmon/hwmon1/fan3_input:12798
+/sys/class/hwmon/hwmon1/fan4_input:10691
+/sys/class/hwmon/hwmon1/fan5_input:12562
+/sys/class/hwmon/hwmon1/fan6_input:10861
+/sys/class/hwmon/hwmon1/fan7_input:12335
+/sys/class/hwmon/hwmon1/fan8_input:10948
 ```
 
 Regulating the speed of a fan is done by altering the PWM value. For example:
