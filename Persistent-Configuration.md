@@ -6,6 +6,7 @@ across reboots. This section describes how to achieve that using
 1. [Prerequisites](#prerequisites)
 2. [Configuration](#configuration)
     1. [Port Splitting](#port-splitting)
+        1. [Using `udev`](#using-udev)
     2. [Network Configuration](#network-configuration)
 3. [Further Resources](#further-resources)
 
@@ -83,6 +84,31 @@ To have the port split during system initialization, enable the
 
 ```
 $ systemctl enable split-port@12
+```
+
+###### Using `udev`
+
+The previously described method will not automatically split the port in
+case the driver is removed and then loaded again.
+
+It is possible to automatically split the port when it appears using
+`udev`:
+
+```
+# /etc/udev/rules.d/10-local.rules
+SUBSYSTEM=="net", ACTION=="add", ATTR{phys_switch_id}=="<phys_switch_id>", \
+	ATTR{phys_port_name}=="p12", ENV{SYSTEMD_WANTS}="port-split@12.service"
+```
+
+```
+# /etc/systemd/system/port-split@.service
+[Unit]
+Description=Split port sw1p%i by 4
+Documentation=man:devlink-port(8)
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/devlink port split sw1p%i count 4
 ```
 
 ##### Network Configuration
