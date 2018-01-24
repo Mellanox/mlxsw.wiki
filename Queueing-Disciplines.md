@@ -10,22 +10,22 @@ RED
 
 #### About RED
 
-[RED][1] is a queueing discipline designated for congestion control. It
-drops packets based on statistical probabilities. The probability to
+[RED][1] is a queueing discipline designated for congestion control.<br/>
+It drops packets based on statistical probabilities. The probability to
 drop a packet is zero until the queue's average size reaches the minimum
 limit. From there, the probability will rise linearly until it reaches
 the maximum probability for dropping, when the queue's average size
 reaches the maximum limit. When the queue's average size is above the
-maximum, the probability to drop a packet is 1 (See figure below). These
-drops are called early drops.
+maximum, the probability to drop a packet is 1 (See figure below).<br/>
+These drops are called early drops.
 
 ![figure 1](pictures/red_figure1.png)
 
 The RED qdisc has the option to mark packets with the [ECN][2] flag
-instead of dropping them. This mode only affects packets which indicate
-that their hosts honor ECN. When set, the queue's size might reach its
-maximum size. In this case, packets that cannot be enqueued will be tail
-dropped.
+instead of dropping them.<br/>
+This mode only affects packets which indicate that their hosts honor ECN.
+When set, the queue's size might reach its maximum size. In this case,
+packets that cannot be enqueued will be tail dropped.
 
 #### Offloading RED
 
@@ -38,8 +38,8 @@ RED parameters:
 * `probability` (optional) – The probability to drop a packet when the
   average queue size is at maximum limit.
 * `burst` (optional) – Allowed burst size. Not offloaded.
-* `bandwidth` (optional) – Used for average queue size calculation. Not
-  offloaded.
+* `bandwidth` (optional) – Used for average queue size calculation (and not
+to enforce queue's bandwidth). Not offloaded.
 * `ecn` (optional) – If set, indicates ECN mode is on.
 * `hard-drop` – If set, when the queue's average size is above the
   maximum limit, packets will be dropped even if they are ECN enabled
@@ -49,7 +49,7 @@ When offloading RED it is recommended to specify `min`, `max` and
 `probability` and not rely on the default values.
 
 **Note:** RED is only supported on top of physical ports and only as a
-root qdisc.
+root qdisc.<br/>
 **Note:** Configuring both DCB and RED on the same port is not supported.
 
 Example:
@@ -76,8 +76,8 @@ The statistics represent both the hardware and software statistics.
   packet can be either early dropped or tail dropped.
 * `overlimits` – The number of packets that were early dropped or ECN
   marked.
-* `backlog` – The queue's size in bytes.
-* `qlen` – Number of packets in the queue. No reported by the device.
+* `backlog` – The queue's size in bytes and packets. Only the bytes count
+reflects the hardware status.
 * `marked` - The number of packets that were ECN marked.
 * `early` - The number of packets that were early dropped.
 * `pdrop` – The number of packets that were tail dropped.
@@ -88,7 +88,7 @@ Further Resources
 -----------------
 
 1. man tc
-2. man rc-red
+2. man tc-red
 
 [1]: https://en.wikipedia.org/wiki/Random_early_detection
 [2]: https://en.wikipedia.org/wiki/Explicit_Congestion_Notification
