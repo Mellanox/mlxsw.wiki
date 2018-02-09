@@ -211,8 +211,8 @@ Further Resources
 1. man tc
 2. man tc-red
 3. man tc-prio
-4. http://www.lartc.org/howto
-5. http://linux-ip.net/articles/Traffic-Control-HOWTO/index.html
+4. [Linux Advanced Routing & Traffic Control HOWTO][3]
+5. [Traffic Control HOWTO][2]
 
 [1]: https://en.wikipedia.org/wiki/Network_traffic_control
 [2]: http://linux-ip.net/articles/Traffic-Control-HOWTO/index.html
