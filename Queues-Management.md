@@ -68,7 +68,7 @@ the mapping specified in the PRIO man page. <br/>
 PRIO enforces strict priority between its bands. Packets will be sent
 from band `X` only if there are no packets enqueued in bands `0..(X-1)`.
 For a full description please refer to the [Further Resources
-Section](#further-resources-section). <br/>
+Section](#further-resources). <br/>
 
 #### Offloading PRIO
 
