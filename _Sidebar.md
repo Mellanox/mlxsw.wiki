@@ -15,6 +15,7 @@
 * [[Port Mirroring]]
 * [[ACLs]]
 * [[OVS]]
+* [[Resource Management]]
 
 **Layer 2**
 * [[Link Layer Discovery Protocol]]
