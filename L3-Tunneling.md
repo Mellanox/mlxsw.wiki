@@ -6,8 +6,10 @@
 3. [Tunnel Configuration](#tunnel-configuration)
     1. [Flat Configuration](#flat-configuration)
     2. [Hierarchical Configuration](#hierarchical-configuration)
-4. [Features and Limitations](#features-and-limitations)
-5. [Further Resources](#further-resources)
+4. [Decap-only Tunnels](#decap-only-tunnels)
+5. [Configuration Changes](#configuration-changes)
+6. [Features and Limitations](#features-and-limitations)
+7. [Further Resources](#further-resources)
 
 Introduction
 ------------
@@ -297,13 +299,13 @@ Tunnel decap is offloaded as soon as there is a local route matching the local
 address of a tunnel. However in slow path, if the decapsulated packets are to be
 forwarded to hosts, one of the following conditions needs to hold:
 
-– There actually needs to be a corresponding route that would direct
+- There actually needs to be a corresponding route that would direct
   traffic from those hosts to the tunnel device (i.e. an encapsulating route)
-– Reverse path filtering needs to be disabled:
+- Reverse path filtering needs to be disabled:
     ```
     sysctl -w net.ipv4.conf.all.rp_filter=0
     ```
-– The decapsulated traffic needs to be IPv6
+- The decapsulated traffic needs to be IPv6
 
 mlxsw ignores the rp_filter setting and offloads as if it were disabled. This
 might create a discrepancy between how slow path and fast path packets are
@@ -332,28 +334,28 @@ Features and Limitations
 
 Only tunnels satisfying the following conditions are currently offloaded:
 
-– Only GRE tunnels (IPv4 underlay)
-– Both local and remote addresses shall be given (NBMA tunnels and LWT are
+- Only GRE tunnels (IPv4 underlay)
+- Both local and remote addresses shall be given (NBMA tunnels and LWT are
   currently not supported)
-– TTL and TOS shall both be `inherit` (note that the latter is not a default
+- TTL and TOS shall both be `inherit` (note that the latter is not a default
   setting in Linux)
-– No two tunnels that share underlay VRF shall share a local address (i.e.
+- No two tunnels that share underlay VRF shall share a local address (i.e.
   dispatch based on tunnel key is not supported)
-– Sequence numbers and checksumming shall not be used
+- Sequence numbers and checksumming shall not be used
 
 #### In Linux 4.14
 
 Everything mentioned for Linux 4.15 as well as the following:
 
-– Forming encapsulating routes to two tunnels that have the same local address
+- Forming encapsulating routes to two tunnels that have the same local address
   and underlay VRF, leads to invocation of abort mechanism (see [[Static
   Routing]])
-– Nothings is offloaded until an encapsulating route is added (i.e. the
+- Nothings is offloaded until an encapsulating route is added (i.e. the
   decap-only flow is not supported)
-– Changes to configuration done after the tunnel is offloaded are not reflected.
+- Changes to configuration done after the tunnel is offloaded are not reflected.
   This can be circumvented by removing and re-adding of all encapsulating
   routes at once (not one at a time).
-– State of bound device (up/down) is not reflected
+- State of bound device (up/down) is not reflected
 
 The tunnel may have i-key and/or o-key set, and if it has both, the two may
 differ.
