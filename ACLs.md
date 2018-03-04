@@ -6,7 +6,8 @@
     4. [Pass Action Example Usage](#pass-action-example-usage)
     5. [Trap Action Example Usage](#trap-action-example-usage)
     6. [Multi-table/Multi-chain Support](#multi-tablemulti-chain-support)
-    7. [More Examples](#more-examples)
+    7. [Mirred Action Example Usage](#mirred-action-example-usage)
+    8. [More Examples](#more-examples)
 2. [Further Resources](#further-resources)
 
 TC Flower
@@ -69,6 +70,7 @@ flower match on a vlan_id of PVID will match untagged packets as well.
 
 * drop [4.11]
 * mirred egress redirect (forward) [4.11]
+* mirred egress mirror [4.16]
 * vlan modify [4.12]
 * trap [4.13]
 * goto chain [4.14]
@@ -147,6 +149,18 @@ to use the action `goto chain`:
 ```
 $ tc filter add dev enp3s0np1 parent ffff: protocol ip pref 10 flower skip_sw dst_ip 192.168.101.1 action goto chain 100
 ```
+
+#### Mirred Action Example Usage
+
+```
+$ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw src_ip fe01::1 action mirred egress (mirror|redirect) dev enp3s0np2
+```
+
+This adds a rule with priority `2` matching every IPv6 packet with the source
+address `fe01::1`. The selected action is `mirred`.
+
+This rule insertion instructs the hardware to redirect/mirror matched packet
+to the specified interface, enp3s0np2 in the example.
 
 #### More Examples
 
