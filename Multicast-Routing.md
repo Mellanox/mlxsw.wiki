@@ -28,11 +28,19 @@ $ ip mroute
 (192.168.1.1, 239.255.0.1)       Iif: sw1p7      Oifs: sw1p6 sw1p4 sw1p2  State: resolved offload
 ```
 
+For IPv6, this can be done in a similar manner by passing the `-6` flag:
+
+```
+$ ip -6 mroute
+(fe00:8000::1, ff05:0:dead:beef::) Iif: enp3s0np2  Oifs: enp3s0np4  State: resolved offload
+```
+
 Multicast Routing With Spectrum Hardware
 ----------------------------------------
 
 As of Linux 4.15, the `mlxsw` driver supports offloading of L3 IPv4
-multicast routes to the Spectrum ASIC. In a similar fashion to
+multicast routes to the Spectrum ASIC. As of Linux 4.17, it supports
+the same for L3 IPv6 multicast routes.  In a similar fashion to
 [unicast case](Static-Routing), the `ip` tool indicates whether an MFC
 entry is currently offloaded or not using the `offload` keyword.
 
