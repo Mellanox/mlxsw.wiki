@@ -69,7 +69,7 @@ from the underlying hardware.
 | [4.13](4.13-Release-notes) | Match on TCP flags, firmware flashing, trap action, port module info   |
 | [4.14](4.14-Release-notes) | IPv6 unicast router, match on IP TTL and TOS, tc-multichain offload, GRE tunnels |
 | [4.15](4.15-Release-notes) | IPv4 multicast router, IPv4 non-equal-cost multi-path, multi-path hash policy, RED queueing discipline |
-| 4.16           | IPv6 non-equal-cost multi-path, PRIO scheduler, flow based mirroring |
+| [4.16](4.16-Release-notes) | IPv6 non-equal-cost multi-path, PRIO scheduler, flow based mirroring |
 | 4.17		 | RED as a child of PRIO						|
 
 #### Known Issues
