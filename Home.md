@@ -91,6 +91,11 @@ The following is a list of known issues that will be resolved in future releases
         1. ~~Packets that hit an MDB entry will not be sent to ports that~~
 	   ~~are makred as multicast router ports unless they are also~~
            ~~part of the MDB entry.~~
+6. Creation of VLAN netdevice with VID 1 is not allowed.
+
+   VLAN 1 is used for carrying untagged traffic on router interfaces. Starting
+   with 4.17, mlxsw actually forbids creation of such VLAN netdevice. It is
+   still possible to use VLAN 1 in 802.1Q bridges.
 
 Reporting Issues
 ----------------
