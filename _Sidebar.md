@@ -27,6 +27,7 @@
 * [[Virtual Routing and Forwarding (VRF)]]
 * [[Tunneling|L3 Tunneling]]
 * [[Multicast Routing]]
+* [[Virtual Router Redundancy Protocol (VRRP)]]
 
 **Debugging**
 * [[Hardware Messages Monitoring]]
