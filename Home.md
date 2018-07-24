@@ -71,7 +71,7 @@ from the underlying hardware.
 | [4.15](4.15-Release-notes) | IPv4 multicast router, IPv4 non-equal-cost multi-path, multi-path hash policy, RED queueing discipline |
 | [4.16](4.16-Release-notes) | IPv6 non-equal-cost multi-path, PRIO scheduler, flow based mirroring |
 | [4.17](4.17-Release-notes) | RED as a child of PRIO, IPv6 multicast router, ERSPAN |
-| 4.19           | Virtual Router Redundancy Protocol (VRRP) |
+| 4.19           | Virtual Router Redundancy Protocol (VRRP), TC chain templates |
 
 #### Known Issues
 
