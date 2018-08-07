@@ -59,7 +59,7 @@ Examples](#more-examples) section.
 * src_port [4.11]
 * dst_port [4.11]
 * vlan_prio [4.12]
-* vlan_id [4.12]
+* vlan_id (ingress direction) [4.12]
 * tcp_flags [4.13]
 * ip_ttl [4.14]
 * ip_tos [4.14]
