@@ -74,10 +74,10 @@ To enable DCB support in the `mlxsw_spectrum` driver,
 #### Enhanced Transmission Selection (ETS)
 
 In Linux, packets are stored in a data structure called
-[socket buffer (SKB)][5]. One of the fields of the SKB is the `skb_priority`
-field. Under DCB operation, the `skb_priority` is used to determine the packet's
+[socket buffer (SKB)][5]. One of the fields of the SKB is the `priority`
+field. Under DCB operation, the `priority` is used to determine the packet's
 TC based on the user priority to TC mapping. The corresponding entity
-to the `skb_priority` in the ASIC is the SP.
+to the `priority` in the ASIC is the SP.
 
 By default, in Linux, all priorities are mapped to TC 0. To configure a
 different mapping, run:
