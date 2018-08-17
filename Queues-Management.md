@@ -62,10 +62,10 @@ For full documentation see the TC man page.
 PRIO
 ----
 
-The PRIO scheduler sends traffic to its child qdiscs, called bands,
-according to a mapping from packet priority to band number. The priority
-of routed packets is derived from the packet's DSCP value according to
-the mapping specified in the PRIO man page. <br/>
+The PRIO scheduler sends traffic to its child qdiscs, called bands, according to
+a mapping from packet priority to band number. For details on how priority is
+assigned to packets, see [[Quality of Service]].
+
 PRIO enforces strict priority between its bands. Packets will be sent
 from band `X` only if there are no packets enqueued in bands `0..(X-1)`.
 For a full description please refer to the [Further Resources
