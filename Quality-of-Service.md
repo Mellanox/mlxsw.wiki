@@ -5,13 +5,19 @@ supported by the ASIC and how they affect the previously described path.
 
 ##### Table of Contents
 1. [Packet's Path](#packets-path)
-2. [Data Center Bridging](#data-center-bridging)
+2. [Priority Assignment](#priority-assignment)
+    1. [Trust PCP](#trust-pcp)
+    2. [Trust DSCP](#trust-dscp)
+    3. [Default Priority](#default-priority)
+    4. [Priority Update in Forwarded IPv4 Packets](#priority-update-in-forwarded-ipv4-packets)
+    5. [DSCP Rewrite](#dscp-rewrite)
+3. [Data Center Bridging](#data-center-bridging)
     1. [Enhanced Transmission Selection (ETS)](#enhanced-transmission-selection-ets)
     2. [Priority-based Flow Control (PFC)](#priority-based-flow-control-pfc)
         1. [PFC Tx](#pfc-tx)
         2. [PFC Rx](#pfc-rx)
-3. [PAUSE Frames](#pause-frames)
-4. [Shared Buffers](#shared-buffers)
+4. [PAUSE Frames](#pause-frames)
+5. [Shared Buffers](#shared-buffers)
     1. [Admission Rules](#admission-rules)
     2. [Pool Size](#pool-size)
     3. [Pool Threshold](#pool-threshold)
@@ -22,11 +28,10 @@ supported by the ASIC and how they affect the previously described path.
 The Packet's Path
 -----------------
 
-When a packet enters the chip, it is assigned an internal identifier,
-Switch Priority (SP), based on its [IEEE 802.1p][1] priority. This priority is
-specified in the packet's [Priority Code Point (PCP)][2] field, which is part
-of the packet's VLAN header. The mapping between the two is 1:1 and cannot be
-changed. Untagged frames are assigned the default SP (0).
+When a packet enters the chip, it is assigned Switch Priority (SP), an internal
+identifier that informs how the packet is treated in context of other traffic.
+The assignment is made based on packet headers and switch configuration—see
+[Priority Assignment](#priority-assignment) for details.
 
 Afterwards, the packet is directed to a priority group (PG) buffer in the port's
 headroom based on its SP. The port's headroom buffer is used to
@@ -59,14 +64,158 @@ lossless flows is discussed in the
 [PFC](#priority-based-flow-control-pfc) and [PAUSE
 frames](#pause-frames) sections.
 
+#### Features by Version
+
+| Kernel Version |                                                                  |
+|:--------------:|:---------------------------------------------------------------- |
+| **4.7**        | Shared buffers, Trust PCP |
+| **4.19**(*)    | Trust DSCP, DSCP rewrite, `net.ipv4.ip_forward_update_priority` |
+
+**Note:** Kernel 4.19 is currently in development.
+
+Priority Assignment
+-------------------
+
+Switch Priority (SP) of a packet can be derived from packet headers, or assigned
+by default. Which headers are used when deriving packet priority depends on
+configuration of Trust Level of the port through which a given packet ingresses.
+`mlxsw` currently recognizes two trust levels: "Trust PCP" (or Trust L2; this is
+the default) and "Trust DSCP" (or Trust L3).
+
+#### Trust PCP
+
+By default, ports are in trust-PCP mode. In that case, the switch will
+prioritize a packet based on its [IEEE 802.1p][1] priority. This priority is
+specified in the packet's [Priority Code Point (PCP)][2] field, which is part of
+the packet's VLAN header. The mapping between PCP and SP is 1:1 and cannot be
+changed.
+
+If the packet does not have 802.1p tagging, it is assigned [port-default
+priority](#default-priority).
+
+#### Trust DSCP
+
+Each port can be configured to set Switch Priority of packets based on the [DSCP
+field][9] of IP and IPv6 headers. The priority is assigned to individual DSCP
+values by [Data Center Bridging toolset](#data-center-bridging), using LLDP
+"APP" TLVs with selector 5 for DSCP. The syntax is:
+
+```
+$ lldptool -T -i <port> -V APP    app=<SP>,5,<DSCP> # Insert rule.
+$ lldptool -T -i <port> -V APP -d app=<SP>,5,<DSCP> # Delete rule.
+$ lldptool -t -i <port> -V APP -c app               # Show rules.
+```
+
+After the first APP rule is added for a given port, this port's trust level is
+toggled to DSCP. It stays in this mode until all DSCP APP rules are removed
+again.
+
+**Note:** The support for the DSCP APP rules in openlldpad was introduced by
+[this patch][8]. If the above commands give a "selector out of range" error,
+the reason is that the package that you are using does not carry the patch.
+
+For example, to assign priority 3 to packets with DSCP 24:
+
+```
+$ lldptool -T -i sw1p5 -V APP app=3,5,24
+```
+
+Linux DCB and openlldp allow a very flexible configuration of DSCP-to-SP
+mapping, to the point of permitting configuration of two priorities for the same
+DSCP value. These conflicts are resolved in favor of the highest configured
+priority. For example:
+
+```
+$ lldptool -T -i sw1p5 -V APP    app=3,5,24     # Configure 24->3.
+$ lldptool -T -i sw1p5 -V APP    app=2,5,24     # Keep 24->3.
+$ lldptool -T -i sw1p5 -V APP -d app=3,5,24     # Configure 24->2.
+```
+
+When a packet arrives with a DSCP value that does not have a corresponding APP
+rule, the default priority that the packet is assigned is 0. This can be changed
+through LLDP APP rules with selector 1 (Ethertype) and PID 0. Such rules denote
+default priority:
+
+```
+$ lldptool -T -i <port> -V APP app=<SP>,1,0
+```
+
+As with the DSCP APP rules, lldptool allows configuration of several default
+priorities. Again, `mlxsw` chooses the highest one that is configured.
+
+Trust-DSCP mode disables PCP prioritization even for non-IP packets that have no
+DSCP value, and even if they have 802.1p tagging. Such packets get the
+[port-default priority](#default-priority) assigned instead.
+
+**Note:** The Spectrum chip supports also a "trust both" mode, where Switch
+Priority is assigned based on PCP when DSCP is not available, however this mode
+is currently not supported by `mlxsw`.
+
+**Note:** The use of selector 5 is described in the draft standard 802.1Qcd/D2.1
+Table D-9. The use of selector 1 is standardized in 802.1Q-2014 in the same
+Table D-9.
+
+#### Default Priority
+
+A default value is assigned to packet's SP when:
+
+- it does not have an 802.1p tagging and ingresses through a trust-PCP port
+- it is a non-IPv4/non-IPv6 packet and ingresses through a trust-DSCP port
+
+The default SP is 0, and cannot currently be reconfigured.
+
+#### Priority Update in Forwarded IPv4 Packets
+
+In Linux, the priority of forwarded IPv4 SKBs is updated according to the TOS
+value in IPv4 header. The mapping is fixed, and cannot be configured. `mlxsw`
+configures the switch to update packet priority after routing as well using the
+same values. However unlike the software path, this is done for both IPv4 and
+IPv6.
+
+**Note:** The actual mapping from TOS to SKB priority is shown in man tc-prio,
+section "QDISC PARAMETERS", parameter "priomap".
+
+As of 4.19, it is possible to turn this behavior off through sysctl:
+
+```
+$ sysctl -w net.ipv4.ip_forward_update_priority=0
+```
+
+This disables IPv4 priority update after forwarding in slow path, as well as
+both IPv4 and IPv6 post-routing priority update in the chip.
+
+#### DSCP Rewrite
+
+Packets that ingress the switch through a port that is in trust-DSCP mode, will
+have their DSCP value updated as they egress the switch. The same DSCP APP rules
+that are used for packet prioritization are used to configure the rewrite as
+well. If several priorities end up resolving to the same DSCP value (as they
+probably will), the highest DSCP is favored. For example:
+
+```
+$ lldptool -T -i sw1p5 -V APP    app=3,5,26     # Configure 3->26
+$ lldptool -T -i sw1p5 -V APP    app=3,5,24     # Keep 3->26
+$ lldptool -T -i sw1p5 -V APP -d app=3,5,26     # Configure 3->24
+```
+
+it is worth repeating that the decision to rewrite is made as the packet
+ingresses the switch through a trust-DSCP port, however the rewrite map to use
+is taken from the egress port.
+
+As a consequence, in mixed-trust switches, if a packet ingresses through a
+trust-PCP port, and egresses through a trust-DSCP port, its DSCP value will stay
+intact. That means that a DSCP value can leak from one domain to another, where
+it may have a different meaning. Therefore when running a switch with a mixture
+of trust levels, one needs to be careful that this is not a problem.
+
 Data Center Bridging
 --------------------
 
 The ASIC supports certain enhancements defined under DCB. For an overview of DCB
-and particularly DCB operation in Linux please refer to [this article][3].
-The DCB configuration described below is done using the [Open-LLDP][4]
-software package. Therefore, it is advised to first go over the
-[LLDP document](Link-Layer-Discovery-Protocol).
+and particularly DCB operation in Linux please refer to [this article][3]. The
+DCB configuration described below is done using the [Open-LLDP][4] software
+package. Therefore, it is advised to first go over the [LLDP
+document](Link-Layer-Discovery-Protocol).
 
 To enable DCB support in the `mlxsw_spectrum` driver,
 `CONFIG_MLXSW_SPECTRUM_DCB=y` is needed.
@@ -467,3 +616,5 @@ Further Resources
 [5]: http://vger.kernel.org/~davem/skb.html
 [6]: https://en.wikipedia.org/wiki/Weighted_round_robin
 [7]: https://en.wikipedia.org/wiki/Data_center_bridging
+[8]: https://github.com/intel/openlldp/pull/9
+[9]: https://en.wikipedia.org/wiki/Differentiated_services
