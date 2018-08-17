@@ -43,10 +43,8 @@ physical switch port (ingress or egress) to a different switch port.
 | **4.8**        | SPAN mirroring triggered by `tc matchall` |
 | **4.16**       | Mirroring triggered by `tc flower` |
 | **4.17**       | ERSPAN mirroring with front panel port in underlay |
-| **4.18**(*)    | ERSPAN mirroring with bridge, VLAN or LAG in underlay |
+| **4.18**       | ERSPAN mirroring with bridge, VLAN or LAG in underlay |
 |                | RSPAN mirroring |
-
-**Note:** Kernel 4.18 is currently in development.
 
 Basic Configuration
 -------------------
