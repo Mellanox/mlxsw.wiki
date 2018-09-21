@@ -330,13 +330,13 @@ and removed from the FDB.
 To manually add a static FDB entry, run:
 
 ```
-$ bridge fdb add aa:bb:cc:dd:ee:ff dev sw1p7 master vlan 1
+$ bridge fdb add aa:bb:cc:dd:ee:ff dev sw1p7 master static vlan 1
 ```
 
 And to delete it, run:
 
 ```
-$ bridge fdb del aa:bb:cc:dd:ee:ff dev sw1p7 master vlan 1
+$ bridge fdb del aa:bb:cc:dd:ee:ff dev sw1p7 master static vlan 1
 ```
 
 Multicast Database Configuration
