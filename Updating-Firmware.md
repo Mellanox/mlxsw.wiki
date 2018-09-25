@@ -47,6 +47,10 @@ kernel to be in a sufficiently up-to-date version, and if either the
 kernel or firmware versions are older than 4.13 or 13.1420.122
 respectively, then in-driver firmware flashing fails.
 
+**Note:** In-driver firmware flashing is performed using `*.mfa2` files,
+whereas flashing using external tools (described below) is performed
+using `*.mfa` files.
+
 External Tool Firmware Flashing
 -------------------------------
 
