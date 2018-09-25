@@ -72,7 +72,7 @@ according to the front panel numbering. To do so, create the following rule in
 
 ```
 SUBSYSTEM=="net", ACTION=="add", ATTR{phys_switch_id}=="<phys_switch_id>", \
-	ATTR{phys_port_name}!="", NAME="sw1$attr{phys_port_name}"
+	ATTR{phys_port_name}!="", NAME="sw$attr{phys_port_name}"
 ```
 
 Where `phys_switch_id` is the switch ID, which is a unique identifier within
