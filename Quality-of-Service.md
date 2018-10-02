@@ -605,9 +605,10 @@ Further Resources
 1. [Wikipedia article on DCB][7]
 2. man lldptool-ets
 3. man lldptool-pfc
-4. man ethtool
-5. man devlink
-6. man devlink-sb
+4. man lldptool-app
+5. man ethtool
+6. man devlink
+7. man devlink-sb
 
 [1]: https://en.wikipedia.org/wiki/IEEE_802.1p
 [2]: https://en.wikipedia.org/wiki/IEEE_802.1Q#Frame_format
