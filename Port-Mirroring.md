@@ -4,8 +4,8 @@
     1. [Listing Current Mirroring Entries](#listing-current-mirroring-entries)
     2. [Deleting a Port Mirroring Entry](#deleting-a-port-mirroring-entry)
 3. [Flow-Based Mirroring](#flow-based-mirroring)
-4. [RSPAN](#rspan)
-5. [ERSPAN](#erspan)
+4. [Mirroring With VLAN Encapsulation](#mirroring-with-vlan-encapsulation)
+5. [Mirroring With GRE Encapsulation](#mirroring-with-gre-encapsulation)
     1. [Tunnel Configuration](#tunnel-configuration)
     2. [Router Configuration](#router-configuration)
     3. [Resolving Soft Devices in Underlay](#resolving-soft-devices-in-underlay)
@@ -22,9 +22,9 @@ physical switch port (ingress or egress) to a different switch port.
 
 `mlxsw` supports the following basic modes of mirroring:
 
-- Direct mirroring ("SPAN")
-- Mirroring with VLAN encapsulation ("RSPAN")
-- Mirroring with GRE encapsulation ("ERSPAN")
+- Direct mirroring
+- Mirroring with VLAN encapsulation
+- Mirroring with GRE encapsulation
 
 `mlxsw` supports two principal triggers of mirroring:
 
@@ -42,9 +42,9 @@ physical switch port (ingress or egress) to a different switch port.
 |:--------------:|:---------------------------------------------------------------- |
 | **4.8**        | SPAN mirroring triggered by `tc matchall` |
 | **4.16**       | Mirroring triggered by `tc flower` |
-| **4.17**       | ERSPAN mirroring with front panel port in underlay |
-| **4.18**       | ERSPAN mirroring with bridge, VLAN or LAG in underlay |
-|                | RSPAN mirroring |
+| **4.17**       | GRE-encapsulated mirroring with front panel port in underlay |
+| **4.18**       | GRE-encapsulated mirroring with bridge, VLAN or LAG in underlay |
+|                | VLAN-encapsulated mirroring |
 
 Basic Configuration
 -------------------
@@ -135,12 +135,13 @@ $ tc filter add dev sw1p1 ingress                     \
 
 For further details about flow-based matching, see [[ACLs]].
 
-RSPAN
------
+Mirroring With VLAN Encapsulation
+---------------------------------
 
 `mlxsw` supports a mode of mirroring where traffic is mirrored not as it is, but
-encapsulated in VLAN header. This is configured by mirroring to a VLAN netdevice
-that is above a front panel port:
+encapsulated in VLAN header. This is usually referred to as "RSPAN". To
+configure VLAN-encapsulated mirroring, direct mirrored traffic to a VLAN
+netdevice that is above a front panel port:
 
 ```
 $ ip link add name sw1p2.10 link sw1p2 type vlan id 10
@@ -154,16 +155,14 @@ When mirroring VLAN-encapsulated traffic to a VLAN netdevice, the resulting
 mirrored traffic will be double-tagged. It is however still marked with 802.1q
 Ethernet type, not 802.1ad.
 
-ERSPAN
-------
+Mirroring With GRE Encapsulation
+--------------------------------
 
-ERSPAN is a mirroring protocol whereby the mirrored packets are additionally
-encapsulated in GRE and IPv4 or IPv6.
-
-Technically, ERSPAN refers to a protocol specified in an [RFC draft][2]. `mlxsw`
-supports offloading of mirror to a gretap or ip6gretap netdevice, which is close
-to ERSPAN Type I, but always uses protocol type 0x2f (GRE) instead of the 0x88BE
-prescribed by the spec.
+This mode of mirroring is often called ERSPAN. Technically, ERSPAN refers to a
+protocol specified in an [RFC draft][2]. `mlxsw` supports offloading of mirror
+to a gretap or ip6gretap netdevice, which is close to ERSPAN Type I, except that
+it always uses protocol type 0x2f (GRE) instead of the 0x88BE prescribed by the
+spec. ERSPAN Type II and III are not supported.
 
 However in the following, instead of the formally correct "mirror to a gretap or
 ip6gretap netdevice", we will simply say ERSPAN.
