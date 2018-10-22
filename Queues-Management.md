@@ -16,7 +16,7 @@ Qdisc
 -----
 
 [Traffic control][1] in Linux is managed by the TC subsystem. Documentation
-can be found [here][2], [here][3] and in the TC man page.
+can be found [here][2] and in the TC man page.
 
 #### Qdisc Commands
 
@@ -252,11 +252,9 @@ Further Resources
 1. man tc
 2. man tc-red
 3. man tc-prio
-4. [Linux Advanced Routing & Traffic Control HOWTO][3]
-5. [Traffic Control HOWTO][2]
+4. [Traffic Control HOWTO][2]
 
 [1]: https://en.wikipedia.org/wiki/Network_traffic_control
 [2]: http://linux-ip.net/articles/Traffic-Control-HOWTO/index.html
-[3]: http://www.lartc.org/howto
 [4]: https://en.wikipedia.org/wiki/Random_early_detection
 [5]: https://en.wikipedia.org/wiki/Explicit_Congestion_Notification
