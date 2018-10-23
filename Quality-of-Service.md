@@ -69,9 +69,7 @@ frames](#pause-frames) sections.
 | Kernel Version |                                                                  |
 |:--------------:|:---------------------------------------------------------------- |
 | **4.7**        | Shared buffers, Trust PCP |
-| **4.19**(*)    | Trust DSCP, DSCP rewrite, `net.ipv4.ip_forward_update_priority` |
-
-**Note:** Kernel 4.19 is currently in development.
+| **4.19**       | Trust DSCP, DSCP rewrite, `net.ipv4.ip_forward_update_priority` |
 
 Priority Assignment
 -------------------
