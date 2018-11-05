@@ -112,6 +112,12 @@ To update the firmware, the utility `mlxfwmanager` from the `MFT` package may be
 $ mlxfwmanager -d /dev/mst/mt52100_pciconf0 -i mlxsw_spectrum-13.1100.0064.mfa -u -f
 ```
 
+Or:
+
+```
+$ mlxfwmanager -d /dev/mst/mt52100_pci_cr0 -i mlxsw_spectrum-13.1100.0064.mfa -u -f
+```
+
 Where `mlxsw_spectrum-13.1100.0064.mfa` is the firmware file described in the
 previous section.
 
