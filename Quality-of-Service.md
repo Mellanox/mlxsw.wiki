@@ -23,6 +23,7 @@ supported by the ASIC and how they affect the previously described path.
     3. [Pool Threshold](#pool-threshold)
     4. [Pool Binding](#pool-binding)
     5. [Pool Occupancy](#pool-occupancy)
+    6. [Handling of BUM Traffic](#handling-of-bum-traffic)
 5. [Further Resources](#further-resources)
 
 The Packet's Path
@@ -70,6 +71,11 @@ frames](#pause-frames) sections.
 |:--------------:|:---------------------------------------------------------------- |
 | **4.7**        | Shared buffers, Trust PCP |
 | **4.19**       | Trust DSCP, DSCP rewrite, `net.ipv4.ip_forward_update_priority` |
+|                | Dedicated pool & TCs for BUM traffic |
+| **4.20**(*)    | BUM pool & TCs exposed in devlink-sb
+|                | Minimum shaper configured on BUM TCs |
+
+**Note:** Kernel 4.20 is currently in development.
 
 Priority Assignment
 -------------------
@@ -420,18 +426,21 @@ A packet admitted to the shared buffer updates all four quotas.
 
 #### Pool Size
 
-By default, two ingress pools and one egress pool are used.
+By default, two ingress pools and one egress pool are used. In addition to that,
+pool 8 is dedicated for [BUM traffic](#handling-of-bum-traffic).
 
 ```
 $ devlink sb pool show
-pci/0000:03:00.0: sb 0 pool 0 type ingress size 12400032 thtype dynamic
-pci/0000:03:00.0: sb 0 pool 1 type ingress size 0 thtype dynamic
-pci/0000:03:00.0: sb 0 pool 2 type ingress size 0 thtype dynamic
-pci/0000:03:00.0: sb 0 pool 3 type ingress size 200064 thtype dynamic
-pci/0000:03:00.0: sb 0 pool 4 type egress size 13220064 thtype dynamic
-pci/0000:03:00.0: sb 0 pool 5 type egress size 0 thtype dynamic
-pci/0000:03:00.0: sb 0 pool 6 type egress size 0 thtype dynamic
-pci/0000:03:00.0: sb 0 pool 7 type egress size 0 thtype dynamic
+pci/0000:03:00.0:
+  sb 0 pool 0 type ingress size 12440064 thtype dynamic
+  sb 0 pool 1 type ingress size 0 thtype dynamic
+  sb 0 pool 2 type ingress size 0 thtype dynamic
+  sb 0 pool 3 type ingress size 200064 thtype dynamic
+  sb 0 pool 4 type egress size 13232064 thtype dynamic
+  sb 0 pool 5 type egress size 0 thtype dynamic
+  sb 0 pool 6 type egress size 0 thtype dynamic
+  sb 0 pool 7 type egress size 0 thtype dynamic
+  sb 0 pool 8 type egress size 16777248 thtype static
 ```
 
 To configure a pool's size and threshold type, run:
@@ -583,10 +592,13 @@ $ devlink sb occupancy show sw1p17
 sw1p17:
   pool: 0:          0/0       1:          0/0       2:          0/0       3:          0/0
         4:          0/0       5:          0/0       6:          0/0       7:          0/0
+        8:          0/0
   itc:  0(0):       0/0       1(0):       0/0       2(0):       0/0       3(0):       0/0
         4(0):       0/0       5(0):       0/0       6(0):       0/0       7(0):       0/0
   etc:  0(4):       0/0       1(4):       0/0       2(4):       0/0       3(4):       0/0
         4(4):       0/0       5(4):       0/0       6(4):       0/0       7(4):       0/0
+        8(8):       0/0       9(8):       0/0      10(8):       0/0      11(8):       0/0
+       12(8):       0/0      13(8):       0/0      14(8):       0/0      15(8):       0/0
 ```
 
 To clear the maximum usage (watermark), run:
@@ -596,6 +608,62 @@ $ devlink sb occupancy clearmax pci/0000:03:00.0
 ```
 
 A new maximum usage is tracked from the time the clear operation is performed.
+
+#### Handling of BUM Traffic
+
+Flood traffic is subject to special treatment by the ASIC. Such traffic is
+commonly referred to as BUM, for broadcast, unknown-unicast and multicast
+packets. BUM traffic is prioritized and scheduled separately from other traffic,
+using egress TCs 8&ndash;15, as opposed to TCs 0&ndash;7 for unicast traffic.
+Thus packets that would otherwise be assigned to some TC X, are assigned to TC
+X+8 instead, if they are BUM packets.
+
+The pairs of unicast and corresponding BUM TCs are then configured to strictly
+prioritize the unicast traffic: TC 0 is strictly prioritized over TC 8, 1 over
+9, etc. This configuration is necessary to mitigate an issue in Spectrum chips
+where an overload of BUM traffic shuts all unicast traffic out of the system.
+
+However, strictly prioritizing unicast traffic has, under sustained unicast
+overload, the effect of blocking e.g. ARP traffic. These packets are admitted to
+the system, stay in the queues for a while, but if the lower-numbered TC stays
+occupied by unicast traffic, their lifetime eventually expires, and these
+packets are dropped. To prevent this scenario, a minimum shaper of 200Mbps is
+configured on the higher-numbered TCs to allow through a guaranteed trickle of
+BUM traffic even under unicast overload.
+
+In addition to configuring TC to recognize and handle BUM traffic, all such
+traffic is also assigned to a separate pool 8.
+
+All this has impact at how quotas are counted and therefore what traffic is
+admitted to shared buffers.
+
+Some details of the BUM-handling configuration can be seen in various
+``devlink`` printouts:
+
+```
+$ devlink sb pool show pci/0000:03:00.0 pool 8
+pci/0000:03:00.0:
+  sb 0 pool 8 type egress size 16777248 thtype static
+
+$ for i in {8..15}; do
+> devlink sb tc bind show pci/0000:03:00.0/1 tc $i type egress
+> done
+enp3s0np33: sb 0 tc 8 type egress pool 8 threshold 16777248
+enp3s0np33: sb 0 tc 9 type egress pool 8 threshold 16777248
+enp3s0np33: sb 0 tc 10 type egress pool 8 threshold 16777248
+enp3s0np33: sb 0 tc 11 type egress pool 8 threshold 16777248
+enp3s0np33: sb 0 tc 12 type egress pool 8 threshold 16777248
+enp3s0np33: sb 0 tc 13 type egress pool 8 threshold 16777248
+enp3s0np33: sb 0 tc 14 type egress pool 8 threshold 16777248
+enp3s0np33: sb 0 tc 15 type egress pool 8 threshold 16777248
+
+$ devlink sb port pool show pci/0000:03:00.0/1 pool 8
+enp3s0np33: sb 0 pool 8 threshold 90048
+```
+
+The number 16777248, which occurs in two contexts above, represents the total
+shared buffer size reported by the system. Technically the corresponding
+configuration is an infinity, but there's no way to convey that in devlink.
 
 Further Resources
 -----------------
