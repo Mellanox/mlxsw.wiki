@@ -72,7 +72,8 @@ from the underlying hardware.
 | [4.16](4.16-Release-notes) | IPv6 non-equal-cost multi-path, PRIO scheduler, flow based mirroring |
 | [4.17](4.17-Release-notes) | RED as a child of PRIO, IPv6 multicast router, ERSPAN, Physical ports in VLAN-unaware bridges support |
 | [4.18](4.18-Release-notes) | RSPAN, ERSPAN mirroring with bridge, VLAN or LAG in underlay |
-| 4.19           | Virtual Router Redundancy Protocol (VRRP), TC chain templates, initial Spectrum-2 support, Trust-DSCP and DSCP rewrite |
+| [4.19](4.19-Release-notes) | Virtual Router Redundancy Protocol (VRRP), TC chain templates, Initial Spectrum-2 support, QoS Trust-DSCP and DSCP rewrite |
+| 4.20                       | QoS MC-awareness                                           |
 
 #### Known Issues
 
