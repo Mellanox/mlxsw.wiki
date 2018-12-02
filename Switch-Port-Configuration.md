@@ -242,6 +242,32 @@ NIC statistics:
      a_unsupported_opcodes_received: 0
      a_pause_mac_ctrl_frames_received: 0
      a_pause_mac_ctrl_frames_xmitted: 0
+     if_in_discards: 0
+     if_out_discards: 0
+     if_out_errors: 0
+     ether_stats_undersize_pkts: 0
+     ether_stats_oversize_pkts: 0
+     ether_stats_fragments: 0
+     ether_pkts64octets: 0
+     ...
+     ether_pkts65to127octets: 0
+     ...
+     dot3stats_fcs_errors: 0
+     dot3stats_symbol_errors: 0
+     dot3control_in_unknown_opcodes: 0
+     dot3in_pause_frames: 0
+     discard_ingress_general: 0
+     discard_ingress_policy_engine: 0
+     discard_ingress_vlan_membership: 0
+     discard_ingress_tag_frame_type: 0
+     discard_egress_vlan_membership: 0
+     discard_loopback_filter: 0
+     discard_egress_general: 0
+     discard_egress_hoq: 0
+     discard_egress_policy_engine: 0
+     discard_ingress_tx_link_down: 0
+     discard_egress_stp_filter: 0
+     discard_egress_sll: 0
      rx_octets_prio_0: 67968
      rx_frames_prio_0: 772
      tx_octets_prio_0: 874212
@@ -265,18 +291,79 @@ insufficient space in the port's headroom or not admitted to the switch's shared
 buffer. This applies for `a_octets_received_ok` as well.
 3. `a_pause_mac_ctrl_frames_received`: Includes both PAUSE and PFC frames.
 This applies for `a_pause_mac_ctrl_frames_xmitted` as well.
-4. `rx_pause_prio_X`: Number of PFC frames received from the far-end port with
+4. As part of [RFC 2863][4]:
+
+   `if_in_discards` - The number of inbound packets which were chosen to
+   be discarded even though no errors had been detected to prevent them
+   from being deliverable to a higher-layer protocol.
+
+   `if_out_discards` - The number of outbound packets which were chosen
+   to be discarded even though no errors had been detected to prevent
+   them from being transmitted.
+
+   `if_out_errors` - The number of outbound packets that could not be
+   transmitted because of errors.
+5. As part of [RFC 2819][5]:
+
+   `ether_stats_undersize_pkts` - The total number of packets received
+   that were less than 64 octets long (excluding framing bits, but
+   including FCS octets) and were otherwise well formed.
+
+   `ether_stats_oversize_pkts` - The total number of packets received
+   that were longer than MTU octets (excluding framing bits, but
+   including FCS octets) but were otherwise well formed.
+
+   `ether_stats_fragments` - The total number of packets received that
+   were less than 64 octets in length (excluding framing bits but
+   including FCS octets) and had either a bad FCS with an integral
+   number of octets (FCS error) or a bad FCS with a non-integral number
+   of octets (alignment error).
+
+   `ether_pkts64octets` - The total number of packets (including bad
+   packets) received that were 64 octets in length (excluding framing
+   bits but including FCS octets).
+
+   `ether_pkts<X>to<Y>octets` - The total number of packets (including
+   bad packets) received that were between `X` and `Y` octets in length
+   (excluding framing bits but including FCS octets).
+6. As part of [RFC 3635][6]:
+
+   `dot3stats_fcs_errors` - A count of frames received that are an
+   integral number of octets in length but do not pass the FCS check.
+   This count does not include frames received with frame-too-long or
+   frame-too-short errors.
+
+   `dot3stats_symbol_errors` - The number of times the receiving media
+   is non-idle (a carrier event) for a period of time equal to or
+   greater than minFrameSize, and during which there was at least one
+   occurrence of an event that causes the PHY to indicate 'Receive
+   Error'.
+
+   `dot3control_in_unknown_opcodes` - A count of MAC Control frames
+   received that contain an opcode that is not supported.
+
+   `dot3in_pause_frames` - count of MAC Control frames received with an
+   opcode indicating the PAUSE operation.
+7. Hardware specific discard counters:
+
+   `discard_egress_general` - In Spectrum, counts only MTU discards.
+
+   `discard_egress_hoq` - Head-of-Queue time-out discards.
+
+   `discard_egress_sll` - Number of packets dropped, because the Switch
+   Lifetime Limit was exceeded.
+8. `rx_pause_prio_X`: Number of PFC frames received from the far-end port with
 priority `X`. PAUSE frames increment the counters of all priorities.
-5. `rx_pause_duration_prio_X`: The total time in microseconds in which transmission
+9. `rx_pause_duration_prio_X`: The total time in microseconds in which transmission
 of packets with priority `X` to the far-end port has been paused. PAUSE frames
 increment the counters of all priorities.
-6. `tx_pause_prio_X`: Number of PFC frames sent to the far-end port with
+10. `tx_pause_prio_X`: Number of PFC frames sent to the far-end port with
 priority `X`. PAUSE frames increment the counters of all priorities.
-7. `tx_pause_duration_prio_X`: The total time in microseconds that transmission
+11. `tx_pause_duration_prio_X`: The total time in microseconds that transmission
 of packets with priority `X` from the far-end port has been requested to pause.
-8. `tc_transmit_queue_tc_X`: The transmit queue depth in bytes of traffic class
+12. `tc_transmit_queue_tc_X`: The transmit queue depth in bytes of traffic class
 `X`.
-9. `tc_no_buffer_discard_uc_tc_X`: The number of unicast packets with traffic
+13. `tc_no_buffer_discard_uc_tc_X`: The number of unicast packets with traffic
 class `X` dropped due to lack of shared buffer resources.
 
 ### Resetting Statistics
@@ -414,3 +501,6 @@ Further Resources
 [1]: https://www.kernel.org/doc/Documentation/networking/switchdev.txt
 [2]: https://en.wikipedia.org/wiki/Jumbo_frame
 [3]: http://www.mellanox.com/related-docs/user_manuals/1U_HW_UM_SN2700_SN2410.pdf
+[4]: https://tools.ietf.org/html/rfc2863
+[5]: https://tools.ietf.org/html/rfc2819
+[6]: https://tools.ietf.org/html/rfc3635
