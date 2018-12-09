@@ -204,10 +204,27 @@ including those not trapped to or originating from the CPU.
 
 #### Software Statistics
 
-The `ip` utility is used to query the port's software statistics:
+The `ifstat` utility is used to query the port's software statistics:
 
 ```
-$ ip -s link show dev sw1p5
+$ ifstat -x cpu sw1p5
+#kernel
+Interface        RX Pkts/Rate    TX Pkts/Rate    RX Data/Rate    TX Data/Rate
+                 RX Errs/Drop    TX Errs/Drop    RX Over/Rate    TX Coll/Rate
+sw1p5                  0 0             0 0             0 0             0 0
+                       0 0             0 0             0 0             0 0
+```
+
+#### Hardware Statistics
+
+Two utilities can be used for query the port's hardware statistics:
+* `ip` utility
+* `ethtool` utility
+
+Using `ip`:
+
+```
+$ ip -s link show sw1p5
 31: sw1p5: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast switchid e41d2d45a9c0 state UP mode DEFAULT group default qlen 1000
     link/ether e4:1d:2d:45:a9:f5 brd ff:ff:ff:ff:ff:ff
     RX: bytes  packets  errors  dropped overrun mcast
@@ -216,9 +233,7 @@ $ ip -s link show dev sw1p5
     776        8        0       0       0       0
 ```
 
-#### Hardware Statistics
-
-`ethtool` is used to query the port's hardware statistics.
+Using `ethtool`:
 
 ```
 $ ethtool -S sw1p5
@@ -497,6 +512,7 @@ Further Resources
 5. man devlink
 6. man devlink-dev
 7. man devlink-port
+8. man ifstat
 
 [1]: https://www.kernel.org/doc/Documentation/networking/switchdev.txt
 [2]: https://en.wikipedia.org/wiki/Jumbo_frame
