@@ -217,7 +217,7 @@ sw1p5                  0 0             0 0             0 0             0 0
 
 #### Hardware Statistics
 
-Two utilities can be used for query the port's hardware statistics:
+Two utilities can be used to query the port's hardware statistics:
 * `ip` utility
 * `ethtool` utility
 
