@@ -12,8 +12,11 @@
         1. [IPv4](#ipv4)
         2. [IPv6](#ipv6)
 6. [IPv6 Source-specific Routing](#ipv6-source-specific-routing)
-7. [Abort Mechanism](#abort-mechanism)
-8. [Further Resources](#further-resources)
+7. [Disabling ICMP Redirects](#disabling-icmp-redirects)
+    1. [In Hosts](#in-hosts)
+    2. [In Routers](#in-routers)
+8. [Abort Mechanism](#abort-mechanism)
+9. [Further Resources](#further-resources)
 
 Basic Settings
 --------------
@@ -301,6 +304,48 @@ based on the destination address. Therefore, upon the insertion of
 source-specific routes the [abort mechanism](#abort-mechanism) is
 invoked and forwarding is performed by the kernel.
 
+Disabling ICMP Redirects
+------------------------
+
+Usually, when a packet is routed through the same interface from which
+it ingressed the router, an ICMP redirect packet is generated and sent
+to the transmitting host.
+
+In some cases (e.g., [one-armed router][5]) it is desirable to disable
+ICMP redirects, as routing a packet through the same interface is not
+indicative of sub-optimal routing tables. Disabling ICMP redirects can
+be either done in hosts (preventing them from processing such packets)
+or in routers (preventing them from generating such packets).
+
+#### In Hosts
+
+Hosts can be prevented from processing ICMP redirects by clearing the
+following sysctls. To disable ICMP redirects processing on `sw1p1`:
+
+```
+$ sysctl -qw net.ipv4.conf.all.accept_redirects=0
+$ sysctl -qw net.ipv4.conf.sw1p1.accept_redirects=0
+$ sysctl -qw net.ipv6.conf.all.accept_redirects=0
+$ sysctl -qw net.ipv6.conf.sw1p1.accept_redirects=0
+```
+
+#### In Routers
+
+IPv4 routers can be prevented from generating ICMP redirects by clearing
+the following sysctl. To disable ICMP redirects generation on `sw1p1`:
+
+```
+$ sysctl -qw net.ipv4.conf.all.send_redirects=0
+$ sysctl -qw net.ipv4.conf.sw1p1.send_redirects=0
+```
+
+There is no corresponding sysctl for IPv6, but the following `iptables`
+rule can be used:
+
+```
+$ ip6tables -A OUTPUT -p icmpv6 --icmpv6-type redirect -j DROP
+```
+
 Abort Mechanism
 ---------------
 
@@ -329,3 +374,4 @@ about routing setup in Linux.
 [2]: http://linux-ip.net/html/routing-intro.html
 [3]: https://www.freedesktop.org/software/systemd/man/sysctl.d.html
 [4]: https://en.wikipedia.org/wiki/Source-specific_routing
+[5]: https://en.wikipedia.org/wiki/One-armed_router
