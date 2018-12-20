@@ -71,25 +71,9 @@ according to the front panel numbering. To do so, create the following rule in
 `/etc/udev/rules.d/10-local.rules`:
 
 ```
-SUBSYSTEM=="net", ACTION=="add", ATTR{phys_switch_id}=="<phys_switch_id>", \
-	ATTR{phys_port_name}!="", NAME="sw$attr{phys_port_name}"
+SUBSYSTEM=="net", ACTION=="add", DRIVERS=="mlxsw_spectrum*", \
+    NAME="sw$attr{phys_port_name}"
 ```
-
-Where `phys_switch_id` is the switch ID, which is a unique identifier within
-the system which is common to all the front panel ports. It can be retrieved
-using the `ip` utility.
-
-Example:
-
-```
-$ ip -d link show dev sw1p1 | grep switchid
-    link/ether e4:1d:2d:45:a9:fd brd ff:ff:ff:ff:ff:ff promiscuity 0 addrgenmode eui64 numtxqueues 1 numrxqueues 1 portname p1 switchid e41d2d45a9c0
-```
-In this case, the switch ID would be `e41d2d45a9c0`. The aforementioned rule
-creates net devices named `sw1p1 ... sw1p{NUM PORTS}`.
-
-For more information regarding switch ID and port naming, please refer to
-the kernel's [switchdev documentation][1].
 
 #### Using `ethtool`
 
