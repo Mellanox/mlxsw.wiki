@@ -72,8 +72,9 @@ from the underlying hardware.
 | [4.17](4.17-Release-notes) | RED as a child of PRIO, IPv6 multicast router, ERSPAN, Physical ports in VLAN-unaware bridges support                      |
 | [4.18](4.18-Release-notes) | RSPAN, ERSPAN mirroring with bridge, VLAN or LAG in underlay                                                               |
 | [4.19](4.19-Release-notes) | Virtual Router Redundancy Protocol (VRRP), TC chain templates, Initial Spectrum-2 support, QoS Trust-DSCP and DSCP rewrite |
-| 4.20                       | QoS MC-awareness                                                                                                           |
-| 5.0                        | One-armed router support                                                                                                   |
+| 4.20                       | QoS MC-awareness, VXLAN support with VLAN-unaware bridges                                                                  |
+| 5.0                        | One-armed router support, VXLAN support with VLAN-aware bridges                                                            |
+| 5.1                        | Spectrum-2 VXLAN support                                                                                                   |
 
 Reporting Issues
 ----------------

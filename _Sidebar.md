@@ -22,6 +22,9 @@
 * [[Bridge]]
 * [[Link Aggregation]]
 
+**Network Virtualization**
+* [[Virtual eXtensible Local Area Network (VXLAN)]]
+
 **Layer 3**
 * [[Static Routing]]
 * [[Virtual Routing and Forwarding (VRF)]]
