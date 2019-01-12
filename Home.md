@@ -54,27 +54,27 @@ from the underlying hardware.
 
 #### Features by Version
 
-| Kernel Version |                                                                        |
-|:--------------:|:---------------------------------------------------------------------- |
-| 4.3            | SwitchX-2 driver submission. Slow path only. Not in active development |
-| 4.4            | Spectrum driver submission. VLAN-aware bridge offload                  |
-| 4.5            | LAG and VLAN-unaware bridges                                           |
-| 4.6            | devlink infrastructure and port splitter                               |
-| 4.7            | Quality of Service: DCB and shared buffers                             |
-| 4.8            | IPv4 unicast router, port mirroring, extended ethtool statistics       |
-| 4.9            | Extended ethtool support, HW stats query via iproute                   |
-| 4.10           | SwitchIB support, I2C support, CPU policer                             |
-| 4.11           | tc-flower offload, enhanced L3 offload, packet sampling                |
-| [4.12](4.12-Release-notes) | tc-vlan offload, VRFs, ACL activity and stats dumping, OVS offload     |
-| [4.13](4.13-Release-notes) | Match on TCP flags, firmware flashing, trap action, port module info   |
-| [4.14](4.14-Release-notes) | IPv6 unicast router, match on IP TTL and TOS, tc-multichain offload, GRE tunnels |
-| [4.15](4.15-Release-notes) | IPv4 multicast router, IPv4 non-equal-cost multi-path, multi-path hash policy, RED queueing discipline |
-| [4.16](4.16-Release-notes) | IPv6 non-equal-cost multi-path, PRIO scheduler, flow based mirroring |
-| [4.17](4.17-Release-notes) | RED as a child of PRIO, IPv6 multicast router, ERSPAN, Physical ports in VLAN-unaware bridges support |
-| [4.18](4.18-Release-notes) | RSPAN, ERSPAN mirroring with bridge, VLAN or LAG in underlay |
+| Kernel Version             |                                                                                                                            |
+|:--------------------------:|:-------------------------------------------------------------------------------------------------------------------------- |
+| 4.3                        | SwitchX-2 driver submission. Slow path only. Not in active development                                                     |
+| 4.4                        | Spectrum driver submission. VLAN-aware bridge offload                                                                      |
+| 4.5                        | LAG and VLAN-unaware bridges                                                                                               |
+| 4.6                        | devlink infrastructure and port splitter                                                                                   |
+| 4.7                        | Quality of Service: DCB and shared buffers                                                                                 |
+| 4.8                        | IPv4 unicast router, port mirroring, extended ethtool statistics                                                           |
+| 4.9                        | Extended ethtool support, HW stats query via iproute                                                                       |
+| 4.10                       | SwitchIB support, I2C support, CPU policer                                                                                 |
+| 4.11                       | tc-flower offload, enhanced L3 offload, packet sampling                                                                    |
+| [4.12](4.12-Release-notes) | tc-vlan offload, VRFs, ACL activity and stats dumping, OVS offload                                                         |
+| [4.13](4.13-Release-notes) | Match on TCP flags, firmware flashing, trap action, port module info                                                       |
+| [4.14](4.14-Release-notes) | IPv6 unicast router, match on IP TTL and TOS, tc-multichain offload, GRE tunnels                                           |
+| [4.15](4.15-Release-notes) | IPv4 multicast router, IPv4 non-equal-cost multi-path, multi-path hash policy, RED queueing discipline                     |
+| [4.16](4.16-Release-notes) | IPv6 non-equal-cost multi-path, PRIO scheduler, flow based mirroring                                                       |
+| [4.17](4.17-Release-notes) | RED as a child of PRIO, IPv6 multicast router, ERSPAN, Physical ports in VLAN-unaware bridges support                      |
+| [4.18](4.18-Release-notes) | RSPAN, ERSPAN mirroring with bridge, VLAN or LAG in underlay                                                               |
 | [4.19](4.19-Release-notes) | Virtual Router Redundancy Protocol (VRRP), TC chain templates, Initial Spectrum-2 support, QoS Trust-DSCP and DSCP rewrite |
-| 4.20                       | QoS MC-awareness                                           |
-| 4.21                       | One-armed router support                                   |
+| 4.20                       | QoS MC-awareness                                                                                                           |
+| 4.21                       | One-armed router support                                                                                                   |
 
 #### Known Issues
 
