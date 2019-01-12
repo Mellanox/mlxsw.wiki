@@ -2,7 +2,6 @@
 1. [Motivation](#motivation)
 2. [mlxsw](#mlxsw)
     1. [Features by Version](#features-by-version)
-    2. [Known Issues](#known-issues)
 3. [Reporting Issues](#reporting-issues)
 
 Motivation
@@ -75,31 +74,6 @@ from the underlying hardware.
 | [4.19](4.19-Release-notes) | Virtual Router Redundancy Protocol (VRRP), TC chain templates, Initial Spectrum-2 support, QoS Trust-DSCP and DSCP rewrite |
 | 4.20                       | QoS MC-awareness                                                                                                           |
 | 5.0                        | One-armed router support                                                                                                   |
-
-#### Known Issues
-
-The following is a list of known issues that will be resolved in future releases:
-
-1. Order of operations. Network configuration should be done in a
-   bottom-up fashion. Teardown should be done top-down.
-2. ~~Splitting front panel ports at the lower row to four fails~~ (Fixed in
-4.7-rc3).
-3. ACL key size. It's not possible to specify rules that match on L2
-   fields and a complete IPv6 header.
-4. ~~ECMP size. 32 nexthops are currently supported~~ (Added in 4.15).
-5. ~~L2 multicast~~ (Fixed in 4.15):
-    1. ~~When multicast snooping is disabled:~~
-        1. ~~MDB entries are still in use.~~
-        2. ~~`mcast_flood` flag is ignored.~~
-    2. ~~When multicast snooping is enabled:~~
-        1. ~~Packets that hit an MDB entry will not be sent to ports that~~
-	   ~~are makred as multicast router ports unless they are also~~
-           ~~part of the MDB entry.~~
-6. Creation of VLAN netdevice with VID 1 is not allowed.
-
-   VLAN 1 is used for carrying untagged traffic on router interfaces. Starting
-   with 4.17, mlxsw actually forbids creation of such VLAN netdevice. It is
-   still possible to use VLAN 1 in 802.1Q bridges.
 
 Reporting Issues
 ----------------
