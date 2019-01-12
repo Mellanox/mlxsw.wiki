@@ -74,7 +74,7 @@ from the underlying hardware.
 | [4.18](4.18-Release-notes) | RSPAN, ERSPAN mirroring with bridge, VLAN or LAG in underlay                                                               |
 | [4.19](4.19-Release-notes) | Virtual Router Redundancy Protocol (VRRP), TC chain templates, Initial Spectrum-2 support, QoS Trust-DSCP and DSCP rewrite |
 | 4.20                       | QoS MC-awareness                                                                                                           |
-| 4.21                       | One-armed router support                                                                                                   |
+| 5.0                        | One-armed router support                                                                                                   |
 
 #### Known Issues
 
