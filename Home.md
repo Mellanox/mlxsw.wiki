@@ -42,14 +42,15 @@ For more information about switchdev please refer to the kernel's
 mlxsw
 -----
 
-Mellanox Technologies is the first hardware vendor to use the switchdev API to
-offload the kernel's forwarding plane to a real ASIC. Mellanox's current
-switchdev-based solution is focused on the 100Gb/s Spectrum ASIC switches
-([SN2000 Series][2]).
+Mellanox Technologies is the first hardware vendor to use the switchdev
+API to offload the kernel's forwarding plane to a real ASIC. Mellanox's
+current switchdev-based solution is focused on the 100Gb/s Spectrum ASIC
+switches ([SN2000 Series][2]) and the 200Gb/s Spectrum-2 ASIC switches
+([SN3000][3] [Series][4]).
 
-This is achieved by using an [upstream driver][3] in the Linux kernel. A user
-can simply buy a switch, install Linux on it like any other server and benefit
-from the underlying hardware.
+This is achieved by using an [upstream driver][5] in the Linux kernel. A
+user can simply buy a switch, install Linux on it like any other server
+and benefit from the underlying hardware.
 
 #### Features by Version
 
@@ -72,16 +73,17 @@ from the underlying hardware.
 | [4.17](4.17-Release-notes) | RED as a child of PRIO, IPv6 multicast router, ERSPAN, Physical ports in VLAN-unaware bridges support                      |
 | [4.18](4.18-Release-notes) | RSPAN, ERSPAN mirroring with bridge, VLAN or LAG in underlay                                                               |
 | [4.19](4.19-Release-notes) | Virtual Router Redundancy Protocol (VRRP), TC chain templates, Initial Spectrum-2 support, QoS Trust-DSCP and DSCP rewrite |
-| 4.20                       | QoS MC-awareness, VXLAN support with VLAN-unaware bridges                                                                  |
-| 5.0                        | One-armed router support, VXLAN support with VLAN-aware bridges                                                            |
-| 5.1                        | Spectrum-2 VXLAN support                                                                                                   |
+| [4.20](4.20-Release-notes) | QoS MC-awareness, VXLAN support with VLAN-unaware bridges                                                                  |
+| 5.0                        | One-armed router support, VXLAN support with VLAN-aware bridges, SN3700 and SN3700C Spectrum-2 (w/o GRE and VXLAN)         |
+| 5.1                        | Spectrum-2 GRE and VXLAN support                                                                                           |
 
 Reporting Issues
 ----------------
 
-To report issues in the Wiki please send an email to:
-`mlxsw [at] mellanox [dot] com`
+To report issues in the Wiki please send an email to: `mlxsw [at] mellanox [dot] com`
 
 [1]: https://www.kernel.org/doc/Documentation/networking/switchdev.txt
 [2]: http://www.mellanox.com/page/products_dyn?product_family=251&mtag=sn2000
-[3]: https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/tree/drivers/net/ethernet/mellanox/mlxsw
+[3]: http://www.mellanox.com/related-docs/prod_eth_switches/BR_SN3000_Series.pdf
+[4]: https://www.mellanox.com/page/products_dyn?product_family=280&mtag=sn3000_label&ssn=vshr483slg0scg7266se5ar843
+[5]: https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/tree/drivers/net/ethernet/mellanox/mlxsw
