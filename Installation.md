@@ -21,6 +21,7 @@ other operating systems.
     1. [Using PXE](#using-pxe)
     2. [Using a USB Drive](#using-a-usb-drive)
     3. [Using kexec](#using-kexec)
+8. [Querying ASIC Revision](#querying-asic-revision)
 
 Getting the Installation Files
 ------------------------------
@@ -279,6 +280,31 @@ kexec -e
 
 This should reinstall ONIE.
 
+Querying ASIC Revision
+----------------------
+
+It is possible to query the ASIC revision using [`mstflint`][17]. In
+Fedora it can be installed using `dnf`:
+
+```
+$ dnf install mstflint
+```
+
+To query the ASIC revision, run:
+
+```
+$ mstflint -d 01:00.0 hw query | grep HwRevId
+  HwRevId               0x0
+```
+
+Where `01:00.0` is the PCI address of the device. In the above example
+the ASIC revision is `A0`. In case the ASIC revision is `A1` the output
+will be:
+
+```
+  HwRevId               0x1
+```
+
 [1]: http://onie.org/
 [2]: https://en.wikipedia.org/wiki/Preboot_Execution_Environment
 [3]: http://switchdev.mellanox.com/releases/
@@ -295,3 +321,4 @@ This should reinstall ONIE.
 [14]: http://dnf.readthedocs.io/en/latest/command_ref.html
 [15]: https://github.com/opencomputeproject/onie/blob/master/contrib/debian-iso/README.md
 [16]: https://opencomputeproject.github.io/onie/design-spec/discovery.html
+[17]: https://github.com/Mellanox/mstflint
