@@ -570,6 +570,11 @@ sysctl -w net.ipv4.conf.all.arp_ignore=1
 
 The full example is available [here][5].
 
+**Note:** Symmetric routing is not supported on revision `A0` of the
+Spectrum-1 ASIC. Refer to [this
+section](Installation#querying-asic-revision) for instructions on how to
+determine the ASIC revision.
+
 Features and Limitations
 ------------------------
 
