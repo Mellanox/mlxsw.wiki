@@ -74,7 +74,7 @@ and benefit from the underlying hardware.
 | [4.18](4.18-Release-notes) | RSPAN, ERSPAN mirroring with bridge, VLAN or LAG in underlay                                                               |
 | [4.19](4.19-Release-notes) | Virtual Router Redundancy Protocol (VRRP), TC chain templates, Initial Spectrum-2 support, QoS Trust-DSCP and DSCP rewrite |
 | [4.20](4.20-Release-notes) | QoS MC-awareness, VXLAN support with VLAN-unaware bridges                                                                  |
-| 5.0                        | One-armed router support, VXLAN support with VLAN-aware bridges, SN3700 and SN3700C Spectrum-2 (w/o GRE and VXLAN)         |
+| 5.0                        | One-armed router support, VXLAN support with VLAN-aware bridges, Spectrum-2 IPv4/IPv6 multicast router support             |
 | 5.1                        | Spectrum-2 GRE and VXLAN support                                                                                           |
 
 Reporting Issues
