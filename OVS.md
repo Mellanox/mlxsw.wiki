@@ -75,7 +75,7 @@ Please follow these [guidelines][4] for doing so.
 In case package was installed, the daemon can be controlled by service:
 
 ```
-$ systemctl openvswitch start
+$ systemctl start openvswitch
 ```
 
 If installed from sources, some more wiggling would be required to start it.
