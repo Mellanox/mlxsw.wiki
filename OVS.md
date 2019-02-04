@@ -252,7 +252,7 @@ Offloading explicit rules can be achieved by using [ovs-ofctl][6]. Continuing
 the previous example, assume the following is used:
 
 ```
-$ ovs-ofctl add-flow br-int "table=0, ip,nw_dst=192.168.10.2 actions=drop"
+$ ovs-ofctl add-flow br-int "ip,nw_dst=192.168.10.2 actions=drop"
 ```
 
 The immediate effect would be that traffic would be stopped. Checking the
