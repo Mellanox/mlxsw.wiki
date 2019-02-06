@@ -72,10 +72,8 @@ frames](#pause-frames) sections.
 | **4.7**        | Shared buffers, Trust PCP |
 | **4.19**       | Trust DSCP, DSCP rewrite, `net.ipv4.ip_forward_update_priority` |
 |                | Dedicated pool & TCs for BUM traffic |
-| **4.20**(*)    | BUM pool & TCs exposed in devlink-sb
+| **4.20**       | BUM pool & TCs exposed in devlink-sb
 |                | Minimum shaper configured on BUM TCs |
-
-**Note:** Kernel 4.20 is currently in development.
 
 Priority Assignment
 -------------------
