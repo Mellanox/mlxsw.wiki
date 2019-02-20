@@ -10,10 +10,11 @@ further visibility can be achieved in order to debug ASIC-wide issues.
 
 ##### Table of Contents
 1. [Spectrum's Resources](#spectrums-resources)
-2. [Resource](#resource)
+2. [Spectrum-2's Resources](#spectrum-2s-resources)
+3. [Resource](#resource)
     1. [Resource Parameters](#resource-parameters)
-3. [Dpipe Resource Interaction](#dpipe-resource-interaction)
-4. [Suggested Spectrum Resource Profiles](#suggested-spectrum-resource-profiles)
+4. [Dpipe Resource Interaction](#dpipe-resource-interaction)
+5. [Suggested Spectrum Resource Profiles](#suggested-spectrum-resource-profiles)
 
 Spectrum's Resources
 --------------------
@@ -55,6 +56,12 @@ The next table presents the mapping between resources and hardware entry types:
 | Hash Single         | FDB, IPv4 routes, IPv4 neighbours, IPv6 routes with prefix length <= 64 |
 | Hash Double         | IPv6 routes with prefix length > 64, IPv6 neighbours                    |
 
+Spectrum-2's Resources
+----------------------
+
+For Spectrum-2 ASIC the KVD memory is not divided as it is for Spectrum.
+There is only one KVD hash pool shared by all tables. The size is 512K entries.
+
 Resource
 --------
 
@@ -81,6 +88,8 @@ pci/0000:03:00.0:
     dpipe_tables:
       table_name mlxsw_host4
 ```
+**Note:** Resource show and set commands are not supported on Spectrum-2 as it
+only supports a single KVD memory pool.
 
 #### Resource Parameters
 
@@ -144,6 +153,9 @@ pci/0000:03:00.0:
 In this case the `linear`'s size was changed, but the overall
 configuration is invalid (`kvd` is marked as having an invalid size).
 
+**Note:** Resource show and set commands are not supported on Spectrum-2 as it
+only supports a single KVD memory pool.
+
 Dpipe Resource Interaction
 --------------------------
 
@@ -205,3 +217,6 @@ supported by the driver is set here for simplicity of reach:
 |:---------:|:------:|
 | ACL rules | 5631   |
 | MDB       | 6992   |
+
+**Note:** This is not relevant for Spectrum-2 as it only supports
+a single KVD memory pool.
