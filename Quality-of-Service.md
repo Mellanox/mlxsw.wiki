@@ -24,6 +24,8 @@ supported by the ASIC and how they affect the previously described path.
     4. [Pool Binding](#pool-binding)
     5. [Pool Occupancy](#pool-occupancy)
     6. [Handling of BUM Traffic](#handling-of-bum-traffic)
+    7. [Spectrum-1 Shared Buffer Configuration](#spectrum-1-shared-buffer-configuration)
+    8. [Spectrum-2 Shared Buffer Configuration](#spectrum-2-shared-buffer-configuration)
 5. [Further Resources](#further-resources)
 
 The Packet's Path
@@ -35,12 +37,12 @@ The assignment is made based on packet headers and switch configuration—see
 [Priority Assignment](#priority-assignment) for details.
 
 Afterwards, the packet is directed to a priority group (PG) buffer in the port's
-headroom based on its SP. The port's headroom buffer is used to
-store incoming packets on the port while they go through the switch's pipeline
-and also to store packets in a lossless flow, which are not allowed to enter the
-switch's shared buffer. However, if there is no room for the packet in the
-headroom, it gets dropped. Mapping an SP to a PG buffer is explained in the
-[ETS section](#enhanced-transmission-selection-ets).
+headroom based on its SP. The port's headroom buffer is used to store incoming
+packets on the port while they go through the switch's pipeline and also to
+store packets in a lossless flow if they are not allowed to enter the switch's
+shared buffer. However, if there is no room for the packet in the headroom, it
+gets dropped. Mapping an SP to a PG buffer is explained in the [ETS
+section](#enhanced-transmission-selection-ets).
 
 Once outside the switch's pipeline, the packet's ingress port, internal
 SP, egress port, and traffic class (TC) are known. Based on these
@@ -74,6 +76,9 @@ frames](#pause-frames) sections.
 |                | Dedicated pool & TCs for BUM traffic |
 | **4.20**       | BUM pool & TCs exposed in devlink-sb
 |                | Minimum shaper configured on BUM TCs |
+| **5.1**(*)     | Spectrum-2 support |
+
+**Note:** Kernel 5.1 is currently in development.
 
 Priority Assignment
 -------------------
@@ -142,7 +147,7 @@ default priority:
 $ lldptool -T -i <port> -V APP app=<SP>,1,0
 ```
 
-As with the DSCP APP rules, lldptool allows configuration of several default
+As with the DSCP APP rules, `lldptool` allows configuration of several default
 priorities. Again, `mlxsw` chooses the highest one that is configured.
 
 Trust-DSCP mode disables PCP prioritization even for non-IP packets that have no
@@ -224,35 +229,45 @@ To enable DCB support in the `mlxsw_spectrum` driver,
 
 #### Enhanced Transmission Selection (ETS)
 
-In Linux, packets are stored in a data structure called
-[socket buffer (SKB)][5]. One of the fields of the SKB is the `priority`
-field. Under DCB operation, the `priority` is used to determine the packet's
-TC based on the user priority to TC mapping. The corresponding entity
-to the `priority` in the ASIC is the SP.
+In Linux, packets are stored in a data structure called [socket buffer
+(SKB)][5]. One of the fields of the SKB is the `priority` field. Under DCB
+operation, the `priority` is used to determine the packet's TC based on the user
+priority to TC mapping. In the ASIC, the entity corresponding to SKB priority is
+the Switch Priority (SP).
 
 By default, in Linux, all priorities are mapped to TC 0. To configure a
-different mapping, run:
+different mapping, use `lldptool` to configure the `up2tc` mapping in `ETS-CFG`
+TLV. E.g.:
 
 ```
 $ lldptool -T -i sw1p5 -V ETS-CFG up2tc=0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7
 ```
 
-The above command creates 1:1 mapping between SP to TC. In
+The above command creates 1:1 mapping from SP to TC. In
 addition, the command creates 1:1 mapping between SP and PG buffer, as mapping
 different flows to different TCs at egress also implies that they should be
 separated at ingress. Since there is 1:1 mapping between PCP value and SP, the
 aforementioned effectively means that packets with different PCP values are to
 be directed to different buffers at ingress and different TCs at egress.
 
-The default TSA used for each TC is Strict Priority, but it is possible to
-change that to ETS, which is implemented in the ASIC using a [weighted round
-robin (WRR)][6] algorithm. The device requires that the sum of the weights used
-amounts to `100`. Otherwise, changes do not take effect.
-
-To set the TSA for each TC to ETS, run:
+Two TSAs are supported by `mlxsw`: Strict Priority (the default) and ETS. To
+configure TSA, configure the `tsa` property in `ETS-CFG` TLV. For example, to
+select Strict Priority:
 
 ```
-$ lldptool -T -i sw1p5 -V ETS-CFG tsa=0:ets,1:ets,2:ets,3:ets,4:ets,5:ets,6:ets,7:ets tcbw=12,12,12,12,13,13,13,13
+$ lldptool -T -i sw1p5 -V ETS-CFG                                                   \
+        tsa=0:strict,1:strict,2:strict,3:strict,4:strict,5:strict,6:strict,7:strict \
+```
+
+ETS is implemented in the ASIC using a [weighted round robin (WRR)][6]
+algorithm. The device requires that the sum of the weights used amounts to
+`100`. Otherwise, changes do not take effect. To set the TSA for each TC to ETS,
+run:
+
+```
+$ lldptool -T -i sw1p5 -V ETS-CFG                           \
+        tsa=0:ets,1:ets,2:ets,3:ets,4:ets,5:ets,6:ets,7:ets \
+        tcbw=12,12,12,12,13,13,13,13
 ```
 
 To allow neighbouring hosts to know about the ETS configuration, run:
@@ -276,7 +291,10 @@ IEEE 8021QAZ ETS Configuration TLV
 
 #### Priority-based Flow Control (PFC)
 
-To enable PFC for priorities 1, 2 and 3, run:
+Packets which are not eligible to enter the shared buffer can stay in the
+headroom, if they are associated with a lossless flow. To configure a PG as
+lossless, configure `enabled` attribute of `PFC` TLV using `lldptool`. For
+example, to enable PFC for priorities 1, 2 and 3, run:
 
 ```
 $ lldptool -T -i sw1p5 -V PFC enabled=1,2,3
@@ -284,14 +302,28 @@ $ lldptool -T -i sw1p5 -V PFC enabled=1,2,3
 
 This command enables PFC for both Rx and Tx.
 
+**Note:** Setting a priority as lossless and mapping it to a PG buffer along
+with lossy priorities yields unpredictable behavior.
+
+Besides enabling PFC, [Shared Buffers](#shared-buffers) need to be configured
+suitably as well. Packets associated with a lossless flow can only stay in the
+headroom if the following conditions hold:
+
+* The pool associated with PFC priorities and TCs is static.
+
+* The per-Port and per-{Port, TC} quotas of the egress port are set to the
+  maximum allowed value.
+
+* When binding a lossless PG to a pool, the size of the pool and the quota
+  assigned to the {Port, PG} must be non-zero.
+
 ##### PFC Tx
 
-Packets with PFC-enabled priorities stay in their assigned PG buffer in the
-port's headroom if they are not eligible to enter the switch's shared buffer. If
-the PG buffer is full they are dropped. To prevent that from happening, once
-the Xoff threshold in the PG buffer is reached the switch sends a PFC packet
-telling the transmitter to stop sending (Xoff) traffic for all the priorities
-sharing the same PG.
+Packets with PFC-enabled priorities are allowed to stay in their assigned PG
+buffer in the port's headroom, but if the PG buffer is full they are dropped. To
+prevent that from happening, once the Xoff threshold in the PG buffer is reached
+the switch sends a PFC packet telling the transmitter to stop sending (Xoff)
+traffic for all the priorities sharing the same PG.
 
 However, traffic can still ingress through the port until the transmitter
 receives and processes the PFC packet. This amount of traffic is known as the
@@ -324,6 +356,7 @@ The resulting PG buffer:
 ```
 
 If packets continue to be dropped, then the delay value should be increased.
+(Maximum configurable delay is 65535 bit times.)
 
 For PFC to work properly, both sides of the link need to be configured
 correctly. To do so, the willing bit needs to be set. Run:
@@ -352,9 +385,6 @@ IEEE 8021QAZ PFC TLV
 
 Once the amount of data in the PG buffer goes below the threshold, a PFC packet
 is transmitted telling the other side to resume transmission (Xon).
-
-**Note:** Setting a priority as lossless and mapping it to a PG buffer along
-with lossy priorities yields unpredictable behavior.
 
 ##### PFC Rx
 
@@ -409,37 +439,21 @@ containers for packets and allow a user to limit the amount of traffic:
 * To a {Port, TC}
 
 The limit can be either a specified amount of bytes (static) or a percentage of
-the pool's size (dynamic).
+the remaining free space (dynamic).
 
 #### Admission Rules
 
-Once out of the switch's pipeline, a packet is admitted into the shared
-buffer only if:
+Once out of the switch's pipeline, a packet is admitted into the shared buffer
+only if all four quotas mentioned above are below the configured threshold:
 
-```
-Ingress{Port}.Usage < Thres && Ingress{Port,PG}.Usage < Thres && Egress{Port}.Usage < Thres && Egress{Port,TC}.Usage < Thres
-```
+- `Ingress{Port}.Usage < Thres`
+- `Ingress{Port,PG}.Usage < Thres`
+- `Egress{Port}.Usage < Thres`
+- `Egress{Port,TC}.Usage < Thres`
 
-A packet admitted to the shared buffer updates all four quotas.
+A packet admitted to the shared buffer updates all four usages.
 
 #### Pool Size
-
-By default, two ingress pools and one egress pool are used. In addition to that,
-pool 8 is dedicated for [BUM traffic](#handling-of-bum-traffic).
-
-```
-$ devlink sb pool show
-pci/0000:03:00.0:
-  sb 0 pool 0 type ingress size 12440064 thtype dynamic
-  sb 0 pool 1 type ingress size 0 thtype dynamic
-  sb 0 pool 2 type ingress size 0 thtype dynamic
-  sb 0 pool 3 type ingress size 200064 thtype dynamic
-  sb 0 pool 4 type egress size 13232064 thtype dynamic
-  sb 0 pool 5 type egress size 0 thtype dynamic
-  sb 0 pool 6 type egress size 0 thtype dynamic
-  sb 0 pool 7 type egress size 0 thtype dynamic
-  sb 0 pool 8 type egress size 16777248 thtype static
-```
 
 To configure a pool's size and threshold type, run:
 
@@ -551,13 +565,6 @@ minimal usage, the static threshold should be set to 0, in which case the
 flow never enters the specified pool. Maximal usage can be configured by
 setting the threshold to the pool's size or larger.
 
-**Note:** Packets associated with a lossless flow can only stay in the headroom
-if the per-Port and per-{Port, TC} quotas of the egress port are set to
-the maximum allowed. Otherwise, they are dropped.
-
-**Note:** When binding a lossless PG to a pool, the size of the pool and
-the quota assigned to the {Port, PG} must be something other than zero.
-
 #### Pool Occupancy
 
 It is possible to take a snapshot of the shared buffer usage with the following
@@ -629,39 +636,70 @@ packets are dropped. To prevent this scenario, a minimum shaper of 200Mbps is
 configured on the higher-numbered TCs to allow through a guaranteed trickle of
 BUM traffic even under unicast overload.
 
-In addition to configuring TC to recognize and handle BUM traffic, all such
-traffic is also assigned to a separate pool 8.
+#### Spectrum-1 Shared Buffer Configuration
 
-All this has impact at how quotas are counted and therefore what traffic is
-admitted to shared buffers.
+By default, two ingress pools and one egress pool are used. In addition to that,
+pool 8 is dedicated for [BUM traffic](#handling-of-bum-traffic).
 
-Some details of the BUM-handling configuration can be seen in various
-``devlink`` printouts:
+```
+$ devlink sb pool show
+pci/0000:03:00.0:
+  sb 0 pool 0 type ingress size 12440064 thtype dynamic cell_size 96
+  sb 0 pool 1 type ingress size 0 thtype dynamic cell_size 96
+  sb 0 pool 2 type ingress size 0 thtype dynamic cell_size 96
+  sb 0 pool 3 type ingress size 200064 thtype dynamic cell_size 96
+  sb 0 pool 4 type egress size 13232064 thtype dynamic cell_size 96
+  sb 0 pool 5 type egress size 0 thtype dynamic cell_size 96
+  sb 0 pool 6 type egress size 0 thtype dynamic cell_size 96
+  sb 0 pool 7 type egress size 0 thtype dynamic cell_size 96
+  sb 0 pool 8 type egress size 15990816 thtype static cell_size 96
+```
+
+In addition to configuring TC to recognize and handle BUM traffic, on
+Spectrum-1, all such traffic is also assigned to a separate pool 8:
 
 ```
 $ devlink sb pool show pci/0000:03:00.0 pool 8
 pci/0000:03:00.0:
-  sb 0 pool 8 type egress size 16777248 thtype static
+  sb 0 pool 8 type egress size 15990816 thtype static cell_size 96
 
 $ for i in {8..15}; do
 > devlink sb tc bind show pci/0000:03:00.0/1 tc $i type egress
 > done
-enp3s0np33: sb 0 tc 8 type egress pool 8 threshold 16777248
-enp3s0np33: sb 0 tc 9 type egress pool 8 threshold 16777248
-enp3s0np33: sb 0 tc 10 type egress pool 8 threshold 16777248
-enp3s0np33: sb 0 tc 11 type egress pool 8 threshold 16777248
-enp3s0np33: sb 0 tc 12 type egress pool 8 threshold 16777248
-enp3s0np33: sb 0 tc 13 type egress pool 8 threshold 16777248
-enp3s0np33: sb 0 tc 14 type egress pool 8 threshold 16777248
-enp3s0np33: sb 0 tc 15 type egress pool 8 threshold 16777248
+enp3s0np33: sb 0 tc 8 type egress pool 8 threshold 15990816
+enp3s0np33: sb 0 tc 9 type egress pool 8 threshold 15990816
+enp3s0np33: sb 0 tc 10 type egress pool 8 threshold 15990816
+enp3s0np33: sb 0 tc 11 type egress pool 8 threshold 15990816
+enp3s0np33: sb 0 tc 12 type egress pool 8 threshold 15990816
+enp3s0np33: sb 0 tc 13 type egress pool 8 threshold 15990816
+enp3s0np33: sb 0 tc 14 type egress pool 8 threshold 15990816
+enp3s0np33: sb 0 tc 15 type egress pool 8 threshold 15990816
 
 $ devlink sb port pool show pci/0000:03:00.0/1 pool 8
 enp3s0np33: sb 0 pool 8 threshold 90048
 ```
 
-The number 16777248, which occurs in two contexts above, represents the total
+The number 15990816, which occurs in two contexts above, represents the total
 shared buffer size reported by the system. Technically the corresponding
 configuration is an infinity, but there's no way to convey that in devlink.
+
+#### Spectrum-2 Shared Buffer Configuration
+
+By default, two ingress pools and one egress pool are used. There is no
+dedicated MC pool, but the switch is still configured in MC-aware mode.
+
+```
+# devlink sb pool show
+pci/0000:06:00.0:
+  sb 0 pool 0 type ingress size 40960080 thtype dynamic cell_size 144
+  sb 0 pool 1 type ingress size 0 thtype static cell_size 144
+  sb 0 pool 2 type ingress size 0 thtype static cell_size 144
+  sb 0 pool 3 type ingress size 200016 thtype dynamic cell_size 144
+  sb 0 pool 4 type egress size 40960080 thtype dynamic cell_size 144
+  sb 0 pool 5 type egress size 0 thtype static cell_size 144
+  sb 0 pool 6 type egress size 0 thtype static cell_size 144
+  sb 0 pool 7 type egress size 0 thtype static cell_size 144
+```
 
 Further Resources
 -----------------
