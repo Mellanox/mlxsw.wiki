@@ -259,6 +259,12 @@ $ lldptool -T -i sw1p5 -V ETS-CFG                                               
         tsa=0:strict,1:strict,2:strict,3:strict,4:strict,5:strict,6:strict,7:strict \
 ```
 
+**Note:** In case of a congestion, if packets are not admitted to shared buffer,
+  they will be dropped. That is the case even if those packets are of higher
+  priority than the ones already admitted to the shared buffer. Make sure that
+  the quotas are configured in such a way that there is always room in the
+  egress buffer for the high-priority traffic to be admitted.
+
 ETS is implemented in the ASIC using a [weighted round robin (WRR)][6]
 algorithm. The device requires that the sum of the weights used amounts to
 `100`. Otherwise, changes do not take effect. To set the TSA for each TC to ETS,
