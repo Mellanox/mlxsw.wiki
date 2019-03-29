@@ -27,7 +27,7 @@ hash double parts.
                              +---------------+
                              |  KVD  memory  |
                              |               |
-                             |  Size: 240K   |
+                             |  Size: 252K   |
                              +---------------+
                             /        |        \
                            /         |         \
@@ -37,7 +37,7 @@ hash double parts.
              +--------------+ +--------------+  +--------------+
              |    Linear    | | Hash single  |  | Hash double  |
              |              | |              |  |              |
-             |   Size: 96K  | | Size: 85K    |  |  Size:59K    |
+             |   Size: 96K  | | Size: 92K    |  |  Size:63K    |
              +--------------+ +--------------+  +--------------+
             /        |       \
            /         |        \
@@ -70,23 +70,21 @@ The ASIC's resources can be observed per device:
 ```
 $ devlink -v resource show pci/0000:03:00.0
 pci/0000:03:00.0:
-  name kvd resource_path /kvd size 245760 unit entry dpipe_tables none
-  resources:
-    name linear resource_path /kvd/linear size 98304 occ 0 unit entry size_min 0 size_max 147456 size_gran 128
-    dpipe_tables:
-      table_name mlxsw_adj
+  name kvd resource_path /kvd size 258048 unit entry dpipe_tables none
     resources:
-      name singles resource_path /kvd/linear/singles size 16384 occ 0 unit entry size_min 0 size_max 147456 size_gran 1 dpipe_tables none
-      name chunks resource_path /kvd/linear/chunks size 49152 occ 0 unit entry size_min 0 size_max 147456 size_gran 32 dpipe_tables none
-      name large_chunks resource_path /kvd/linear/large_chunks size 32768 occ 0 unit entry size_min 0 size_max 147456 size_gran 512 dpipe_tables none
-
-    name hash_double resource_path /kvd/hash_double size 60416 unit entry size_min 32768 size_max 180224 size_gran 128
-    dpipe_tables:
-      table_name mlxsw_host6
-
-    name hash_single resource_path /kvd/hash_single size 87040 unit entry size_min 65536 size_max 212992 size_gran 128
-    dpipe_tables:
-      table_name mlxsw_host4
+      name linear resource_path /kvd/linear size 98304 occ 0 unit entry size_min 0 size_max 159744 size_gran 128
+        dpipe_tables:
+          table_name mlxsw_adj
+        resources:
+          name singles resource_path /kvd/linear/singles size 16384 occ 0 unit entry size_min 0 size_max 159744 size_gran 1 dpipe_tables none
+          name chunks resource_path /kvd/linear/chunks size 49152 occ 0 unit entry size_min 0 size_max 159744 size_gran 32 dpipe_tables none
+          name large_chunks resource_path /kvd/linear/large_chunks size 32768 occ 0 unit entry size_min 0 size_max 159744 size_gran 512 dpipe_tables none
+      name hash_double resource_path /kvd/hash_double size 65408 unit entry size_min 32768 size_max 192512 size_gran 128
+        dpipe_tables:
+          table_name mlxsw_host6
+      name hash_single resource_path /kvd/hash_single size 94336 unit entry size_min 65536 size_max 225280 size_gran 128
+        dpipe_tables:
+          table_name mlxsw_host4
 ```
 **Note:** Resource show and set commands are not supported on Spectrum-2 as it
 only supports a single KVD memory pool.
