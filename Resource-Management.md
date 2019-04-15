@@ -204,9 +204,9 @@ recommended sets of partition sizes that can be configured:
 
 | Profile  | Linear | Linear Singles | Linear Chunks | Linear Large Chunks | Hash Single | Hash Double |
 |:--------:|:------:|:--------------:|:-------------:|:-------------------:|:-----------:|:-----------:|
-| Default  | 98304  | 16384          | 49152         | 32768               | 87040       | 60416       |
-| Scale    | 64000  | 15616          | 32000         | 16384               | 128000      | 48000       |
-| IPv4 Max | 64000  | 15616          | 32000         | 16384               | 144000      | 32768       |
+| Default  | 98304  | 16384          | 49152         | 32768               | 94208       | 64512       |
+| Scale    | 64512  | 16128          | 32000         | 16384               | 137216      | 56320       |
+| IPv4 Max | 64512  | 16128          | 32000         | 16384               | 160768      | 32768       |
 
 The following features are independent of the KVD partitioning, but the numbers
 supported by the driver is set here for simplicity of reach:
