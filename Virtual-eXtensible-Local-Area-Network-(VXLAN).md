@@ -423,6 +423,23 @@ sysctl -w net.ipv4.conf.vlan20-v.rp_filter=0
 sysctl -w net.ipv4.conf.all.arp_ignore=1
 ```
 
+##### Overlay Configuration Example
+
+The configuration in the previous section only includes the interface
+configuration and omits the overlay configuration, as this is usually performed
+by a routing daemon. Static configuration of the overlay router can be
+performed as follows:
+
+```
+bridge fdb add $host_mac dev vx10 self master extern_learn static \
+	dst $vtep_ip vlan 10
+ip neigh add $host_ip lladdr $host_mac nud noarp dev vlan10 extern_learn
+```
+
+Where `$vtep_ip` is the IP of the remote VTEP and `{$host_mac,
+$host_ip}` are the MAC and IP of a remote host connected to that VTEP,
+in VLAN 10.
+
 The full example is available [here][4].
 
 #### Symmetric Routing
@@ -567,6 +584,25 @@ sysctl -w net.ipv4.conf.vlan10-v.rp_filter=0
 sysctl -w net.ipv4.conf.vlan20-v.rp_filter=0
 sysctl -w net.ipv4.conf.all.arp_ignore=1
 ```
+
+##### Overlay Configuration Example
+
+The configuration in the previous section only includes the interface
+configuration and omits the overlay configuration, as this is usually performed
+by a routing daemon. Static configuration of the overlay router can be
+performed as follows:
+
+```
+bridge fdb add $mac dev vx4001 self master extern_learn static \
+	dst $vtep_ip vlan 4001
+ip neigh add $vtep_ip lladdr $mac nud noarp dev vlan4001 extern_learn
+ip route add $host_ip/32 vrf vrf-green nexthop via $vtep_ip \
+	dev vlan4001 onlink
+```
+
+Where `$vtep_ip` is the IP of the remote VTEP, `$mac` is the MAC of the
+VLAN interface corresponding to the L3 VNI on the remote VTEP and
+`$host_ip` is an IP of a remote host connected to that VTEP.
 
 The full example is available [here][5].
 
