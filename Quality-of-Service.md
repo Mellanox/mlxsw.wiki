@@ -473,9 +473,10 @@ To see the current settings of a pool, run:
 $ devlink sb pool show pci/0000:03:00.0 pool 0
 ```
 
-**Note:** Control packets (e.g. LACP, STP) use ingress pool number 3 and cannot
+**Note:** Control packets (e.g. LACP, STP) use ingress pool number 9 and cannot
 be bound to a different pool. It is therefore important to configure it using a
-suitable size.
+suitable size. Prior to kernel 5.2 such packets were using ingress pool number
+3.
 
 #### Pool Threshold
 
