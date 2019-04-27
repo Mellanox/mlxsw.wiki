@@ -24,8 +24,7 @@ supported by the ASIC and how they affect the previously described path.
     4. [Pool Binding](#pool-binding)
     5. [Pool Occupancy](#pool-occupancy)
     6. [Handling of BUM Traffic](#handling-of-bum-traffic)
-    7. [Spectrum-1 Shared Buffer Configuration](#spectrum-1-shared-buffer-configuration)
-    8. [Spectrum-2 Shared Buffer Configuration](#spectrum-2-shared-buffer-configuration)
+    7. [Default Shared Buffer Configuration](#default-shared-buffer-configuration)
 5. [Further Resources](#further-resources)
 
 The Packet's Path
@@ -643,69 +642,63 @@ packets are dropped. To prevent this scenario, a minimum shaper of 200Mbps is
 configured on the higher-numbered TCs to allow through a guaranteed trickle of
 BUM traffic even under unicast overload.
 
-#### Spectrum-1 Shared Buffer Configuration
+#### Default Shared Buffer Configuration
 
-By default, two ingress pools and one egress pool are used. In addition to that,
-pool 8 is dedicated for [BUM traffic](#handling-of-bum-traffic).
+By default, one ingress pool (0) and one egress pool (4) are used for
+most of the traffic. In addition to that, pool 8 is dedicated for [BUM
+traffic](#handling-of-bum-traffic).
+
+Pools 9 and 10 are also special and are used for traffic trapped to the
+CPU. Specifically, pool 9 is used for accounting of incoming control
+packets such as STP and LACP that are trapped to the CPU. Pool 10 is an
+egress pool used for accounting of all the packets that are trapped to
+the CPU.
+
+Two types of pools (ingress and egress) are required because from the
+point of view of the shared buffer, traffic that is trapped to the CPU
+is like any other traffic. Such traffic enters the switch from a front
+panel port and transmitted through the CPU port, which does not have a
+corresponding netdev. Instead of being put on the wire, such packets
+cross the bus (e.g., PCI) towards the host CPU.
+
+The major difference in the default configuration between Spectrum-1 and
+Spectrum-2 is the size of the shared buffer as can be seen in the output
+below.
+
+Spectrum-1:
 
 ```
 $ devlink sb pool show
-pci/0000:03:00.0:
+pci/0000:01:00.0:
   sb 0 pool 0 type ingress size 12440064 thtype dynamic cell_size 96
   sb 0 pool 1 type ingress size 0 thtype dynamic cell_size 96
   sb 0 pool 2 type ingress size 0 thtype dynamic cell_size 96
-  sb 0 pool 3 type ingress size 200064 thtype dynamic cell_size 96
+  sb 0 pool 3 type ingress size 0 thtype dynamic cell_size 96
   sb 0 pool 4 type egress size 13232064 thtype dynamic cell_size 96
   sb 0 pool 5 type egress size 0 thtype dynamic cell_size 96
   sb 0 pool 6 type egress size 0 thtype dynamic cell_size 96
   sb 0 pool 7 type egress size 0 thtype dynamic cell_size 96
-  sb 0 pool 8 type egress size 15990816 thtype static cell_size 96
+  sb 0 pool 8 type egress size 15794208 thtype static cell_size 96
+  sb 0 pool 9 type ingress size 256032 thtype dynamic cell_size 96
+  sb 0 pool 10 type egress size 256032 thtype dynamic cell_size 96
 ```
 
-In addition to configuring TC to recognize and handle BUM traffic, on
-Spectrum-1, all such traffic is also assigned to a separate pool 8:
+Spectrum-2
 
 ```
-$ devlink sb pool show pci/0000:03:00.0 pool 8
-pci/0000:03:00.0:
-  sb 0 pool 8 type egress size 15990816 thtype static cell_size 96
-
-$ for i in {8..15}; do
-> devlink sb tc bind show pci/0000:03:00.0/1 tc $i type egress
-> done
-enp3s0np33: sb 0 tc 8 type egress pool 8 threshold 15990816
-enp3s0np33: sb 0 tc 9 type egress pool 8 threshold 15990816
-enp3s0np33: sb 0 tc 10 type egress pool 8 threshold 15990816
-enp3s0np33: sb 0 tc 11 type egress pool 8 threshold 15990816
-enp3s0np33: sb 0 tc 12 type egress pool 8 threshold 15990816
-enp3s0np33: sb 0 tc 13 type egress pool 8 threshold 15990816
-enp3s0np33: sb 0 tc 14 type egress pool 8 threshold 15990816
-enp3s0np33: sb 0 tc 15 type egress pool 8 threshold 15990816
-
-$ devlink sb port pool show pci/0000:03:00.0/1 pool 8
-enp3s0np33: sb 0 pool 8 threshold 90048
-```
-
-The number 15990816, which occurs in two contexts above, represents the total
-shared buffer size reported by the system. Technically the corresponding
-configuration is an infinity, but there's no way to convey that in devlink.
-
-#### Spectrum-2 Shared Buffer Configuration
-
-By default, two ingress pools and one egress pool are used. There is no
-dedicated MC pool, but the switch is still configured in MC-aware mode.
-
-```
-# devlink sb pool show
+$ devlink sb pool show
 pci/0000:06:00.0:
   sb 0 pool 0 type ingress size 40960080 thtype dynamic cell_size 144
   sb 0 pool 1 type ingress size 0 thtype static cell_size 144
   sb 0 pool 2 type ingress size 0 thtype static cell_size 144
-  sb 0 pool 3 type ingress size 200016 thtype dynamic cell_size 144
+  sb 0 pool 3 type ingress size 0 thtype static cell_size 144
   sb 0 pool 4 type egress size 40960080 thtype dynamic cell_size 144
   sb 0 pool 5 type egress size 0 thtype static cell_size 144
   sb 0 pool 6 type egress size 0 thtype static cell_size 144
   sb 0 pool 7 type egress size 0 thtype static cell_size 144
+  sb 0 pool 8 type egress size 41746464 thtype static cell_size 144
+  sb 0 pool 9 type ingress size 256032 thtype dynamic cell_size 144
+  sb 0 pool 10 type egress size 256032 thtype dynamic cell_size 144
 ```
 
 Further Resources
