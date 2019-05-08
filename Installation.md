@@ -22,6 +22,8 @@ other operating systems.
     2. [Using a USB Drive](#using-a-usb-drive)
     3. [Using kexec](#using-kexec)
 8. [Querying ASIC Revision](#querying-asic-revision)
+    1. [Using devlink](#using-devlink)
+    2. [Using mstflint](#using-mstflint)
 
 Getting the Installation Files
 ------------------------------
@@ -283,8 +285,34 @@ This should reinstall ONIE.
 Querying ASIC Revision
 ----------------------
 
-It is possible to query the ASIC revision using [`mstflint`][17]. In
-Fedora it can be installed using `dnf`:
+It is possible to query the ASIC revision using [`mstflint`][17] or
+`devlink`.
+
+#### Using devlink
+
+To query the ASIC revision, run:
+
+```
+$ devlink dev info pci/0000:03:00.0
+pci/0000:03:00.0:
+  driver mlxsw_spectrum
+  versions:
+      fixed:
+        hw.revision A0
+        fw.psid MT_2750110033
+      running:
+        fw.version 13.2000.1122
+```
+
+Where `pci/0000:03:00.0` is the PCI address of the device. In the above
+example the ASIC revision is `A0`.
+
+This option is supported from kernel 5.1 and corresponding `iproute2`
+version.
+
+#### Using mstflint
+
+In Fedora it can be installed using `dnf`:
 
 ```
 $ dnf install mstflint
