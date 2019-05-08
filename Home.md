@@ -75,7 +75,7 @@ and benefit from the underlying hardware.
 | [4.19](4.19-Release-notes) | Virtual Router Redundancy Protocol (VRRP), TC chain templates, Initial Spectrum-2 support, QoS Trust-DSCP and DSCP rewrite |
 | [4.20](4.20-Release-notes) | QoS MC-awareness, VXLAN with VLAN-unaware bridges                                                                          |
 | [5.0](5.0-Release-notes)   | One-armed router support, VXLAN with VLAN-aware bridges, VXLAN routing, Ad-hoc firmware upgrade, Spectrum-2 IPv4/IPv6 multicast router |
-| 5.1                        | Spectrum-2 GRE, VXLAN and QoS support, ethtool discard counters                                                            |
+| [5.1](5.1-Release-notes)   | Spectrum-2 GRE, VXLAN and QoS support, VXLAN FDB vetoing, ethtool discard counters, devlink info command support           |
 
 Reporting Issues
 ----------------
