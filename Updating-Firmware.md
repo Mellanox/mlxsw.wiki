@@ -54,7 +54,8 @@ new mlxsw driver. In rare cases it is possible to keep this ad hoc
 firmware version in production, but it requires some modification. See
 the example below.
 
-This option is supported from `iproute2` version ss190107 and newer.
+This option is supported from kernel 4.20 and corresponding `iproute2`
+version.
 
 Example:
 - Query the devlink parameters supported by the device
