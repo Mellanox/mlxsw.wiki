@@ -175,6 +175,26 @@ $ ethtool sw1p5 | grep Speed
         Speed: 40000Mb/s
 ```
 
+In Spectrum-2 it is not possible to advertise a specific link mode.
+Instead, all the supported link modes of a given speed must be
+advertised. For example, in order to advertise only 100Gb/s, run:
+
+```
+$ ethtool -s sw1p5 advertise 0xF000000000
+```
+
+Where `0xF000000000` is the result of OR-ing the hexadecimal values of
+all the supported 100Gb/s link modes:
+
+```
+0x1000000000      100000baseKR4 Full
+0x2000000000      100000baseSR4 Full
+0x4000000000      100000baseCR4 Full
+0x8000000000      100000baseLR4_ER4 Full
+```
+
+The complete list can be found in `man ethtool`.
+
 Port Statistics
 ---------------
 
