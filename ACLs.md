@@ -132,6 +132,8 @@ This rule insertion instructs the hardware to send matched packets to
 the kernel which may then perform further analysis on them. They appear
 as if they come from device `enp3s0np1`.
 
+**Note:** The trapped packet is removed from the hardware forwarding path.
+
 #### Multi-table/Multi-chain Support
 
 TC rules (filters) are put together into chains by order of priority (pref).
