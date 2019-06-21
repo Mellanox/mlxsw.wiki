@@ -181,6 +181,10 @@ $ tc chain del dev enp3s0np1 ingress chain 11
 **Note:** The above command will will delete both implicitly and
 explicitly created chains along with any existing filters.
 
+**Note:** There is a limitation of 255 goto jumps that could be
+processed by HW in a single packet processing. If more goto jumps
+are configured, the packet gets dropped.
+
 #### Chain Templates Support
 
 For filter insertions to chains, the `mlxsw` driver needs to hold a
