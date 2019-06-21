@@ -185,6 +185,8 @@ explicitly created chains along with any existing filters.
 processed by HW in a single packet processing. If more goto jumps
 are configured, the packet gets dropped.
 
+**Note:** Be careful not to create loops with goto jumps.
+
 #### Chain Templates Support
 
 For filter insertions to chains, the `mlxsw` driver needs to hold a
