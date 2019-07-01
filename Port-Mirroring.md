@@ -11,8 +11,9 @@
     3. [Resolving Soft Devices in Underlay](#resolving-soft-devices-in-underlay)
     4. [Example Configuration](#example-configuration)
 6. [Resource Limitations](#resource-limitations)
-7. [Mirroring Prior to 4.14](#mirroring-prior-to-414)
-8. [Further Resources](#further-resources)
+7. [Functional Limitations](#functional-limitations)
+8. [Mirroring Prior to 4.14](#mirroring-prior-to-414)
+9. [Further Resources](#further-resources)
 
 Port Mirroring
 --------------
@@ -332,6 +333,12 @@ mirroring rules forward traffic to sw1p1. However if there is additionally a
 mirror to a gretap netdevice, that will take another agent even if it ends up
 forwarding to sw1p1 as well, because the mode of operation differs (the traffic
 is encapsulated).
+
+Functional Limitations
+----------------------
+
+Mirrored packets cannot be matched by TC filters configured on the
+netdevice to which the packets were mirrored to.
 
 Mirroring Prior to 4.14
 -----------------------
