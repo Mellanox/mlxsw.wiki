@@ -68,6 +68,11 @@ Examples](#more-examples) section.
 priority-tagged, are assigned a bridge PVID by the hardware. Thus, a
 flower match on a vlan_id of PVID will match untagged packets as well.
 
+**Note:** ip_proto match for IPv6 is not supported for following
+next header values: routing, fragment, destination, authentication,
+esp, mobility, hop_by_hop, host_identity_protocol, shim6. This is due
+to HW parser architecture.
+
 #### Supported Actions
 
 * drop [4.11]
