@@ -188,7 +188,9 @@ $ sysctl -w net.ipv4.ip_forward_update_priority=0
 ```
 
 This disables IPv4 priority update after forwarding in slow path, as well as
-both IPv4 and IPv6 post-routing priority update in the chip.
+both IPv4 and IPv6 post-routing priority update in the chip. In other
+words, when this sysctl is cleared the priority assigned to a packet at
+ingress will be preserved after the packet is routed.
 
 #### DSCP Rewrite
 
