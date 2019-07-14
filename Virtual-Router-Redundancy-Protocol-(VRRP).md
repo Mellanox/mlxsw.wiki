@@ -102,6 +102,9 @@ vrrp_instance vrrp_test {
  virtual_ipaddress {
   2001:db8:1::100
  }
+ notify_master "/usr/local/bin/vmac.sh true br0 00:00:5e:00:02:05 1"
+ notify_backup "/usr/local/bin/vmac.sh false br0 00:00:5e:00:02:05 1"
+ notify_stop "/usr/local/bin/vmac.sh false br0 00:00:5e:00:02:05 1"
 }
 ```
 
@@ -134,6 +137,9 @@ vrrp_instance vrrp_test {
  virtual_ipaddress {
   2001:db8:1::100
  }
+ notify_master "/usr/local/bin/vmac.sh true br0 00:00:5e:00:02:05 1"
+ notify_backup "/usr/local/bin/vmac.sh false br0 00:00:5e:00:02:05 1"
+ notify_stop "/usr/local/bin/vmac.sh false br0 00:00:5e:00:02:05 1"
 }
 ```
 
@@ -146,6 +152,30 @@ The [`vmac_xmit_base`][4] option causes VRRP packets to be sent with the
 MAC of the underlying interface (`br0` in the example) instead of the
 virtual MAC. While it does not conform to the VRRP specification, this
 option is [recommended in practice][5].
+
+On both switches `vmac.sh` is the file described below. The purpose of
+this file is to make sure that packets whose destination MAC is the
+virtual MAC will be locally received by the Master router. This is done
+by configuring an FDB entry with the virtual MAC and the `local` flag.
+
+```
+sw1$ cat /usr/local/bin/vmac.sh
+#!/bin/bash
+
+master=$1
+bridge=$2
+vmac=$3
+
+if [[ "$#" -eq 4 ]]; then
+        vlan="vlan $4"
+fi
+
+if [[ $master == "true" ]]; then
+        bridge fdb replace $vmac dev $bridge self local $vlan
+else
+        bridge fdb del $vmac dev $bridge self local $vlan
+fi
+```
 
 **Note:** `vmac_xmit_base` must be specified for IPv6.
 
