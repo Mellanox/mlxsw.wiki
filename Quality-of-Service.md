@@ -324,6 +324,10 @@ headroom if the following conditions hold:
 * When binding a lossless PG to a pool, the size of the pool and the quota
   assigned to the {Port, PG} must be non-zero.
 
+**Note:** The threshold type of the default egress pool (pool #4) is
+dynamic and cannot be changed. Therefore, when PFC is enabled a
+different egress pool needs to be used.
+
 ##### PFC Tx
 
 Packets with PFC-enabled priorities are allowed to stay in their assigned PG
