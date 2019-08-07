@@ -75,9 +75,7 @@ frames](#pause-frames) sections.
 |                | Dedicated pool & TCs for BUM traffic |
 | **4.20**       | BUM pool & TCs exposed in devlink-sb
 |                | Minimum shaper configured on BUM TCs |
-| **5.1**(*)     | Spectrum-2 support |
-
-**Note:** Kernel 5.1 is currently in development.
+| **5.1**        | Spectrum-2 support |
 
 Priority Assignment
 -------------------
