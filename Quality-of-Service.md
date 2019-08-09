@@ -204,7 +204,11 @@ $ lldptool -T -i sw1p5 -V APP    app=3,5,24     # Keep 3->26
 $ lldptool -T -i sw1p5 -V APP -d app=3,5,26     # Configure 3->24
 ```
 
-it is worth repeating that the decision to rewrite is made as the packet
+If there is no rule matching the priority of a packet, DSCP of that packet is
+rewritten to zero. As a consequence, if there are no rules at all configured at
+the egress port, all DSCP values are rewritten to zero.
+
+It is worth repeating that the decision to rewrite is made as the packet
 ingresses the switch through a trust-DSCP port, however the rewrite map to use
 is taken from the egress port.
 
