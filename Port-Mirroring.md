@@ -112,7 +112,7 @@ $ tc filter show dev sw1p1
 To delete a port mirroring entry, run:
 
 ```
-$ tc filter del dev sw1p1 pref <pref>
+$ tc filter del dev sw1p1 pref <pref> ingress
 ```
 
 Where `pref` is the ID of the port mirroring entry to delete, which can
