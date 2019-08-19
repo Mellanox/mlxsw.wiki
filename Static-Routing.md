@@ -9,8 +9,6 @@
     1. [IPv6 ECMP Routes](#ipv6-ecmp-routes)
     2. [Linkdown Nexthops](#linkdown-nexthops)
     3. [Multi-path Hash Policy](#multi-path-hash-policy)
-        1. [IPv4](#ipv4)
-        2. [IPv6](#ipv6)
 6. [IPv6 Source-specific Routing](#ipv6-source-specific-routing)
 7. [Disabling ICMP Redirects](#disabling-icmp-redirects)
     1. [In Hosts](#in-hosts)
@@ -268,11 +266,10 @@ in IPv6.
 When forwarding packets, the device performs the multi-path hash in
 accordance with the kernel's policy.
 
-##### IPv4
-
 The packet fields used for the multi-path hash are controlled by the
-`net.ipv4.fib_multipath_hash_policy` sysctl. By default, it is set to
+`net.ipv{4,6}.fib_multipath_hash_policy` sysctls. By default, it is set to
 `0`, which means only the source and destination IP addresses are used.
+In IPv6, the flow label is also used.
 
 If the sysctl is set to `1`, a 5-tuple is used: The source and
 destination IP addresses, the source and destination ports, and the IP
@@ -283,12 +280,6 @@ multi-path hash for ICMP error packets according to the inner IP
 addresses. Currently, this is not supported by the device.
 
 **Note:** Layer 4 fields are not considered for fragmented packets.
-
-##### IPv6
-
-Unlike IPv4, the kernel always performs the multi-path hash according to
-the same set of fields: The source and destination IP addresses, the
-flow label, and the next header field.
 
 IPv6 Source-specific Routing
 ----------------------------
