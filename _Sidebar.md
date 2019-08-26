@@ -38,3 +38,4 @@
 * [[Pipeline Debugging (DPIPE)]]
 * [[SOS Report]]
 * [[Firmware Dump]]
+* [[Packet Drops Monitoring]]
