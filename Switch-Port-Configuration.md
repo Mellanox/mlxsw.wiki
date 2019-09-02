@@ -385,6 +385,10 @@ of packets with priority `X` from the far-end port has been requested to pause.
 13. `tc_no_buffer_discard_uc_tc_X`: The number of unicast packets with traffic
 class `X` dropped due to lack of shared buffer resources.
 
+14. `ptp_X`: on Spectrum-1, number of garbage-collected PTP packets and
+    timestamps. See [PTP: Untimestamped
+    Packets](Precision-Time-Protocol#untimestamped-packets) for details.
+
 ### Resetting Statistics
 
 The port's statistics are never reset while the driver is loaded. They can only

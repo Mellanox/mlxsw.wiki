@@ -13,6 +13,7 @@
     1. [PIM](#pim)
     1. [Socket Buffer](#socket-buffer)
     1. [Throughput of PTP-Enabled Ports](#throughput-of-ptp-enabled-ports)
+    1. [Untimestamped Packets](#untimestamped-packets)
 1. [Further Reading](#further-reading)
 
 Introduction
@@ -48,8 +49,9 @@ installed.
 | Kernel Version |                                                                  |
 |:--------------:|:---------------------------------------------------------------- |
 | **5.3**(*)     | Support PTP in master, slave or BC role on Spectrum-1. |
+| **5.4**(*)     | `ethtool` counters for garbage-collected packets and timestamps. |
 
-**Note:** Kernel 5.3 is currently in development.
+**Note:** Kernels 5.3 and 5.4 are currently in development.
 
 Configuring PTP
 ---------------
@@ -413,6 +415,53 @@ activates a PTP shaper. That decreases the bandwidth by about 4-6% in order to
 reduce the jitter and improve predictability of timestamping. The shaper is
 turned off again when PTP timestamping is disabled on a given port, or when the
 speed increases above 25Gbps.
+
+#### Untimestamped Packets
+
+On Spectrum-1, timestamps are delivered to the driver separately from the
+packets, and the driver has to match the two before passing the timestamped
+packet on to the kernel. Due to this separation it is possible that one of
+the pieces never arrives.
+
+The driver runs a regular garbage collection process that cleans up
+unmatched packets and timestamps after they are about a second old. In
+order to provide visibility into the GC events, the `mlxsw` driver
+publishes, on Spectrum-1 only, the following four artificial counters:
+
+```
+# ethtool -S swp1 | grep ptp_
+     ptp_rx_gcd_packets: 0
+     ptp_rx_gcd_timestamps: 0
+     ptp_tx_gcd_packets: 0
+     ptp_tx_gcd_timestamps: 0
+```
+
+Packets are garbage-collected if the driver got the packet, but did not get
+the corresponding timestamp. On contrary, timestamps are collected when the
+packet was dropped.
+
+One reason for these losses is host interface pressure. Currently the PTP
+policer is hardcoded at 24Kpps, which needs to include all incoming PTP
+event packets, and then the timestamp events themselves, for both ingress
+and egress. Although one timestamp event can carry up to four timestamps,
+the vast majority of them will arrive one by one. So 12Kpps of PTP event
+ingress will all but saturate the host interface policer.
+
+On top of that, even below the policer limit, some timestamps will get lost
+simply because there happens to be a burst of PTP traffic on a single port,
+and the HW timestamp queue for that port has overflown.
+
+The garbage-collected packets are simply forwarded without a timestamp,
+they are not thrown away unless the original port went away, for example
+due to a split. Some PTP stacks might still be able to use these packets in
+some way, though `linuxptp` will simply complain:
+
+```
+ptp4l[6000.268]: rms   19 max   46 freq  -1484 +/-  26 delay    24 +/-   2
+ptp4l[6004.269]: rms   13 max   25 freq  -1476 +/-  19 delay    25 +/-   1
+ptp4l[6008.271]: rms   12 max   28 freq  -1461 +/-  18 delay    26 +/-   1
+ptp4l[6011.029]: port 3: received DELAY_REQ without timestamp
+```
 
 Further Reading
 ---------------
