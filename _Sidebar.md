@@ -16,7 +16,7 @@
 * [[ACLs]]
 * [[OVS]]
 * [[Resource Management]]
-* [[Precision Time Protocol]]
+* [[Precision Time Protocol (PTP)|Precision Time Protocol]]
 
 **Layer 2**
 * [[Link Layer Discovery Protocol]]
