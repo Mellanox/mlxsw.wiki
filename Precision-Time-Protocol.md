@@ -5,6 +5,7 @@
     1. [`systemd` Configuration](#systemd-configuration)
     1. [Kernel Configuration](#kernel-configuration)
 1. [PTP Management](#ptp-management)
+    1. [Statistics](#statistics)
 1. [Synchronizing Real Time Clock](#synchronizing-real-time-clock)
 1. [Low-level Details](#low-level-details)
     1. [PTP Hardware Clock (PHC)](#ptp-hardware-clock-phc)
@@ -48,7 +49,7 @@ installed.
 
 | Kernel Version |                                                                  |
 |:--------------:|:---------------------------------------------------------------- |
-| **5.3**(*)     | Support PTP in master, slave or BC role on Spectrum-1. |
+| **5.3**(*)     | Support PTP in master, slave or BC role on Spectrum-1.           |
 | **5.4**(*)     | `ethtool` counters for garbage-collected packets and timestamps. |
 
 **Note:** Kernels 5.3 and 5.4 are currently in development.
@@ -212,6 +213,56 @@ sending: SET PRIORITY1
 
 All the commands supported by `pmc` are described in the manual page, or by
 issuing `pmc -u help`.
+
+#### Statistics
+
+The message `GET PORT_STATS_NP` can be used to obtain counters of number of
+messages received or transmitted on each port:
+
+```
+# pmc -u -b0 'GET PORT_STATS_NP'
+sending: GET PORT_STATS_NP
+        7cfe90.fffe.f5a351-1 seq 0 RESPONSE MANAGEMENT PORT_STATS_NP
+                portIdentity              7cfe90.fffe.f5a351-1
+                rx_Sync                   80746
+                rx_Delay_Req              0
+                rx_Pdelay_Req             0
+                rx_Pdelay_Resp            0
+                rx_Follow_Up              80746
+                rx_Delay_Resp             80542
+                rx_Pdelay_Resp_Follow_Up  0
+                rx_Announce               80747
+                rx_Signaling              0
+                rx_Management             0
+                tx_Sync                   1
+                tx_Delay_Req              80542
+                tx_Pdelay_Req             0
+                tx_Pdelay_Resp            0
+                tx_Follow_Up              1
+                tx_Delay_Resp             0
+                tx_Pdelay_Resp_Follow_Up  0
+                tx_Announce               2
+                tx_Signaling              0
+                tx_Management             0
+[...]
+```
+
+This will show statistics for all the ports. To get just one of them, use
+the `TARGET` command:
+
+```
+# pmc -u -b0 'TARGET 7cfe90.fffe.f5a351-2' 'GET PORT_STATS_NP'
+sending: GET PORT_STATS_NP
+        7cfe90.fffe.f5a351-2 seq 0 RESPONSE MANAGEMENT PORT_STATS_NP
+                portIdentity              7cfe90.fffe.f5a351-2
+                rx_Sync                   0
+                rx_Delay_Req              88293
+[...]
+```
+
+**Note:** PTP message statistics and support for `PORT_STATS_NP` should be
+available in the next version of `linuxptp` after 2.0. Before they are, the
+[two][5] [patches][6] can be applied by hand.
 
 Synchronizing Real Time Clock
 -----------------------------
@@ -477,3 +528,5 @@ Further Reading
 [2]: https://www.kernel.org/doc/Documentation/networking/timestamping.txt
 [3]: https://docs.fedoraproject.org/en-US/fedora/rawhide/system-administrators-guide/servers/Configuring_PTP_Using_ptp4l/
 [4]: https://www.nist.gov/sites/default/files/documents/el/isd/ieee/tutorial-basic.pdf
+[5]: https://github.com/richardcochran/linuxptp/commit/e3f0891996ff6256fc1ab335d6f5b95b0b1fb36f
+[6]: https://github.com/richardcochran/linuxptp/commit/2b5bec8d2740c5f466aa423ae3710d812d5b16f8
