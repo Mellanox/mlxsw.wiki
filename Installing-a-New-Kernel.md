@@ -235,7 +235,7 @@ latest official release.
 Clone the `iproute2` repository. Run:
 
 ```
-$ git clone git://git.kernel.org/pub/scm/linux/kernel/git/shemminger/iproute2.git
+$ git clone git://git.kernel.org/pub/scm/network/iproute2/iproute2.git
 ```
 
 Compile and install. Run:
@@ -245,7 +245,7 @@ $ cd iproute2/
 $ make && make install
 ```
 
-**Note:** When using a `net-next` kernel the `net-next` branch should be used.
+**Note:** When using a `net-next` kernel [`iproute2-next`][22] should be used.
 
 Further Resources
 -----------------
@@ -273,5 +273,6 @@ Further Resources
 [17]: http://www.labbott.name/blog/2015/12/17/building-and-adding-patches-to-the-fedora-kernel/
 [18]: http://www.labbott.name/blog/2015/12/15/grabbing-kernel-patches-from-mailing-lists-and-the-internet/
 [19]: https://www.kernel.org/pub/linux/utils/net/iproute2/
-[20]: https://git.kernel.org/cgit/linux/kernel/git/shemminger/iproute2.git/
+[20]: https://git.kernel.org/pub/scm/network/iproute2/iproute2.git/
 [21]: https://fedoraproject.org/wiki/Kernel
+[22]: https://git.kernel.org/pub/scm/network/iproute2/iproute2-next.git/
