@@ -27,6 +27,17 @@ itself.
 This page explains how to monitor packet drops that occur in either the
 software or hardware data path.
 
+#### Features by Version
+
+| Kernel Version |                                                            |
+|:--------------:|:---------------------------------------------------------- |
+| **5.4**(*)     | Layer 2 drops                                              |
+
+**Note:** Kernel 5.4 is currently in development. `devlink-trap` support
+is available in `iproute2` version 5.4 and onwards. Please refer to
+[these][14] [sections][15] for instructions on how to compile the kernel
+and `iproute2` from source.
+
 Monitoring Software Originated Drops
 ------------------------------------
 
@@ -382,3 +393,5 @@ Further Resources
 [11]: https://prometheus.io/docs/introduction/overview/
 [12]: https://github.com/Mellanox/prometheus-devlink-exporter
 [13]: https://grafana.com/
+[14]: Installing-a-New-Kernel#building-kernels-from-source
+[15]: Installing-a-New-Kernel#installing-from-source
