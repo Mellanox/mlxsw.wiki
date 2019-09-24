@@ -214,6 +214,19 @@ To list the fields exposed by the drop monitor dissector, run:
 
 ```
 $ tshark -G fields | grep net_dm
+P       Linux net_dm (network drop monitor) protocol    net_dm
+...
+F       Timestamp       net_dm.timestamp        FT_ABSOLUTE_TIME        net_dm          0x0
+F       Protocol        net_dm.proto    FT_UINT16       net_dm  BASE_HEX        0x0
+F       Truncation length       net_dm.trunc_len        FT_UINT32       net_dm  BASE_DEC        0x0
+F       Original length net_dm.orig_len FT_UINT32       net_dm  BASE_DEC        0x0
+F       Queue length    net_dm.queue_len        FT_UINT32       net_dm  BASE_DEC        0x0
+F       Attribute type  net_dm.stats.attr_type  FT_UINT16       net_dm  BASE_DEC        0x3fff
+F       Packet origin   net_dm.origin   FT_UINT16       net_dm  BASE_DEC        0x0
+F       Hardware trap group name        net_dm.hw_trap_group_name       FT_STRINGZ      net_dm          0x0
+F       Hardware trap name      net_dm.hw_trap_name     FT_STRINGZ      net_dm          0x0
+F       Hardware trap count     net_dm.hw_trap_count    FT_UINT32       net_dm  BASE_DEC        0x0
+...
 ```
 
 **Note:** To understand if your Wireshark version includes the
