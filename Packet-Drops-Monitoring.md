@@ -230,7 +230,10 @@ F       Hardware trap count     net_dm.hw_trap_count    FT_UINT32       net_dm  
 ```
 
 **Note:** To understand if your Wireshark version includes the
-dissector, check the output of `tshark -G protocols | grep net_dm`.
+dissector, check the output of `tshark -G protocols | grep net_dm`. In
+case the dissector is included, the output should be: `Linux net_dm
+(network drop monitor) protocol    net_dm  net_dm`. To install Wireshark
+from source, please refer to the [Wireshark][16] [documentation][17].
 
 **Note:** In order for Wireshark to correctly invoke the drop monitor
 dissector, it must first learn about the mapping between the protocol's
@@ -408,3 +411,5 @@ Further Resources
 [13]: https://grafana.com/
 [14]: Installing-a-New-Kernel#building-kernels-from-source
 [15]: Installing-a-New-Kernel#installing-from-source
+[16]: https://www.wireshark.org/docs/wsdg_html_chunked/ChSrcObtain.html
+[17]: https://www.wireshark.org/docs/wsdg_html_chunked/ChSrcBuildFirstTime.html#_building_on_unix
