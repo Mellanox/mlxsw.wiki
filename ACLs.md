@@ -50,6 +50,7 @@ Examples](#more-examples) section.
 
 #### Supported Keys
 
+* indev [5.3]
 * protocol (ethertype) [4.11]
 * src_mac [4.11]
 * dst_mac [4.11]
@@ -326,6 +327,14 @@ Using clsact qdisc:
 ```
 $ tc filter add dev enp3s0np1 ingress protocol ip pref 10 flower skip_sw dst_ip 192.168.101.1 action trap
 $ tc filter add dev enp3s0np1 egress protocol ip pref 10 flower skip_sw dst_ip 192.168.101.3 action drop
+```
+
+Matching on ingress device in shared block scenario:
+
+```
+$ tc qdisc add dev enp3s0np1 ingress_block 22 clsact
+$ tc qdisc add dev enp3s0np2 ingress_block 22 clsact
+$ tc filter add block 22 protocol ip pref 1 flower skip_sw indev enp3s0np1 action drop
 ```
 
 Further Resources
