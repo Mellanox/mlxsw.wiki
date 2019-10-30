@@ -77,7 +77,7 @@ and benefit from the underlying hardware.
 | [5.0](5.0-Release-notes)   | One-armed router support, VXLAN with VLAN-aware bridges, VXLAN routing, Ad-hoc firmware upgrade, Spectrum-2 IPv4/IPv6 multicast router |
 | [5.1](5.1-Release-notes)   | Spectrum-2 GRE, VXLAN and QoS support, VXLAN FDB vetoing, ethtool discard counters, devlink info command support           |
 | [5.2](5.2-Release-notes)   | SN3700C in GA                                                                                                              |
-| 5.3                        | PTP support on Spectrum-1, match on ingress device                                                                         |
+| [5.3](5.3-Release-notes)   | SN3700 in GA, PTP support for Spectrum based switches, match on ingress device                                             |
 | 5.4                        | Packet Drops Monitoring, monitoring CPU port's shared buffer occupancy                                                     |
 
 Reporting Issues
