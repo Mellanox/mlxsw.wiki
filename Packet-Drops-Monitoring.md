@@ -404,7 +404,7 @@ Further Resources
 [5]: https://github.com/nhorman/dropwatch/pull/11
 [6]: https://developers.redhat.com/blog/2018/10/22/introduction-to-linux-interfaces-for-virtual-networking/#nlmon
 [8]: https://www.wireshark.org/lists/wireshark-users/201907/msg00027.html
-[9]: https://git.kernel.org/pub/scm/linux/kernel/git/davem/net-next.git/tree/Documentation/networking/devlink-trap.rst
+[9]: https://www.kernel.org/doc/html/latest/networking/devlink-trap.html
 [10]: https://prometheus.io/
 [11]: https://prometheus.io/docs/introduction/overview/
 [12]: https://github.com/Mellanox/prometheus-devlink-exporter
