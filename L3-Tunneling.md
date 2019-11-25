@@ -4,11 +4,14 @@
     1. [Topology](#topology)
 2. [Overlay Configuration](#overlay-configuration)
 3. [Tunnel Configuration](#tunnel-configuration)
-    1. [Flat Configuration](#flat-configuration)
-    2. [Hierarchical Configuration](#hierarchical-configuration)
+    1. [GRE in Main VRF](#gre-in-main-vrf)
+    2. [General GRE Configuration](#general-gre-configuration)
 4. [Decap-only Tunnels](#decap-only-tunnels)
 5. [Configuration Changes](#configuration-changes)
 6. [Features and Limitations](#features-and-limitations)
+    1. [Since Linux 5.5](#since-linux-55)
+    2. [Since Linux 4.15](#since-linux-415)
+    3. [Since Linux 4.14](#since-linux-414)
 7. [Further Resources](#further-resources)
 
 Introduction
@@ -74,6 +77,13 @@ matching tunnel local address, which is offloaded to decapsulate packets; and
 possibly one or more routes that direct traffic to the tunnel, which are
 offloaded to encapsulate packets.
 
+#### Features by Version
+
+| Kernel Version |                                                                  |
+|:--------------:|:---------------------------------------------------------------- |
+| **4.15**       | Offload GRE tunnels.                                             |
+| **5.1**        | Spectrum-2 support.                                              |
+
 Overlay Configuration
 ---------------------
 
@@ -114,14 +124,17 @@ You need a GRE module in order to set up GRE tunnels:
 sw $ modprobe ip-gre
 ```
 
-There are two ways that GRE tunnel endpoint can be set up. Either overlay and
-underlay are each in a different VRF (which we call hierarchical configuration),
-or they share the same VRF (flat configuration). The following sections
-elaborate how to set up each of these options.
+There are two main ways that GRE tunnel endpoint can be set up. If the tunnel is
+not bound to another device, the underlay is always in main VRF. If it is bound
+to a device, the underlay is where the device is.
 
-#### Flat Configuration
+The following sections elaborate how to setup first a simple case, where both
+overlay and underlay are in the main VRF, and then a general case, where they
+are possibly separate.
 
-In flat configuration, overlay and underlay traffic share the same VRF:
+#### GRE in Main VRF
+
+In this configuration, overlay and underlay traffic are both in the main VRF:
 
 ```
    +------------------( switch )-------------------+
@@ -197,23 +210,23 @@ sw $ ip -6 route show dev g
 2001:db8:2::/56 metric 1024 offload pref medium
 ```
 
-#### Hierarchical Configuration
+#### General GRE Configuration
 
-This is similar in spirit to the flat configuration, however now the GRE
-netdevice has a bound device that selects a VRF to use for underlay traffic.
-Typically this would be a different VRF than the one with the GRE netdevice
-itself, but it does not have to be.
+A tunnel that is bound to another device has overlay in the VRF where the tunnel
+is, and underlay where the device that it is bound to is. Typically the underlay
+would be a different VRF than the one with the GRE netdevice itself, but it does
+not have to be.
 
-**Note:** Bound devices are offloaded correctly only when their master is a VRF
-device. In that case, the bound device is only used to select the VRF to use for
-underlay traffic. Without a VRF, the bound device serves to actually select
+**Note:** Bind devices are offloaded correctly only when their master is a VRF
+device. In that case, the bind device is only used to select the VRF to use for
+underlay traffic. When in main VRF, the bind device serves to actually select
 interface to egress encapsulated traffic through. That use is not recognized by
-mlxsw, a bound device is assumed to always just select an underlay VRF, even in
-cases when the bound device is not a member of a VRF. That is the reason we use
-a dummy device in this tutorial; it is the only device that makes sense as an
-anchor to select VRF.
+mlxsw, a bind device is assumed to always just select an underlay VRF, even in
+cases when the bind device is in the main VRF. That is the reason we use a dummy
+device in this tutorial; it is the only device that makes sense as an anchor to
+select VRF.
 
-This is what the setting looks like:
+This is what the set-up looks like:
 
 ```
    +------------------( switch )-------------------+
@@ -255,7 +268,7 @@ sw2 $ ip link set dev d up
 sw2 $ ip address add dev d 1.2.3.5/32
 ```
 
-Now create a tunnel, using the dummy as a bound device:
+Now create a tunnel, binding it to the dummy:
 
 ```
 sw1 $ ip tunnel add name g mode gre local 1.2.3.4 remote 1.2.3.5 dev d tos inherit
@@ -269,8 +282,8 @@ sw2 $ ip link set dev g master ol
 sw2 $ ip link set dev g up
 ```
 
-You can of course set input and/or output GRE key like in the case of flat
-configuration.
+You can of course set input and/or output GRE key like shown in the section on
+main VRF.
 
 At this point, it is possible to direct traffic at the tunnel:
 
@@ -312,27 +325,14 @@ might create a discrepancy between how slow path and fast path packets are
 processed.
 
 Another possibility to create a decap-only tunnel is to actually introduce the
-encapsulating routes, but set the bound device down. In that scenario, Linux
-(and mlxsw) does not forward encapsulated traffic, but the existence of the route
+encapsulating routes, but set the bind device down. In that scenario, Linux (and
+mlxsw) does not forward encapsulated traffic, but the existence of the route
 makes the reverse path filtering work.
-
-Configuration Changes
----------------------
-
-As of Linux 4.15, changes to configuration of tunnel netdevice, or its bound
-netdevice, lead to updates of switch ASIC configuration. If the configuration
-ends up not being offloadable, all impacted tunnels are moved to slow path.
-
-The opposite logic which would notice that a netdevice became eligible for
-offloading due to configuration changes is currently not implemented. What
-falls to slow path, stays there.
 
 Features and Limitations
 ------------------------
 
-#### In Linux 4.15
-
-Only tunnels satisfying the following conditions are currently offloaded:
+Only tunnels satisfying the following conditions are offloaded:
 
 - Only GRE tunnels (IPv4 underlay)
 - Both local and remote addresses shall be given (NBMA tunnels and LWT are
@@ -343,9 +343,26 @@ Only tunnels satisfying the following conditions are currently offloaded:
   dispatch based on tunnel key is not supported)
 - Sequence numbers and checksumming shall not be used
 
-#### In Linux 4.14
+The tunnel may have i-key and/or o-key set, and if it has both, the two may
+differ.
 
-Everything mentioned for Linux 4.15 as well as the following:
+#### Since Linux 5.5
+
+- Underlay of an unbound GRE device is now correctly the main VRF. That means
+  that it is not possible anymore to cause local address collision by moving the
+  GRE netdevice to another VRF.
+
+#### Since Linux 4.15
+
+- If a GRE netdevice is moved to another VRF such that it causes local address
+  collision, both tunnels are unoffloaded. The opposite logic which would notice
+  that a netdevice became eligible for offloading due to configuration changes
+  is currently not implemented. What falls to slow path, stays there.
+- Underlay of an unbound GRE device the same VRF that the GRE is in. This is
+  unlike Linux, where it would be the main VRF. This issue is fixed in Linux
+  5.5.
+
+#### Since Linux 4.14
 
 - Forming encapsulating routes to two tunnels that have the same local address
   and underlay VRF, leads to invocation of abort mechanism (see [[Static
@@ -356,9 +373,9 @@ Everything mentioned for Linux 4.15 as well as the following:
   This can be circumvented by removing and re-adding of all encapsulating
   routes at once (not one at a time).
 - State of bound device (up/down) is not reflected
-
-The tunnel may have i-key and/or o-key set, and if it has both, the two may
-differ.
+- Underlay of an unbound GRE device the same VRF that the GRE is in. This is
+  unlike Linux, where it would be the main VRF. This issue is fixed in Linux
+  5.5.
 
 Further Resources
 -----------------
