@@ -8,6 +8,7 @@ across reboots. This section describes how to achieve that using
     1. [Port Splitting](#port-splitting)
         1. [Using `udev`](#using-udev)
     2. [Network Configuration](#network-configuration)
+    3. [Required changes to `MACAddressPolicy`](#required-changes-to-MACAddressPolicy)
 3. [Further Resources](#further-resources)
 
 Prerequisites
@@ -162,9 +163,39 @@ $ systemctl start systemd-networkd
 Assuming the service is enabled, the configuration will persist across
 reboots.
 
+##### Required changes to `MACAddressPolicy`
+
+Since `systemd` version 242, [`systemd` will set a persistent MAC
+address on virtual interfaces such as bridges][1]. Therefore, upon the
+enslavement of an interface to the bridge, the bridge will no longer
+inherit the interface's MAC address.
+
+The driver requires that all the [router interfaces][2] share the same
+MSBs in their MAC. It will therefore veto the addition of an IP address
+on the bridge interface with the following error:
+
+```
+Error: mlxsw_spectrum: All router interface MAC addresses must have the same prefix.
+```
+
+To prevent `systemd` from changing the MAC address of interfaces,
+`MACAddressPolicy` needs to be set to `none`.
+
+```
+# /etc/systemd/network/10-ignore.link
+[Match]
+OriginalName=*
+
+[Link]
+MACAddressPolicy=none
+```
+
 Further Resources
 -----------------
 
 1. man systemd-networkd
 2. man systemd.network
 3. man systemd.netdev
+
+[1]: https://github.com/systemd/systemd/commit/6d36464065601f79a352367cf099be8907d8f9aa
+[2]: https://github.com/Mellanox/mlxsw/wiki/Static-Routing#router-interfaces
