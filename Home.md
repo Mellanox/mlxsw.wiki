@@ -78,7 +78,7 @@ and benefit from the underlying hardware.
 | [5.1](5.1-Release-notes)   | Spectrum-2 GRE, VXLAN and QoS support, VXLAN FDB vetoing, ethtool discard counters, devlink info command support           |
 | [5.2](5.2-Release-notes)   | SN3700C in GA                                                                                                              |
 | [5.3](5.3-Release-notes)   | SN3700 in GA, PTP support for Spectrum based switches, match on ingress device                                             |
-| 5.4                        | Packet drops monitoring, monitoring CPU port's shared buffer occupancy                                                     |
+| 5.4                        | Packet drops monitoring, CPU port's shared buffer occupancy monitoring                                                     |
 | 5.5                        | Layer 3 packet drops and exceptions monitoring                                                                             |
 
 Reporting Issues
