@@ -31,12 +31,11 @@ software or hardware data path.
 
 | Kernel Version |                                                            |
 |:--------------:|:---------------------------------------------------------- |
-| **5.4**(*)     | Layer 2 drops                                              |
+| **5.4**        | Layer 2 drops                                              |
 
-**Note:** Kernel 5.4 is currently in development. `devlink-trap` support
-is available in `iproute2` version 5.4 and onwards. Please refer to
-[these][14] [sections][15] for instructions on how to compile the kernel
-and `iproute2` from source.
+**Note:** `devlink-trap` support is available in `iproute2` version 5.4
+and onwards. Please refer to [these][14] [sections][15] for instructions
+on how to compile the kernel and `iproute2` from source.
 
 Monitoring Software Originated Drops
 ------------------------------------
