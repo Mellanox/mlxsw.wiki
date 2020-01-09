@@ -9,6 +9,8 @@
 1. [Monitoring Hardware Originated Drops](#monitoring-hardware-originated-drops)
     1. [Using DropWatch](#using-dropwatch-1)
     1. [Using Prometheus](#using-prometheus)
+        1. [Devlink Exporter](#devlink-exporter)
+        2. [eBPF Exporter](#ebpf-exporter)
 1. [Further Resources](#further-resources)
 
 Introduction
@@ -342,6 +344,10 @@ server][11] which periodically scrapes and stores time series data. The
 data is scraped from various exporters that export their metrics over
 HTTP.
 
+Two different Prometheus exporters are described below.
+
+##### Devlink Exporter
+
 Using [`devlink-exporter`][12] it is possible to export packets and
 bytes statistics about each trap to Prometheus.
 
@@ -387,6 +393,22 @@ statistics from the kernel and pass them over HTTP to the server.
 
 ![figure 1](pictures/devlink_trap_grafana.png)
 
+##### eBPF Exporter
+
+While `devlink-exporter` can export packets and bytes statistics,
+sometimes more fine-grained statistics are required. For example, in
+case per-{flow, trap} statistics are required, it is possible to use
+[`ebpf_exporter`][18] as described [here][19].
+
+The exporter will install an eBPF program in the kernel which will
+efficiently provide per-{flow, trap} statistics to user space via an
+eBPF map. Please refer to [this section][20] for more details.
+
+As with `devlink-exporter`, it is possible to use Grafana to visualize
+the information:
+
+![figure 2](pictures/trapagg.png)
+
 Further Resources
 -----------------
 
@@ -407,9 +429,12 @@ Further Resources
 [9]: https://www.kernel.org/doc/html/latest/networking/devlink-trap.html
 [10]: https://prometheus.io/
 [11]: https://prometheus.io/docs/introduction/overview/
-[12]: https://github.com/Mellanox/prometheus-devlink-exporter
+[12]: https://github.com/Mellanox/wjh-linux/tree/master/devlink-exporter
 [13]: https://grafana.com/
 [14]: Installing-a-New-Kernel#building-kernels-from-source
 [15]: Installing-a-New-Kernel#installing-from-source
 [16]: https://www.wireshark.org/docs/wsdg_html_chunked/ChSrcObtain.html
 [17]: https://www.wireshark.org/docs/wsdg_html_chunked/ChSrcBuildFirstTime.html#_building_on_unix
+[18]: https://github.com/cloudflare/ebpf_exporter
+[19]: https://github.com/Mellanox/wjh-linux/tree/master/trapagg
+[20]: https://github.com/Mellanox/wjh-linux/tree/master/trapagg#details
