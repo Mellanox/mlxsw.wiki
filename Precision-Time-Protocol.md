@@ -50,9 +50,7 @@ installed.
 | Kernel Version |                                                                  |
 |:--------------:|:---------------------------------------------------------------- |
 | **5.3**        | Support PTP in master, slave or BC role on Spectrum-1.           |
-| **5.4**(*)     | `ethtool` counters for garbage-collected packets and timestamps. |
-
-**Note:** Kernel 5.4 is currently in development.
+| **5.4**        | `ethtool` counters for garbage-collected packets and timestamps. |
 
 Configuring PTP
 ---------------
