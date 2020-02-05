@@ -12,8 +12,9 @@ supported by the ASIC and how they affect the previously described path.
     4. [Priority Update in Forwarded IPv4 Packets](#priority-update-in-forwarded-ipv4-packets)
     5. [DSCP Rewrite](#dscp-rewrite)
 3. [Data Center Bridging](#data-center-bridging)
-    1. [Enhanced Transmission Selection (ETS)](#enhanced-transmission-selection-ets)
-    2. [Priority-based Flow Control (PFC)](#priority-based-flow-control-pfc)
+    1. [Incompatibility Between DCB and TC](#incompatibility-between-dcb-and-tc)
+    2. [Enhanced Transmission Selection (ETS)](#enhanced-transmission-selection-ets)
+    3. [Priority-based Flow Control (PFC)](#priority-based-flow-control-pfc)
         1. [PFC Tx](#pfc-tx)
         2. [PFC Rx](#pfc-rx)
 4. [PAUSE Frames](#pause-frames)
@@ -233,6 +234,14 @@ document](Link-Layer-Discovery-Protocol).
 
 To enable DCB support in the `mlxsw_spectrum` driver,
 `CONFIG_MLXSW_SPECTRUM_DCB=y` is needed.
+
+#### Incompatibility Between DCB and TC
+
+The DCB subsystem allows configuration of traffic classification, of individual
+TCs, and traffic shaping. These aspects are configurable also through the
+[TC](Queues-Management) subsystem. Therefore configuring qdiscs may overwrite
+the corresponding DCB configuration present at the time, and vice versa--DCB
+configuration will overwrite any preexisting qdisc configuration.
 
 #### Enhanced Transmission Selection (ETS)
 

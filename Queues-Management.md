@@ -1,16 +1,31 @@
 ##### Table of Contents
 1. [Qdisc](#qdisc)
-    1. [Qdisc Commands](#qdisc-commands)
-         1. [Show and Statistics](#show-and-statistics)
-2. [PRIO](#prio)
-    1. [Offloading PRIO](#offloading-prio)
-    2. [PRIO Statistics](#prio-statistics)
-    3. [Grafting to PRIO](#grafting-to-prio)
-3. [RED](#red)
-    1. [About RED](#about-red)
-    2. [Offloading RED](#offloading-red)
-    3. [RED Statistics](#red-statistics)
-4. [Further Resources](#further-resources)
+    1. [Features by Version](#features-by-version)
+    2. [Qdiscs: Brief Introduction](#qdiscs-brief-introduction)
+    3. [Creating a Qdisc](#creating-a-qdisc)
+    4. [Listing Qdiscs and Statistics](#listing-qdiscs-and-statistics)
+2. [DCB Incompatibility](#dcb-incompatibility)
+3. [ETS](#ets)
+    1. [ETS Bands](#ets-bands)
+    2. [Priomap](#priomap)
+    3. [Band Number Mapping](#band-number-mapping)
+    4. [Statistics](#statistics)
+    2. [TC Queue Depth](#tc-queue-depth)
+    5. [Example](#example)
+4. [PRIO](#prio)
+    1. [Example](#example-1)
+5. [Leaf Qdiscs](#leaf-qdiscs)
+    1. [Statistics](#statistics-1)
+6. [RED](#red)
+    1. [RED Parameters](#red-parameters)
+    2. [UC and BUM Traffic Classes](#uc-and-bum-traffic-classes)
+    3. [Statistics](#statistics-2)
+    4. [Example](#example-2)
+7. [TBF](#tbf)
+    1. [TBF Parameters](#tbf-parameters)
+    2. [UC and BUM Traffic Classes](#uc-and-bum-traffic-classes-1)
+    3. [Statistics](#statistics-3)
+    4. [Example](#example-3)
 
 Qdisc
 -----
@@ -18,243 +33,556 @@ Qdisc
 [Traffic control][1] in Linux is managed by the TC subsystem. Documentation
 can be found [here][2] and in the TC man page.
 
-#### Qdisc Commands
+#### Features by Version
 
-A qdisc command is of the following structure:
+| Kernel Version |                                                             |
+|:--------------:|:----------------------------------------------------------- |
+| **4.15**       | RED as root qdisc (ECN supported)                           |
+| **4.16**       | PRIO qdisc as root qdisc                                    |
+| **4.17**       | RED as child of PRIO                                        |
+| **5.6**        | ETS qdisc as root, RED and TBF as children of ETS or PRIO   |
 
-```
-$ tc <flags> qdisc <command> dev <dev name> [root |parent <parent ID>] [handle <handle id>] <qdisc type> [<qdiscs params>]
-```
+#### Qdiscs: Brief Introduction
 
-Handle ID is built from two 16 bits numbers of the form `MAJOR:MINOR`. Any qdisc
-created by a user will have its minor set to 0 and can be referred to
-using `MAJOR:`. In case an handle ID was not specified, a new handle ID
-will be allocated. <br/>
-Parent ID is the identifier of the qdisc location. A qdisc can be set as a root
-qdisc or as a child of another qdisc. In order to set a qdisc as the `X` child
-of a qdisc with the handle `Y`, its parent ID should be set to
-`Y:X`. <br/>
+Qdiscs, for "queuing disciplines", are entities that take care of queuing up and
+later scheduling of traffic to be transmitted by a network interface. From this
+point of view, a qdisc has two interesting operations: enqueue requests that a
+packet be queued up for later transmission; dequeue requests that one of the
+queued-up packets be chosen for immediate transmission. Since there is no one
+right way to manage packet queues, a number of qdiscs of different types exist.
 
-The operation of linking two qdiscs is called grafting.
+Qdiscs conceptually form a tree: one qdisc is at the root of the tree, and it
+may have zero or more children, which in turn can have more children of their
+own. How many children any given qdisc permits, if any at all, depends on the
+qdisc in question. The points where children can be attached are called classes,
+and qdiscs that can have non-zero number of classes are called classful.
 
-###### Show and Statistics
+Classful qdiscs do not store any packets themselves. Instead, they pass enqueue
+and dequeue requests down to one of their children, according to criteria
+specific to the qdisc itself. Eventually this recursive message passing ends up
+at one of the leaves, where the packets are actually stored. (Or where the
+packets are picked up from in case of dequeuing.)
 
-To see the configured qdisc on a port run the show command. Adding the flag
-`-s` will display the statistics as well:
+(To be fully correct: qdiscs actually form a DAG, directed acyclic graph. Some
+qdiscs can be attached at multiple classes. However most of the time the simple
+tree structure is all that is needed, and is the only one that `mlxsw` is
+capable of offloading.)
 
-```
-$ tc -s qdisc show dev sw1p1
-```
+Each qdisc is identified by its handle, which is a 16-bit hexadecimal number
+with a colon attached, such as `1:` or `abcd:`. That number is called qdisc
+major number. If a qdisc has any classes, their identifiers are formed as a pair
+of two numbers: `<major>:<minor>`, such as `abcd:1`. The numbering scheme for
+the minor numbers depends on the qdisc type. Sometimes the numbering is
+systematic, where the first class has the ID `<major>:1`, the second one
+`<major>:2`, and so on. Some qdiscs allow the user to set class minor number
+arbitrarily as the class is created.
 
-The `offloaded` flag denotes whether the qdisc is offloaded or not. <br/>
-The basic statistics are:
-* `Sent` - Packets and bytes count.
-* `dropped` – The number of packets that were dropped by this queue.
-* `overlimits` – Qdisc specific.
-* `requeues` - Qdisc specific.
-* `backlog` – The queue's size in bytes and packets. Only the bytes count
-reflects the hardware status.
-Some qdiscs might include extra statistics. If the qdisc is offloaded,
-the statistics will reflect both the hardware and software statistics.
+#### Creating a Qdisc
 
-For full documentation see the TC man page.
-
-PRIO
-----
-
-The PRIO scheduler sends traffic to its child qdiscs, called bands, according to
-a mapping from packet priority to band number. For details on how priority is
-assigned to packets, see [[Quality of Service]].
-
-PRIO enforces strict priority between its bands. Packets will be sent
-from band `X` only if there are no packets enqueued in bands `0..(X-1)`.
-For a full description please refer to the [Further Resources
-Section](#further-resources). <br/>
-It is possible to set a qdisc on each band. Currently, only RED can be
-offloaded as a child.
-
-#### Offloading PRIO
-
-PRIO parameters:
-* `bands` (optional) - Number of children queues. Offloading is
-  supported for up to 8 bands and setting it to any higher number will
-result in not offloading the qdisc.
-* `priomap` (optional) - Mapping of packet's priority to a band. <br/>
-Offload is only supported for priorities 0-7. Higher priorities will be
-ignored.
-
-**Note:** PRIO is only supported on top of physical ports and only as a root
-qdisc. <br/>
-**Note:** Configuring both DCB and PRIO on the same port is not supported.
-
-Example:
+To create a new qdisc and attach it at a given point, use "add" or "replace"
+command:
 
 ```
-$ tc qdisc replace dev sw1p1 root handle 3: prio bands 8 priomap 0 1 2 3 4 5 6 7
+# tc qdisc [add | replace] dev <dev name> \
+    [root | parent <parent ID>] [handle <handle ID>] \
+    <qdisc type> [<qdiscs params>]
 ```
 
-#### PRIO Statistics
+Handle ID is a 16 bit number, written as `<major>:`. If the user does not
+specify a handle by hand, a new one is picked automatically.
 
-The show command will show the current configuration, including the full
-priomap.
+A qdisc can be set as a root qdisc or as a child of another qdisc. In the latter
+case, parent ID is the ID of the class where the qdisc should be attached.
+
+The difference between "add" and "replace" operations is in handling of qdiscs
+that exist at the attachment point prior to the creation. When a new class is
+created, it always comes with either a pFIFO or bFIFO qdisc attached by default.
+"add" allows detaching this implicit qdisc and attaching a new one instead. As
+soon as a qdisc has been added explicitly, the "replace" command has to be used
+to replace that qdisc. In practice it is possible to just always use "replace".
+
+#### Listing Qdiscs and Statistics
+
+To list qdiscs at a given interface, use the "show" command:
 
 ```
-$ tc -s qdisc show dev sw1p1
-qdisc prio 3: root refcnt 2 offloaded bands 8 priomap  0 1 2 3 4 5 6 7 1 1 1 1 1 1 1 1
+# tc qdisc show dev swp1
+qdisc ets 10: root refcnt 2 offloaded bands 8 strict 8 priomap 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+qdisc tbf 101: parent 10:1 offloaded rate 400Mbit burst 131050b lat 18.4ms
+```
+
+Pass the `-s` flag to see the statistics as well:
+
+```
+# tc -s qdisc show dev swp1
+qdisc ets 10: root refcnt 2 offloaded bands 8 strict 8 priomap 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+qdisc tbf 101: parent 10:1 offloaded rate 400Mbit burst 131050b lat 18.4ms
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+```
+
+The meaning of the individual statistical counters is elaborated at each qdisc's
+section.
+
+DCB Incompatibility
+-------------------
+
+The TC subsystem allows configuration of traffic classification, of individual
+TCs, and traffic shaping. These aspects are configurable also through the
+[DCB](Quality-of-service#data-center-bridging) subsystem. Therefore configuring
+qdiscs may overwrite the corresponding DCB configuration present at the time,
+and vice versa--DCB configuration will overwrite any preexisting qdisc
+configuration.
+
+In particular, if the egress path should be configured through qdiscs, it is
+important to make sure that `lldpad` is stopped and possibly disabled:
+
+```
+# systemctl disable --now lldpad.service
+```
+
+ETS
+---
+
+The ETS qdisc describes mapping of packets to traffic classes based on their
+priority, and scheduling of individual traffic classes relative to one another.
+There are correspondingly two components that are present in every ETS qdisc:
+bands describe the traffic classes, and priomap describes the classification
+function.
+
+ETS is meant to be used as a root qdisc on front panel port interfaces. It will
+not be offloaded otherwise.
+
+#### ETS Bands
+
+Each ETS qdisc has a set of classes, called "bands". Each band represents one
+logical traffic class. Since each band is a qdisc class, a qdisc can be attached
+at each of them.
+
+ETS bands are split to two groups: a (possibly empty) set of strict bands,
+followed by a (possibly empty) set of DWRR bands. The strict bands, if any, are
+always the lower-numbered ones.
+
+The way ETS dequeues packets is that it first tries to dequeue traffic from the
+strict bands, if there are any. It proceeds in order of band number, first band
+0, then band 1, and so on, until all strict bands are tried.
+
+An ETS qdisc with just strict bands can be created this way:
+
+```
+# tc qdisc add dev swp1 root handle 1: \
+     ets bands 8 strict 8
+# tc qdisc show dev swp1
+qdisc ets 1: root refcnt 2 offloaded bands 8 strict 8 priomap 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+```
+
+DWRR bands are tried next. A value, `quantum`, is assigned to each DWRR band.
+The value is number of bytes that the band is allowed to dequeue before it
+yields to the next DWRR band in row.
+
+When creating DWRR bands, instead of mentioning the number of bands like was the
+case above with strict bands, one lists quanta for the individual bands.
+
+This dequeuing algorithm is respected when the ETS qdisc is offloaded. Thus
+strict bands in the SW datapath represent strict TCs in the HW one, and DWRR
+bands DWRR TCs. For purposes of offloading, the quanta at DWRR bands are
+converted to percentage of available bandwidth, and the ASIC then aims to split
+the available bandwidths according to these percentages. At most 8 bands can be
+offloaded--if the qdisc has more bands, `mlxsw` will not be able to offload it.
+
+The following example creates an ETS qdisc with 4 strict bands and 4 DWRR ones,
+where bandwidth is split 25% : 25% : 25% : 25%:
+
+```
+# tc qdisc add dev swp1 root handle 1: \
+     ets bands 8 strict 4 quanta 2000 2000 2000 2000
+# tc qdisc show dev swp1
+qdisc ets 1: root refcnt 2 offloaded bands 8 strict 4 quanta 2000 2000 2000 2000 priomap 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+```
+
+#### Priomap
+
+ETS supports several traffic classification algorithms, but the only one
+offloaded by `mlxsw` is called `priomap`. `priomap` is composed of a list of
+numbers, one for each priority. The number indicates the number of band that the
+packets with that priority should go to: 0 for the first band, 1 for the second,
+and so on:
+
+```
+                        p7 ----------------.
+                        ..                 |
+                        p2 ------.         |
+                        p1 ----. |   ...   |
+                        p0 --. | |         |
+                             | | |         |
+                             v v v         v
+# tc ... ets bands 4 priomap 3 3 2 2 1 1 0 0
+                             | | |   ...   |
+                             | | |         '-> band 0
+                             | | |              ...
+                             | | '-----------> band 2
+                             | '-------------> band 3
+                             '---------------> band 3
+```
+
+For details on how priority is assigned to packets, see [[Quality of Service]].
+
+Note that ETS supports up to 16 priorities in a priomap. For purposes of
+offloading, the only relevant priorities are 0-7. Priorities 8-15 are ignored
+and can be omitted when configuring ETS.
+
+#### Band Number Mapping
+
+`mlxsw` uses bands to denote logical traffic classes. Each band is mapped in the
+ASIC to a pair of TCs, one for known unicast traffic, the other one for BUM
+traffic (for broadcast, unknown unicast, multicast). The UC TC has strict
+priority over the BUM TC.
+
+The unicast TC is derived from the band number as follows: band 0 maps to TC 7,
+band 1 to TC 6, etc., until band 7 maps to TC 0. The TC for BUM traffic is then
+the number of unicast TC + 8. The TC numbers are important for checking some
+per-TC `ethtool` counters and for [shared
+buffer](Quality-of-Service#shared-buffers) binding configuration.
+
+For purposes of attaching a child to a band, the qdisc class ID of the band is
+its band number + 1.
+
+The following table summarizes the band mapping described above:
+
+| Band no. | Class ID | UC TC    | BUM TC   | Priority |
+|:--------:|:--------:|:--------:|:--------:|:--------:|
+| 0        | X:1      | 7        | 15       | Highest  |
+| 1        | X:2      | 6        | 14       |          |
+| 2        | X:3      | 5        | 13       |          |
+| 3        | X:4      | 4        | 12       |          |
+| 4        | X:5      | 3        | 11       |          |
+| 5        | X:6      | 2        | 10       |          |
+| 6        | X:7      | 1        | 9        |          |
+| 7        | X:8      | 0        | 8        | Lowest   |
+
+#### Statistics
+
+The `tc -s show` command will list the current ETS configuration including the
+full priomap and statistics:
+
+```
+$ tc -s qdisc show dev swp1
+qdisc ets 1: root refcnt 2 offloaded bands 8 strict 8 priomap 7 6 5 4 3 2 1 0 7 7 7 7 7 7 7 7
  Sent 30510403042 bytes 20289261 pkt (dropped 5199870, overlimits 0 requeues 0)
  backlog 222720b 0p requeues 0
 ```
 
-Children of PRIO are not displayed unless they are configured with a
-qdisc. Adding the word `invisible` to the show command will show these
-children, but not their offloaded counter queue.
+The statistics represent the sum of the statistics of all the bands. If RED is
+configured on any of ETS classes, the child drops will be counted by the parent
+as well.
 
-The statistics represent the sum of the statistics of all the bands.
-If there is RED on any of its children, the child drops will be counted by the
-parent as well.<br/>
-When using PRIO, lower priority bands can be starved as long as there
-are packeted enqueued in higher priority bands. In this situation,
-packets might be dropped due to timeouts. These drops are not counted as
-PRIO drops.
+When using strict bands, packets in lower priority bands will not be sent until
+all the higher-priority bands are empty. In this situation, packets in the HW
+datapath might be dropped due to switch lifetime timeouts. These drops are not
+counted towards the number of dropped packets.
 
-In order to see the backlog of each of PRIO band one can use the
-following ethtool command:
+#### TC Queue Depth
 
-```
-$ ethtool -S sw1p1 | grep tc_transmit_queue_tc
-	tc_transmit_queue_tc_0: 0
-	tc_transmit_queue_tc_1: 0
-	tc_transmit_queue_tc_2: 0
-	tc_transmit_queue_tc_3: 0
-	tc_transmit_queue_tc_4: 0
-	tc_transmit_queue_tc_5: 0
-	tc_transmit_queue_tc_6: 0
-	tc_transmit_queue_tc_7: 0
-```
-
-**Note:** These traffic classes correspond to PRIO bands according to
-the following formula: `TC = 7 - PRIO band`.
-
-#### Grafting to PRIO
-
-By default, every PRIO band has an invisible FIFO qdisc. Invisible means that it
-has a handle of zero, cannot be removed and it would appear in show command
-only when optional parameter `invisible` is passed. Note that (almost) all the
-qdiscs have this invisible qdisc, not only PRIO.<br/>
-It is possible to graft to each band another qdisc. The parent id for setting a
-child on PRIO qdisc with handle X on band number Y is X:(Y+1).<br/>
-For example, if we set PRIO as root with handle 3
+Backlog values on FIFO qdiscs do not reflect HW datapath at all, and for the
+offloaded qdiscs the backlog value is composed of values of the two constituent
+TCs. To find the value for individual TCs, it is necessary to inspect the
+ethtool counter `tc_transmit_queue_tc_<TC>`. That shows number of bytes queued
+up at individual traffic classes:
 
 ```
-$ tc qdisc replace dev sw1p1 root handle 3: prio
+$ ethtool -S swp1 | grep tc_transmit_queue_tc
+	tc_transmit_queue_tc_0: 0     \
+	tc_transmit_queue_tc_1: 0      | UC TCs
+	[...]                          |
+	tc_transmit_queue_tc_7: 0     /
+	tc_transmit_queue_tc_8: 0     \
+	tc_transmit_queue_tc_9: 0      | BUM TCs
+	[...]                          |
+	tc_transmit_queue_tc_15: 0    /
 ```
 
-To set RED on band 0 we will set the parent to be 3:1
+#### Example
+
+Add an ETS qdisc with handle `10:`, with 8 bands, 4 of which are strict, and the
+remaining 4 split traffic 40% : 30% : 20% : 10%. The quanta sum up to 10000,
+which makes it easy to mentally map from the per-band quantum to the
+corresponding percentage.
+
+Traffic is mapped to bands in a reversed 1:1 manner to make priority-0 traffic
+the least prioritized and priority-7 traffic the most prioritized. That means
+that priority 0 goes to TC 0, 1 goes to TC 1, and so on. (Except BUM traffic,
+which goes to TC 8, TC 9, and so on instead.)
 
 ```
-$ tc qdisc add dev sw1p1 parent 3:1 handle 4: red limit 1000000 avpkt 10000
+# tc qdisc replace dev swp1 root handle 10: \
+     ets bands 8 strict 4 quanta 4000 3000 2000 1000 \
+     priomap 7 6 5 4 3 2 1 0
 ```
 
-If PRIO is offloaded and its child can be offloaded as a child of PRIO, it will
-be automatically offloaded.<br/>
-The operation of connecting a child to parent is called grafting.<br/>
-A qdisc can be relocated, or be set to have more than one parent.
-Such changes are not allowed on an offloaded qdisc, and will cause the
-offloading of the qdisc to be stopped.
+As indicated in the table above, band 0 has the class ID `X:1`, band 1 `X:2`,
+and so on. In order to attach a child qdisc to a band, use that ID as `parent`
+reference when creating a new qdisc. E.g. to attach [RED](#red) to the first
+band and [TBF](#tbf) to the second one:
 
-Changing the priomap of PRIO when there are offloaded qdiscs on its bands is
-possible but not recommended. Every child qdisc currently set on a changed
-band will lose the hardware stats since the last time it was accessed (for the
-purpose of reconfiguration or query) till the priomap change.
+```
+# tc qdisc replace dev swp1 parent 10:1 handle 101: \
+     red limit 2M avpkt 1000 probability 0.1 min 500K max 1.5M
+# tc qdisc replace dev swp1 parent 10:2 handle 102: \
+     tbf rate 400Mbit burst 128K limit 1M
+```
 
-**Note:** Deleting a child of PRIO will not set the software queue back
-to the default FIFO. It will disable the queue instead. This will not
-effect the hardware queue that will be set back to the default state.
+PRIO
+----
+
+The PRIO qdisc is in most ways the same as ETS qdisc configured with only strict
+bands. The only differences are:
+
+- PRIO cannot be configured with fewer than 3 bands.
+- PRIO does not permit DWRR bands, all bands are always strict. Correspondingly,
+  there is no `strict` keyword when creating the qdisc, just `bands`.
+- PRIO has different priomap defaults.
+
+One can learn about how PRIO works by reading the [ETS](#ets) section above and
+focusing only on the parts that deal with strict priority.
+
+#### Example
+
+Create a PRIO qdisc that configures 8 (strict) bands, and maps traffic to bands
+in reversed 1:1 fashion.
+
+```
+# tc qdisc replace dev swp1 root handle 1: \
+     prio bands 8 priomap 7 6 5 4 3 2 1 0
+```
+
+Leaf Qdiscs
+-----------
+
+Where ETS and PRIO describe assignment of traffic to TCs and relation of
+individual TCs to each other, qdiscs attached to individual bands configure the
+TC itself.
+
+- A RED child will enable RED or ECN for the UC TC associated with the band.
+- A TBF child will configure shaper for the pair of BUM and UC TCs associated
+  with the band.
+
+Additionally, each PRIO and ETS class, unless overridden, contains a FIFO qdisc
+child. Those are not shown by default in the "tc qdisc show" output, but can be
+shown by passing an `invisible` flag.
+
+#### Statistics
+
+The show command will show the current configuration including statistics. For
+offloaded qdiscs the values include the traffic in the HW datapath. Note in
+particular that FIFO is currently not offloaded and therefore counters on most
+bands will not include HW datapath numbers unless they contain RED or TBF qdisc.
+
+```
+# tc -s qdisc show dev swp1
+qdisc ets 10: root refcnt 2 offloaded [...]
+qdisc tbf 101: parent 10:1 offloaded rate 400Mbit burst 131050b lat 18.4ms
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+```
+
+The reported counters are:
+
+* `bytes`, `pkt` - The number of bytes resp. packets that were sent through the
+  qdisc.
+
+  The Spectrum ASICs do not track the number of sent bytes and packets on per-TC
+  basis, but rather on per-packet-priority basis. For child qdiscs, `mlxsw`
+  deduces the per-TC counters from the priorities mapped to a given band by PRIO
+  or ETS priomap. If the priomap is changed in a way that impacts bands that
+  contain offloaded child qdiscs, these child qdiscs will lose HW stats
+  accumulated prior to the change.
+
+* `dropped` - The number of packets dropped on either the unicast TC, or the BUM
+  TC corresponding to the band that the qdisc is in.
+
+* `overlimits` - The meaning depends on the qdisc.
+
+* `requeues` - The meaning depends on the qdisc, and `mlxsw` does not currently
+  set this counter.
+
+* `backlog` - The number of bytes and packets waiting in queue. In offloaded
+  qdiscs, the number of bytes includes the HW datapath queue depth. However the
+  number of packets always includes only the SW datapath, because the
+  corresponding counters are not available on Spectrum ASICs.
 
 RED
 ---
 
-#### About RED
+[RED][4] is a queuing discipline designed for congestion avoidance. It can run
+in one of two modes: in RED mode, it drops packets according to a simple linear
+probability function. In [ECN][5] mode, it uses the same probability function,
+but marks ECN-capable packets with ECN-CE (congestion encountered) tags instead
+of dropping them.
 
-[RED][4] is a queueing discipline designated for congestion control. <br/>
-It drops packets based on statistical probabilities. The probability to
-drop a packet is zero until the queue's average size reaches the minimum
-limit. From there, the probability will rise linearly until it reaches
-the maximum probability for dropping, when the queue's average size
-reaches the maximum limit. When the queue's average size is above the
-maximum, the probability to drop a packet is 1 (See figure below). <br/>
-These drops are called early drops.
+The probability to drop or mark a packet is zero until the queue's average size
+reaches the minimum limit. From there, the probability will rise linearly until
+it reaches the maximum probability at a point where the queue's average size
+reaches the maximum limit. When the queue's average size is above the maximum,
+the probability to drop a packet is 1 (See figure below).
 
 ![figure 1](pictures/red_figure1.png)
 
-The RED qdisc has the option to mark packets with the [ECN][5] flag
-instead of dropping them.<br/>
-This mode only affects packets which indicate that their hosts honor ECN.
-When set, the queue's size might reach its maximum size. In this case,
-packets that cannot be enqueued will be tail dropped.
+The drops due to the RED algorithm are called early drops. They differ from tail
+drops, which are caused by shared buffer quota exhaustion.
 
-#### Offloading RED
+RED is meant to be configured on one of the ETS or PRIO bands, but can be set as
+root qdisc as well.
 
-RED parameters:
-* `limit` – Hard limit for the queue's size. Not offloaded.
-* `avpkt` – Average queue size calculation parameter. Not offloaded.
-  `1000` is recommended.
-* `min` (optional) – The minimum limit.
-* `max` (optional) – The maximum limit.
-* `probability` (optional) – The probability to drop a packet when the
-  average queue size is at maximum limit.
-* `burst` (optional) – Allowed burst size. Not offloaded.
-* `bandwidth` (optional) – Used for average queue size calculation (and not
-to enforce queue's bandwidth). Not offloaded.
-* `ecn` (optional) – If set, indicates ECN mode is on.
-* `hard-drop` – If set, when the queue's average size is above the
-  maximum limit, packets will be dropped even if they are ECN enabled
-  and ECN mode is on. Not offloaded.
+#### RED Parameters
 
-When offloading RED it is recommended to specify `min`, `max` and
-`probability` and not rely on the default values.
+The following parameters are offloaded:
 
-**Note:** RED is only supported on top of physical ports and only as a
-root qdisc or as a [child of PRIO](#grafting-to-prio).<br/>
-**Note:** Configuring both DCB and RED on the same port is not supported.
+* `min` - The minimum limit.
+* `max` - The maximum limit.
+* `probability` - The probability to drop a packet when the average queue size
+  is at maximum limit. 1.0 means 100%.
+* `ecn` - If set, puts the qdisc into ECN mode.
 
-Example:
+The following parameters are not offloaded, but are mandatory for the software
+datapath qdisc:
 
-```
-$ tc qdisc add dev sw1p1 root handle 4: red limit 1000000 avpkt 10000 probability 0.1 min 500000 max 1500000
-```
+* `limit` - Hard limit for the queue's size.
+* `avpkt` - Average queue size calculation parameter. `1000` is recommended.
 
-#### RED Statistics
+#### UC and BUM Traffic Classes
+
+As described [above](#band-number-mapping), each ETS (and PRIO) band represents
+a pair of traffic classes. Adding RED at a band configures RED only on the UC
+TC, not on BUM one. There is currently no way to configure RED on BUM traffic
+classes.
+
+When RED is used as a root qdisc, it enables RED on TC 0.
+
+#### Statistics
 
 The show command will show the current configuration including RED's statistics.
 
 ```
-$ tc -s qdisc show dev sw1p1
-qdisc red 4: root refcnt 2 limit 1000000b min 500000b max 15782272b offload
- Sent 9962 bytes 29 pkt (dropped 0, overlimits 0 requeues 0)
+$ tc -s qdisc show dev swp1
+qdisc ets 10: root refcnt 2 offloaded [...]
+qdisc red 101: parent 10:1 offloaded limit 2Mb min 500Kb max 1536Kb
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
  backlog 0b 0p requeues 0
   marked 0 early 0 pdrop 0 other 0
 ```
 
-Notes about RED statistics:
-* `dropped` –  A packet can be dropped either by early drop or tail drop.
-* `overlimits` – The number of packets that were early dropped or ECN
-  marked.
-* `marked` - The number of packets that were ECN marked.
-* `early` - The number of packets that were early dropped.
-* `pdrop` – The number of packets that were tail dropped.
-* `other` – The number of packets that were dropped for other reasons.
-  Not in use.
+Besides the [usual counters](#statistics-1), RED supports the following values:
+
+* `dropped` - On RED this counter includes the number of packets early-dropped
+  on the UC TC. (No packets are early-dropped on BUM TCs.)
+
+* `marked` - The number of packets that were ECN-marked.
+
+  Up until and including Linux kernel 5.6 this counter reports global number of
+  all ECN-marked packets (despite being reported at a particular band). In 5.7
+  this global counter will be moved to ethtool's `ecn_marked` counter.
+
+* `overlimits` - The number of packets that were early-dropped or ECN-marked
+  (with the caveat mentioned at `marked` above).
+
+* `early` - The number of packets that were early-dropped.
+* `pdrop` - The number of packets that were tail-dropped.
+  Note that the tail-dropped count does include the numbers from BUM TC.
+* `other` - This counter is not used for HW datapath.
+
+#### Example
+
+The following example attaches a RED qdisc under band 0 of an ETS parent whose
+handle is 10:. Between the queue depths of 500KiB and 1.5MiB, the dropping
+probability will gradually rise from 0 to 10%.
+
+```
+# tc qdisc add dev swp1 parent 10:1 handle 101: \
+     red limit 2M avpkt 1000 probability 0.1 min 500K max 1.5M
+```
+
+TBF
+---
+
+The TBF queuing discipline implements a shaper based on [Token Bucket][6]
+algorithm.
+
+TBF is meant to be configured on one of the ETS or PRIO bands, but can be set as
+root qdisc as well.
+
+#### TBF Parameters
+
+The following parameters are offloaded:
+
+* `rate` - The speed with which the queued traffic will be sent. The guaranteed
+  granularity is 200Mbps.
+
+* `burst` - The number of bytes of traffic that is dequeued before the shaper
+  rate takes effect. The value needs to be a power of 2. The range of valid
+  values depending on system type is summarized below.
+
+  | Switch ASIC | Valid range |
+  |:-----------:|:-----------:|
+  | Spectrum-1  | 2K .. 2G    |
+  | Spectrum-2  | 128K .. 2G  |
+  | Spectrum-3  | 2K .. 2G    |
+
+The following parameter is not offloaded, but is mandatory for the software
+datapath:
+
+* `limit` - Hard limit for the queue's size.
+
+#### UC and BUM Traffic Classes
+
+As described [above](#band-number-mapping), each ETS (and PRIO) band represents
+a pair of traffic classes. Configuring TBF at a band sets up a shaper that
+applies to both UC and BUM traffic together.
+
+Note that besides the shaper configured through TBF, `mlxsw` also automatically
+adds a minimum shaper of 200Mbps at a BUM TC. Thus any BUM traffic is guaranteed
+to get at least 200Mbps. Only on top of that does the TBF shaper apply to the
+combination of both traffic types.
+
+When used as a root qdisc, TBF enables shaper for UC TC 0 and BUM TC 8.
+
+#### Statistics
+
+The show command will show the current configuration including TBF's statistics.
+
+```
+# tc -s qdisc show dev swp1
+qdisc ets 10: root refcnt 2 offloaded [...]
+qdisc tbf 101: parent 10:1 offloaded rate 400Mbit burst 131050b lat 18.4ms
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+```
+
+TBF reports all the [usual counters](#statistics-1).
+
+#### Example
+
+The following example attaches a TBF qdisc under band 0 of an ETS parent whose
+handle is 10:. It configures a 400Mbps shaper with a burst size of 128KiB.
+
+```
+# tc qdisc add dev swp1 parent 10:1 handle 101: \
+     tbf rate 400Mbit burst 128K limit 1M
+```
 
 Further Resources
 -----------------
 
 1. man tc
-2. man tc-red
+2. man tc-ets
 3. man tc-prio
-4. [Traffic Control HOWTO][2]
+4. man tc-red
+5. man tc-tbf
+6. [Traffic Control HOWTO][2]
 
 [1]: https://en.wikipedia.org/wiki/Network_traffic_control
 [2]: http://linux-ip.net/articles/Traffic-Control-HOWTO/index.html
 [4]: https://en.wikipedia.org/wiki/Random_early_detection
 [5]: https://en.wikipedia.org/wiki/Explicit_Congestion_Notification
+[6]: https://en.wikipedia.org/wiki/Token_bucket
