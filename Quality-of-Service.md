@@ -76,6 +76,7 @@ frames](#pause-frames) sections.
 | **4.20**       | BUM pool & TCs exposed in devlink-sb
 |                | Minimum shaper configured on BUM TCs |
 | **5.1**        | Spectrum-2 support |
+| **5.6**        | Setting port-default priority |
 
 Priority Assignment
 -------------------
@@ -136,16 +137,8 @@ $ lldptool -T -i sw1p5 -V APP -d app=3,5,24     # Configure 24->2.
 ```
 
 When a packet arrives with a DSCP value that does not have a corresponding APP
-rule, the default priority that the packet is assigned is 0. This can be changed
-through LLDP APP rules with selector 1 (Ethertype) and PID 0. Such rules denote
-default priority:
-
-```
-$ lldptool -T -i <port> -V APP app=<SP>,1,0
-```
-
-As with the DSCP APP rules, `lldptool` allows configuration of several default
-priorities. Again, `mlxsw` chooses the highest one that is configured.
+rule, or a non-IP packet arrives, it is assigned [port-default
+priority](#default-priority) instead.
 
 Trust-DSCP mode disables PCP prioritization even for non-IP packets that have no
 DSCP value, and even if they have 802.1p tagging. Such packets get the
@@ -156,7 +149,6 @@ Priority is assigned based on PCP when DSCP is not available, however this mode
 is currently not supported by `mlxsw`.
 
 **Note:** The use of selector 5 is described in the draft standard 802.1Qcd/D2.1
-Table D-9. The use of selector 1 is standardized in 802.1Q-2014 in the same
 Table D-9.
 
 #### Default Priority
@@ -166,7 +158,19 @@ A default value is assigned to packet's SP when:
 - it does not have an 802.1p tagging and ingresses through a trust-PCP port
 - it is a non-IPv4/non-IPv6 packet and ingresses through a trust-DSCP port
 
-The default SP is 0, and cannot currently be reconfigured.
+The default value for port-default priority is 0. It can however be configured
+similarly to how the DSCP-to-priority mapping is, by using LLDP "APP" TLVs.
+Rules with selector 1 (Ethertype) and PID 0 denote "default application priority
+[...] when application priority is not otherwise specified". The syntax is:
+
+```
+$ lldptool -T -i <port> -V APP app=<SP>,1,0
+```
+
+As with the DSCP APP rules, `lldptool` allows configuration of several default
+priorities. Again, `mlxsw` chooses the highest one that is configured.
+
+**Note:** The use of selector 1 is standardized in 802.1Q-2014 in Table D-9.
 
 #### Priority Update in Forwarded IPv4 Packets
 
