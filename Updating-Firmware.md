@@ -2,9 +2,8 @@
 1. [In-Driver Firmware Flashing](#in-driver-firmware-flashing)
     1. [Flashing an ad hoc firmware version](#flashing-an-ad-hoc-firmware-version)
 2. [External Tool Firmware Flashing](#external-tool-firmware-flashing)
-    1. [Mellanox Firmware Tools (`MFT`)](#mellanox-firmware-tools-mft)
-    2. [Getting the Firmware](#getting-the-firmware)
-    3. [Updating Firmware](#updating-firmware)
+    1. [Getting the Firmware](#getting-the-firmware)
+    2. [Updating Firmware](#updating-firmware)
 3. [Further Resources](#further-resources)
 
 In-Driver Firmware Flashing
@@ -111,49 +110,17 @@ all the above steps should be done after each reboot.
 External Tool Firmware Flashing
 -------------------------------
 
-If it is not possible to use in-driver firmware flashing, `MFT`
-software package should be used instead.
-
-#### Mellanox Firmware Tools (`MFT`)
-
-The latest version of `MFT` is available [here][1].
-
-To install `MFT`, run:
+If it is not possible to use in-driver firmware flashing, mstflint
+software package should be used instead. The latest version of mstflint
+is available [here][1]. In Fedora it can be installed using `dnf`:
 
 ```
-$ tar -xf mft-<ver>.tgz
-$ mft-<ver>/install.sh
+$ dnf install mstflint
 ```
-
-To launch `MFT`, run:
-
-```
-$ mst start
-Starting MST (Mellanox Software Tools) driver set
-Loading MST PCI module - Success
-Loading MST PCI configuration module - Success
-Create devices
-$ mst status
-MST modules:
-------------
-    MST PCI module loaded
-    MST PCI configuration module loaded
-
-MST devices:
-------------
-/dev/mst/mt52100_pciconf0        - PCI configuration cycles access.
-                                   domain:bus:dev.fn=0000:03:00.0 addr.reg=88 data.reg=92
-                                   Chip revision is: 00
-/dev/mst/mt52100_pci_cr0         - PCI direct access.
-                                   domain:bus:dev.fn=0000:03:00.0 bar=0xf5000000 size=0x400000
-                                   Chip revision is: 00
-```
-
-**Note:** `MFT` needs to be re-installed following every kernel update.
 
 #### Getting the Firmware
 
-`MFT` capable firmware is packed in a tarball together with the
+mstflint capable firmware is packed in a tarball together with the
 [installation files][3], as an `*.mfa` file. In addition, firmware files
 are available separately [here][4].
 
@@ -163,29 +130,24 @@ firmware version `13.1302.120`.
 
 #### Updating Firmware
 
-To update the firmware, the utility `mlxfwmanager` from the `MFT` package may be used. Run:
+To update the firmware, the utility `mstfwmanager` from the mstflint
+package should be used. Run:
 
 ```
-$ mlxfwmanager -d /dev/mst/mt52100_pciconf0 -i mlxsw_spectrum-13.1100.0064.mfa -u -f
+$ mstfwmanager -d 01:00.0 -i mlxsw_spectrum-13.2000.2308.mfa -f -u
 ```
 
-Or:
-
-```
-$ mlxfwmanager -d /dev/mst/mt52100_pci_cr0 -i mlxsw_spectrum-13.1100.0064.mfa -u -f
-```
-
-Where `mlxsw_spectrum-13.1100.0064.mfa` is the firmware file described in the
-previous section.
+Where `mlxsw_spectrum-13.2000.2308.mfa` is the firmware file described
+in the previous section and `01:00.0` is the PCI address of the device.
 
 **Note:** Changes take effect following reboot.
 
 Further Resources
 -----------------
 
-1. `mlxfwmanager -h`
+1. man mstfwmanager
 
-[1]: http://www.mellanox.com/page/management_tools
+[1]: https://github.com/Mellanox/mstflint
 [2]: http://git.kernel.org/cgit/linux/kernel/git/firmware/linux-firmware.git
 [3]: http://switchdev.mellanox.com/releases/
 [4]: http://switchdev.mellanox.com/firmware/
