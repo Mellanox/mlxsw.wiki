@@ -181,13 +181,11 @@ encodes various metadata about the dropped packet such as drop location
 and timestamp. It is possible to dissect these netlink packets using
 Wireshark or its terminal equivalent, `tshark`.
 
-Packets can be captured using the [`nlmon`][6] netdev while DropWatch is
-running:
+Packets can be captured using [`dwdump`][21] which is part of the
+DropWatch utility. For example:
 
 ```
-$ ip link add name nlmon0 type nlmon
-$ ip link set dev nlmon0 up
-$ dumpcap -i nlmon0 -p -P -w netlink-generic-net_dm.pcap
+$ dwdump -w drops.pcap
 ```
 
 The packets can be later imported into Wireshark. Alternatively, it is
@@ -196,7 +194,7 @@ possible to display and filter the currently dropped packets using
 run:
 
 ```
-$ tshark -i nlmon0 -Y 'eth.type==0x86dd && udp.dstport==547' -O net_dm
+$ dwdump | tshark -Y 'eth.type==0x86dd && udp.dstport==547' -O net_dm -r -
 ```
 
 It is also possible to filter on specific fields in the encapsulating
@@ -204,13 +202,13 @@ netlink packet. For example, to filter dropped packets received from a
 particular netdev, run:
 
 ```
-$ tshark -i nlmon0 -Y 'net_dm.port.netdev_index==5' -O net_dm
+$ dwdump | tshark -Y 'net_dm.port.netdev_index==5' -O net_dm -r -
 ```
 
 To filter packets that were dropped in the IPv6 stack, run:
 
 ```
-$ tshark -i nlmon0 -Y 'net_dm.symbol contains "ip6"' -O net_dm
+$ dwdump | tshark -Y 'net_dm.symbol contains "ip6"' -O net_dm -r -
 ```
 
 To list the fields exposed by the drop monitor dissector, run:
@@ -237,14 +235,6 @@ dissector, check the output of `tshark -G protocols | grep net_dm`. In
 case the dissector is included, the output should be: `Linux net_dm
 (network drop monitor) protocol    net_dm  net_dm`. To install Wireshark
 from source, please refer to the [Wireshark][16] [documentation][17].
-
-**Note:** In order for Wireshark to correctly invoke the drop monitor
-dissector, it must first learn about the mapping between the protocol's
-name (i.e., `NET_DM`) and its dynamically allocated ID. As explained
-[here][8], this mapping is discovered from parsing a particular netlink
-packet that can be triggered by invoking `genl-ctrl-list`.
-Alternatively, DropWatch can be invoked after starting the packet
-capture, as during its initialization it will resolve this mapping.
 
 Monitoring Hardware Originated Drops
 ------------------------------------
@@ -419,6 +409,7 @@ Further Resources
 4. man tshark
 5. man wireshark-filter
 6. man devlink-trap
+7. man dwdump
 
 [1]: https://www.kernel.org/doc/htmldocs/networking/API-kfree-skb.html
 [2]: https://www.kernel.org/doc/htmldocs/networking/API-consume-skb.html
@@ -426,7 +417,6 @@ Further Resources
 [4]: https://github.com/nhorman/dropwatch
 [5]: https://github.com/nhorman/dropwatch/pull/11
 [6]: https://developers.redhat.com/blog/2018/10/22/introduction-to-linux-interfaces-for-virtual-networking/#nlmon
-[8]: https://www.wireshark.org/lists/wireshark-users/201907/msg00027.html
 [9]: https://www.kernel.org/doc/html/latest/networking/devlink/devlink-trap.html
 [10]: https://prometheus.io/
 [11]: https://prometheus.io/docs/introduction/overview/
@@ -439,3 +429,4 @@ Further Resources
 [18]: https://github.com/cloudflare/ebpf_exporter
 [19]: https://github.com/Mellanox/wjh-linux/tree/master/trapagg
 [20]: https://github.com/Mellanox/wjh-linux/tree/master/trapagg#details
+[21]: https://github.com/nhorman/dropwatch/pull/17
