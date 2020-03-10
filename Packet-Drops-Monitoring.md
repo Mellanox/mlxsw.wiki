@@ -8,6 +8,7 @@
             1. [Packet Dissection Using Wireshark](#packet-dissection-using-wireshark)
 1. [Monitoring Hardware Originated Drops](#monitoring-hardware-originated-drops)
     1. [Using DropWatch](#using-dropwatch-1)
+        1. [TC action cookie](#tc-action-cookie)
     1. [Using Prometheus](#using-prometheus)
         1. [Devlink Exporter](#devlink-exporter)
         2. [eBPF Exporter](#ebpf-exporter)
@@ -36,6 +37,7 @@ software or hardware data path.
 | **5.4**        | Layer 2 drops                                              |
 | **5.5**        | Layer 3 drops and exceptions                               |
 | **5.6**        | Tunnel drops and exceptions                                |
+| **5.7**        | ACL drops                                                  |
 
 **Note:** `devlink-trap` support is available in `iproute2` version 5.4
 and onwards. Please refer to [these][14] [sections][15] for instructions
@@ -325,6 +327,51 @@ timestamp: Mon Aug 26 20:15:33 2019 461798287 nsec
 protocol: 0x8100
 length: 110
 original length: 110
+```
+
+##### TC action cookie
+
+When dropping packets using TC, one may provide a cookie value along
+with the drop action. The cookie will to be attached to the metadata of
+dropped packets.
+
+First, insert a filter with drop action with cookie:
+
+```
+$ tc qdisc add dev enp0s16np1 clsact
+$ tc filter add dev enp0s16np1 ingress protocol ip pref 10 flower skip_sw dst_ip 192.168.1.2 action drop cookie 3b45fa38c8
+                                                                                                                ^^^^^^^^^^
+```
+
+Set trap `ingress_flow_action_drop` to trap the packets to CPU:
+
+```
+$ devlink trap set pci/0000:00:10.0 trap ingress_flow_action_drop action trap
+```
+
+Then run dropwatch to see dropped packets:
+
+```
+$ dropwatch
+Initializing null lookup method
+dropwatch> set hw true
+setting hardware drops monitoring to 1
+dropwatch> set alertmode packet
+Setting alert mode
+Alert mode successfully set
+dropwatch> start
+Enabling monitoring...
+Kernel monitoring activated.
+Issue Ctrl-C to stop monitoring
+drop at: ingress_flow_action_drop (acl_drops)
+origin: hardware
+input port ifindex: 30
+input port name: enp0s16np1
+cookie: 3b45fa38c8    <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+timestamp: Fri Jan 24 17:10:53 2020 715387671 nsec
+protocol: 0x800
+length: 98
+original length: 98
 ```
 
 #### Using Prometheus

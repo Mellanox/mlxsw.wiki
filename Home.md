@@ -81,6 +81,7 @@ and benefit from the underlying hardware.
 | [5.4](5.4-Release-notes)   | Packet drops monitoring: Layer 2, CPU port's shared buffer occupancy monitoring                                            |
 | [5.5](5.5-Release-notes)   | Packet drops monitoring: Layer 3 and exceptions, Add extended ACK for EMADs, SN3800 in GA, Initial Spectrum-3 support, Initial 400G support |
 | 5.6                        | Packet drops monitoring: Tunnel and exceptions. ETS and TBF qdisc offloads. Default port priority.                         |
+| 5.7                        | Packet drops monitoring: ACL                                                                                               |
 
 Reporting Issues
 ----------------
