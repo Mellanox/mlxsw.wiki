@@ -16,16 +16,21 @@
     1. [Example](#example-1)
 5. [Leaf Qdiscs](#leaf-qdiscs)
     1. [Statistics](#statistics-1)
-6. [RED](#red)
-    1. [RED Parameters](#red-parameters)
+6. [pFIFO, bFIFO](#pfifo-bfifo)
+    1. [FIFO Parameters](#fifo-parameters)
     2. [UC and BUM Traffic Classes](#uc-and-bum-traffic-classes)
     3. [Statistics](#statistics-2)
     4. [Example](#example-2)
-7. [TBF](#tbf)
-    1. [TBF Parameters](#tbf-parameters)
+7. [RED](#red)
+    1. [RED Parameters](#red-parameters)
     2. [UC and BUM Traffic Classes](#uc-and-bum-traffic-classes-1)
     3. [Statistics](#statistics-3)
     4. [Example](#example-3)
+8. [TBF](#tbf)
+    1. [TBF Parameters](#tbf-parameters)
+    2. [UC and BUM Traffic Classes](#uc-and-bum-traffic-classes-2)
+    3. [Statistics](#statistics-4)
+    4. [Example](#example-4)
 
 Qdisc
 -----
@@ -41,6 +46,7 @@ can be found [here][2] and in the TC man page.
 | **4.16**       | PRIO qdisc as root qdisc                                    |
 | **4.17**       | RED as child of PRIO                                        |
 | **5.6**        | ETS qdisc as root, RED and TBF as children of ETS or PRIO   |
+| **5.7**        | FIFO stats offload                                          |
 
 #### Qdiscs: Brief Introduction
 
@@ -285,11 +291,10 @@ counted towards the number of dropped packets.
 
 #### TC Queue Depth
 
-Backlog values on FIFO qdiscs do not reflect HW datapath at all, and for the
-offloaded qdiscs the backlog value is composed of values of the two constituent
-TCs. To find the value for individual TCs, it is necessary to inspect the
-ethtool counter `tc_transmit_queue_tc_<TC>`. That shows number of bytes queued
-up at individual traffic classes:
+The backlog values reported on offloaded qdiscs is composed of values of the two
+constituent TCs. To find the value for individual TCs, it is necessary to
+inspect the ethtool counter `tc_transmit_queue_tc_<TC>`. That shows number of
+bytes queued up at individual traffic classes:
 
 ```
 $ ethtool -S swp1 | grep tc_transmit_queue_tc
@@ -370,14 +375,17 @@ TC itself.
 
 Additionally, each PRIO and ETS class, unless overridden, contains a FIFO qdisc
 child. Those are not shown by default in the "tc qdisc show" output, but can be
-shown by passing an `invisible` flag.
+shown by passing an `invisible` flag. Alternatively [it is possible](#example-2)
+to replace them explicitly by qdiscs with non-null handles.
 
 #### Statistics
 
 The show command will show the current configuration including statistics. For
-offloaded qdiscs the values include the traffic in the HW datapath. Note in
-particular that FIFO is currently not offloaded and therefore counters on most
-bands will not include HW datapath numbers unless they contain RED or TBF qdisc.
+offloaded qdiscs the values include the traffic in the HW datapath.
+
+**Note:** On kernels older than 5.7, FIFO is not offloaded, and therefore
+counters on the bands that do not contain another qdisc do not include HW
+datapath numbers.
 
 ```
 # tc -s qdisc show dev swp1
@@ -412,6 +420,75 @@ The reported counters are:
   number of packets always includes only the SW datapath, because the
   corresponding counters are not available on Spectrum ASICs.
 
+pFIFO, bFIFO
+------------
+
+pFIFO or bFIFO qdiscs are by default attached to newly-created qdisc classes and
+classful qdiscs. These default qdiscs have a handle of 0:0, and will only be
+shown by `tc qdisc show` when an `invisible` flag is passed. They can also be
+created explicitly with non-null handle, in which case they are normally shown.
+
+The difference between pFIFO and bFIFO is that pFIFO limits the queue length by
+number of packets, whereas bFIFO by number of bytes. From the perspective of
+`mlxsw`, these two qdisc kinds are equivalent.
+
+There are also related but distinct qdiscs, pFIFO-head_drop, and pFIFO-fast.
+These are not offloaded.
+
+`mlxsw` offloads FIFO under the following circumstances:
+
+- If it has a handle of 0:0: when it is a direct child of an offloaded PRIO or
+  ETS qdisc.
+- If it has a valid handle: when is a root qdisc, or is a child of an offloaded
+  root qdisc.
+
+When a FIFO qdisc is offloaded, its stats reflect HW datapath traffic.
+
+#### FIFO Parameters
+
+No FIFO parameters are offloaded and there are no mandatory SW-datapath
+parameters.
+
+#### UC and BUM Traffic Classes
+
+As described [above](#band-number-mapping), each ETS (and PRIO) band represents
+a pair of traffic classes.
+
+When a FIFO qdisc is offloaded, its stats reflect HW datapath traffic flowing
+through the corresponding traffic class. Both UC and BUM traffic is counted.
+
+#### Statistics
+
+The show command will show the current configuration including FIFO's
+statistics. Pass the `invisible` flag in order to see qdiscs with a null handle.
+
+```
+# tc -s q sh dev swp7 invisible
+qdisc ets 10: root refcnt 2 offloaded bands 3 strict 3 priomap 0 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+ Sent 62736398886 bytes 7793372 pkt (dropped 29552253, overlimits 0 requeues 0)
+ backlog 814464b 0p requeues 0
+qdisc pfifo 0: parent 10:3 offloaded limit 1000p
+ Sent 636 bytes 6 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+qdisc pfifo 0: parent 10:2 offloaded limit 1000p
+ Sent 10215514 bytes 1270 pkt (dropped 22780159, overlimits 0 requeues 0)
+ backlog 411264b 0p requeues 0
+qdisc pfifo 0: parent 10:1 offloaded limit 1000p
+ Sent 62726182736 bytes 7792096 pkt (dropped 6772094, overlimits 0 requeues 0)
+ backlog 403200b 0p requeues 0
+```
+
+FIFO reports all the [usual counters](#statistics-1).
+
+#### Example
+
+In the following example, FIFO at ETS band 1 is replaced with one that has a
+non-zero handle, so that it is visible with normal tc dumps:
+
+```
+# tc qdisc add dev swp1 parent 10:1 handle 101: pfifo
+```
+
 RED
 ---
 
@@ -433,7 +510,7 @@ The drops due to the RED algorithm are called early drops. They differ from tail
 drops, which are caused by shared buffer quota exhaustion.
 
 RED is meant to be configured on one of the ETS or PRIO bands, but can be set as
-root qdisc as well.
+root qdisc as well. When RED is used as a root qdisc, it enables RED on TC 0.
 
 #### RED Parameters
 
@@ -457,8 +534,6 @@ As described [above](#band-number-mapping), each ETS (and PRIO) band represents
 a pair of traffic classes. Adding RED at a band configures RED only on the UC
 TC, not on BUM one. There is currently no way to configure RED on BUM traffic
 classes.
-
-When RED is used as a root qdisc, it enables RED on TC 0.
 
 #### Statistics
 
@@ -577,9 +652,10 @@ Further Resources
 1. man tc
 2. man tc-ets
 3. man tc-prio
-4. man tc-red
-5. man tc-tbf
-6. [Traffic Control HOWTO][2]
+4. man tc-pfifo, man tc-bfifo
+5. man tc-red
+6. man tc-tbf
+7. [Traffic Control HOWTO][2]
 
 [1]: https://en.wikipedia.org/wiki/Network_traffic_control
 [2]: http://linux-ip.net/articles/Traffic-Control-HOWTO/index.html
