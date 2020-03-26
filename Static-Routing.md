@@ -183,7 +183,7 @@ ECMP Routes
 To add routes with multiple nexthops, run:
 
 ```
-$ ip route add 192.168.5.0/24 nexthop via 192.168.0.2 dev sw1p1 weight 1 nexthop via 192.168.1.1 dev sw1p1 weight 1
+$ ip route add 192.168.5.0/24 nexthop via 192.168.0.2 dev sw1p1 weight 1 nexthop via 192.168.1.1 dev sw1p2 weight 1
 ```
 
 #### IPv6 ECMP Routes
