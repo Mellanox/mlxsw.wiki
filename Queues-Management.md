@@ -46,7 +46,7 @@ can be found [here][2] and in the TC man page.
 | **4.16**       | PRIO qdisc as root qdisc                                    |
 | **4.17**       | RED as child of PRIO                                        |
 | **5.6**        | ETS qdisc as root, RED and TBF as children of ETS or PRIO   |
-| **5.7**        | FIFO stats offload                                          |
+| **5.7**        | FIFO stats offload, RED nodrop mode                         |
 
 #### Qdiscs: Brief Introduction
 
@@ -493,10 +493,20 @@ RED
 ---
 
 [RED][4] is a queuing discipline designed for congestion avoidance. It can run
-in one of two modes: in RED mode, it drops packets according to a simple linear
-probability function. In [ECN][5] mode, it uses the same probability function,
-but marks ECN-capable packets with ECN-CE (congestion encountered) tags instead
-of dropping them.
+in one of three modes:
+
+- In RED mode, the qdisc drops packets according to a simple linear probability
+  function described below.
+
+- In [ECN][5] mode, it uses the same probability function, but marks ECN-capable
+  packets with ECN-CE (congestion encountered) tags instead of dropping them.
+  Non-ECN-capable packets are still early-dropped. Unlike in RED mode, in ECN
+  mode the queue can be filled completely, and excess packets are then
+  tail-dropped.
+
+- ECN nodrop mode is like pure ECN mode, but does not drop non-ECN-capable
+  packets. ECN nodrop therefore never early-drops, but can still tail-drop
+  packets if the queue grows too large.
 
 The probability to drop or mark a packet is zero until the queue's average size
 reaches the minimum limit. From there, the probability will rise linearly until
@@ -521,6 +531,7 @@ The following parameters are offloaded:
 * `probability` - The probability to drop a packet when the average queue size
   is at maximum limit. 1.0 means 100%.
 * `ecn` - If set, puts the qdisc into ECN mode.
+* `nodrop` - If set together with `ecn`, puts the qdisc into "ECN nodrop" mode.
 
 The following parameters are not offloaded, but are mandatory for the software
 datapath qdisc:
@@ -576,6 +587,14 @@ probability will gradually rise from 0 to 10%.
 ```
 # tc qdisc add dev swp1 parent 10:1 handle 101: \
      red limit 2M avpkt 1000 probability 0.1 min 500K max 1.5M
+```
+
+The following example creates a RED qdisc with the same configuration, but puts
+it to "ecn nodrop" mode:
+
+```
+# tc qdisc add dev swp1 parent 10:1 handle 101: \
+     red ecn nodrop limit 2M avpkt 1000 probability 0.1 min 500K max 1.5M
 ```
 
 TBF
