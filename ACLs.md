@@ -1,16 +1,16 @@
 ##### Table of Contents
 1. [TC Flower](#tc-flower)
     1. [Supported Keys](#supported-keys)
-    2. [Supported Actions](#supported-actions)
-    3. [Drop Action Example Usage](#drop-action-example-usage)
-    4. [Pass Action Example Usage](#pass-action-example-usage)
-    5. [Trap Action Example Usage](#trap-action-example-usage)
-    6. [Multi-table/Multi-chain Support](#multi-tablemulti-chain-support)
-    7. [Chain Templates Support](#chain-templates-support)
-    8. [Mirred Action Example Usage](#mirred-action-example-usage)
-    9. [Shared Blocks Support](#shared-blocks-support)
-   10. [More Examples](#more-examples)
-2. [Further Resources](#further-resources)
+    1. [Supported Actions](#supported-actions)
+    1. [Drop Action Example Usage](#drop-action-example-usage)
+    1. [Pass Action Example Usage](#pass-action-example-usage)
+    1. [Trap Action Example Usage](#trap-action-example-usage)
+    1. [Multi-table/Multi-chain Support](#multi-tablemulti-chain-support)
+    1. [Chain Templates Support](#chain-templates-support)
+    1. [Mirred Action Example Usage](#mirred-action-example-usage)
+    1. [Shared Blocks Support](#shared-blocks-support)
+    1. [More Examples](#more-examples)
+1. [Further Resources](#further-resources)
 
 TC Flower
 ---------
