@@ -11,7 +11,7 @@
         1. [TC action cookie](#tc-action-cookie)
     1. [Using Prometheus](#using-prometheus)
         1. [Devlink Exporter](#devlink-exporter)
-        2. [eBPF Exporter](#ebpf-exporter)
+        1. [eBPF Exporter](#ebpf-exporter)
 1. [Further Resources](#further-resources)
 
 Introduction
