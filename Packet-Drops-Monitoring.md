@@ -7,6 +7,7 @@
         1. [Packet Alert Mode](#packet-alert-mode)
             1. [Packet Dissection Using Wireshark](#packet-dissection-using-wireshark)
 1. [Monitoring Hardware Originated Drops](#monitoring-hardware-originated-drops)
+    1. [Policing Hardware Originated Drops](#policing-hardware-originated-drops)
     1. [Using DropWatch](#using-dropwatch-1)
         1. [TC action cookie](#tc-action-cookie)
     1. [Using Prometheus](#using-prometheus)
@@ -37,7 +38,7 @@ software or hardware data path.
 | **5.4**        | Layer 2 drops                                              |
 | **5.5**        | Layer 3 drops and exceptions                               |
 | **5.6**        | Tunnel drops and exceptions                                |
-| **5.7**        | ACL drops                                                  |
+| **5.7**        | ACL drops, Packet trap policers                            |
 
 **Note:** `devlink-trap` support is available in `iproute2` version 5.4
 and onwards. Please refer to [these][14] [sections][15] for instructions
@@ -287,6 +288,79 @@ pci/0000:01:00.0:
 In turn, devlink passes the dropped packet to the `drop_monitor` kernel
 module, which will report the drop to user space in case monitoring of
 hardware drops is enabled. This is explained in the next section.
+
+#### Policing Hardware Originated Drops
+
+The ASIC is capable of handling packet rates that are several orders of
+magnitude higher compared to those that can be handled by the CPU.
+
+Therefore, in order to prevent the ASIC from overwhelming the CPU, it is
+possible to police the trapped packets to rates that can be handled by
+the CPU. This is done by binding packet trap policers to packet trap
+groups, which are used to aggregate logically related packet traps.
+
+The default binding is set by the driver during its initialization and
+can be queried using the following command:
+
+```
+$ devlink trap group show
+pci/0000:01:00.0:
+  name l2_drops generic true policer 1
+  name l3_drops generic true policer 1
+  name tunnel_drops generic true policer 1
+  name acl_drops generic true policer 1
+```
+
+To change the default binding, run:
+
+```
+$ devlink trap group set pci/0000:01:00.0 group l2_drops policer 2
+```
+
+To unbind a policer use the `nopolicer` keyword:
+
+```
+$ devlink trap group set pci/0000:01:00.0 group l2_drops nopolicer
+```
+
+In which case the above output will become:
+
+```
+$ devlink trap group show
+pci/0000:01:00.0:
+  name l2_drops generic true
+  name l3_drops generic true policer 1
+  name tunnel_drops generic true policer 1
+  name acl_drops generic true policer 1
+```
+
+To query the parameters of policer `1`, run:
+
+```
+$ devlink trap policer show pci/0000:01:00.0 policer 1
+pci/0000:01:00.0:
+  policer 1 rate 10240 burst 128
+```
+
+To set its rate to 1,000 packets per second (pps) and burst size to 256
+packets, run:
+
+```
+$ devlink trap policer set pci/0000:01:00.0 policer 1 rate 1000 burst 256
+```
+
+When trapped packets exceed the policer's rate or burst size, they are
+dropped by the policer. To query the number of packets dropped by
+policer `1`, run:
+
+```
+$ devlink -s trap policer show pci/0000:01:00.0 policer 1
+pci/0000:01:00.0:
+  policer 1 rate 1000 burst 256
+    stats:
+        rx:
+          dropped 365501
+```
 
 #### Using DropWatch
 
