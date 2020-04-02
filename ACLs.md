@@ -177,6 +177,7 @@ filter protocol ipv6 pref 2 flower chain 0 handle 0x1
         Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
         backlog 0b 0p requeues 0
         hw_stats disabled
+        used_hw_stats disabled
 ```
 
 **Note:** Even if a counter was not allocated (`hw_stats disabled`) and
@@ -186,6 +187,31 @@ valid.
 
 **Note:** The current occupancy of counters in HW can be queried
 using "devlink-resource".
+
+In case you do not pass the `hw_stats` option, the driver allocates the
+counter for you. You can see the type of the counter in use in the
+"filter show" command output line "used_hw_stats":
+
+```
+$ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw src_ip fe01::1 action drop
+$ tc -s filter show dev enp3s0np1 parent ffff:
+filter protocol ipv6 pref 2 flower chain 0
+filter protocol ipv6 pref 2 flower chain 0 handle 0x1
+  eth_type ipv6
+  src_ip fe01::1
+  skip_sw
+  in_hw in_hw_count 2
+        action order 1: gact action drop
+         random type none pass val 0
+         index 1 ref 1 bind 1 installed 2 sec used 2 sec
+        Action statistics:
+        Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
+        backlog 0b 0p requeues 0
+        used_hw_stats immediate
+```
+
+**Note:** Currently the only type of HW stats supported in `mlxsw`
+driver is "immediate".
 
 #### Multi-table/Multi-chain Support
 
