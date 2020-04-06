@@ -4,7 +4,7 @@ It then continues to describe the various quality of service (QoS) mechanisms
 supported by the ASIC and how they affect the previously described path.
 
 ##### Table of Contents
-1. [Packet's Path](#packets-path)
+1. [The Packet's Path](#the-packets-path)
 1. [Priority Assignment](#priority-assignment)
     1. [Trust PCP](#trust-pcp)
     1. [Trust DSCP](#trust-dscp)
