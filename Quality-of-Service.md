@@ -9,6 +9,7 @@ supported by the ASIC and how they affect the previously described path.
     1. [Trust PCP](#trust-pcp)
     1. [Trust DSCP](#trust-dscp)
     1. [Default Priority](#default-priority)
+    1. [ACL-Based Priority Assignment](#acl-based-priority-assignment)
     1. [Priority Update in Forwarded IPv4 Packets](#priority-update-in-forwarded-ipv4-packets)
     1. [DSCP Rewrite](#dscp-rewrite)
 1. [Data Center Bridging](#data-center-bridging)
@@ -78,6 +79,7 @@ frames](#pause-frames) sections.
 |                | Minimum shaper configured on BUM TCs |
 | **5.1**        | Spectrum-2 support |
 | **5.6**        | Setting port-default priority |
+| **5.7**        | ACL-based priority assignment, ACL-based DSCP rewrite |
 
 Priority Assignment
 -------------------
@@ -172,6 +174,31 @@ As with the DSCP APP rules, `lldptool` allows configuration of several default
 priorities. Again, `mlxsw` chooses the highest one that is configured.
 
 **Note:** The use of selector 1 is standardized in 802.1Q-2014 in Table D-9.
+
+#### ACL-Based Priority Assignment
+
+Spectrum switches allow overriding in the ACL engine the prioritization decision
+described in the previous paragraphs. The [[ACLs]] page talks about how to
+configure filters. In order to change packet priority, use the action `skbedit
+priority`:
+
+```
+# tc filter add dev swp6 ingress flower action skbedit priority 5
+```
+
+In the SW datapath, it is possible to assign arbitrary priorities and use the
+`skbedit priority` action to select a particular traffic class, but this usage
+is not offloaded. Only priorities 0-7 are currently allowed for the HW datapath.
+
+The priority override is allowed both on ingress and on egress of a netdevice.
+
+**Note:** The priority override only happens after the packet's priority group
+is resolved, and does not change this decision. Therefore when changing from a
+lossless priority to a lossy one, the now-lossy packet is still subject to flow
+control, and vice versa. When changing from one lossless priority to another,
+the flow control is performed on the wrong priority. Therefore the only
+reprioritization that works and is supported is from one lossy priority to
+another lossy priority. This is a HW limitation.
 
 #### Priority Update in Forwarded IPv4 Packets
 

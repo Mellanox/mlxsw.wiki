@@ -23,6 +23,7 @@
    1. [Mirroring Packets](#mirroring-packets)
    1. [VLAN Modify](#vlan-modify)
    1. [Chain Goto](#chain-goto)
+   1. [Priority Assignment](#priority-assignment)
 1. [Matchall Classifier](#matchall-classifier)
 1. [Filter Chains](#filter-chains)
    1. [Chain Management](#chain-management)
@@ -471,6 +472,12 @@ pipeline, where `vlan modify` is only meaningful on packets which are already
 
 This action invokes further filters at a specified chain. See [Filter
 Chains](#filter-chains) for further details.
+
+#### Priority Assignment
+
+Action `skbedit priority` is offloaded to assign priority to a packet. See
+[ACL-Based Priority Assignment](Quality-of-Service#acl-based-priority-assignment)
+for more details.
 
 Matchall Classifier
 -------------------
