@@ -24,6 +24,7 @@
    1. [VLAN Modify](#vlan-modify)
    1. [Chain Goto](#chain-goto)
    1. [Priority Assignment](#priority-assignment)
+   1. [Editing Packet Headers](#editing-packet-headers)
 1. [Matchall Classifier](#matchall-classifier)
 1. [Filter Chains](#filter-chains)
    1. [Chain Management](#chain-management)
@@ -478,6 +479,43 @@ Chains](#filter-chains) for further details.
 Action `skbedit priority` is offloaded to assign priority to a packet. See
 [ACL-Based Priority Assignment](Quality-of-Service#acl-based-priority-assignment)
 for more details.
+
+#### Editing Packet Headers
+
+The action `pedit` is offloaded to allow changing of some packet header fields.
+The following pseudocode example gives an idea of the syntax:
+
+```
+# tc filter add dev swp6 ingress prot <prot> flower skip_sw \
+     action pedit ex munge <pedit-prot> <field> set <value> retain <mask>
+```
+
+Or, if the `<mask>` should cover the whole field:
+
+```
+# tc filter add dev swp6 ingress prot <prot> flower skip_sw \
+     action pedit ex munge <pedit-prot> <field> set <value>
+```
+
+Note that for purposes of protocol matching (`<prot>` above), IPv6 is called
+`ipv6`, whereas for purposes of pedit (`<pedit-prot>` above) it is called `ip6`.
+
+The following protocols and fields are offloaded:
+
+- IPv4 and IPv6 fields `tos` resp. `traffic_class`. The supported masks are 0xff
+  (for the whole TOS / traffic class field), 0xfc (for just the DSCP subfield)
+  and 0x03 (for the ECN subfield).
+
+  The DSCP rewrite is covered on the
+  [Quality of Service](Quality-of-Service#acl-based-dscp-rewrite) page.
+
+  As an example, to remove ECN marking of an IPv4 packet without touching the
+  rest of the TOS field:
+
+  ```
+  # tc filter add dev swp6 ingress prot ip flower skip_sw \
+       action pedit ex munge ip dsfield set 0 retain 0x3
+  ```
 
 Matchall Classifier
 -------------------
