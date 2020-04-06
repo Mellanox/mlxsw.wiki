@@ -53,6 +53,7 @@ Closely related are then filters.
 | 4.15           | Action pass.                                                |
 | 4.16           | Action mirred egress mirror.                                |
 | 5.3            | Flower key indev.                                           |
+| 5.7            | Action skbedit priority, pedit TOS / traffic_class.         |
 
 #### Filters
 
