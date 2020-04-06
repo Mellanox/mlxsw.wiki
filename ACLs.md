@@ -1,300 +1,563 @@
 ##### Table of Contents
-1. [TC Flower](#tc-flower)
-    1. [Supported Keys](#supported-keys)
-    1. [Supported Actions](#supported-actions)
-    1. [Drop Action Example Usage](#drop-action-example-usage)
-    1. [Pass Action Example Usage](#pass-action-example-usage)
-    1. [Trap Action Example Usage](#trap-action-example-usage)
-    1. [Action HW Stats Types](#action-hw-stats-types)
-    1. [Multi-table/Multi-chain Support](#multi-tablemulti-chain-support)
-    1. [Chain Templates Support](#chain-templates-support)
-    1. [Mirred Action Example Usage](#mirred-action-example-usage)
-    1. [Shared Blocks Support](#shared-blocks-support)
-    1. [More Examples](#more-examples)
+1. [TC Filtering](#tc-filtering)
+   1. [Features by Version](#features-by-version)
+   1. [Filters](#filters)
+   1. [Filter Management](#filter-management)
+   1. [SW and HW Datapath](#sw-and-hw-datapath)
+   1. [Statistics](#statistics)
+   1. [Suppressing Per-Filter Statistics](#suppressing-per-filter-statistics)
+   1. [Filter Preference](#filter-preference)
+   1. [Matching on Protocol](#matching-on-protocol)
+   1. [Specifying Multiple Actions](#specifying-multiple-actions)
+1. [Flower Classifier](#flower-classifier)
+   1. [Masked Matches](#masked-matches)
+   1. [Matching on Ingress Device](#matching-on-ingress-device)
+   1. [Matching on VLAN ID](#matching-on-vlan-id)
+   1. [Matching on L3 Protocol](#matching-on-l3-protocol)
+   1. [Matching on L4 Protocol](#matching-on-l4-protocol)
+1. [Flower Actions](#flower-actions)
+   1. [Dropping Packets](#dropping-packets)
+   1. [Trapping Packets to CPU](#trapping-packets-to-cpu)
+   1. [Accepting Packets](#accepting-packets)
+   1. [Forwarding Packets](#forwarding-packets)
+   1. [Mirroring Packets](#mirroring-packets)
+   1. [VLAN Modify](#vlan-modify)
+   1. [Chain Goto](#chain-goto)
+1. [Matchall Classifier](#matchall-classifier)
+1. [Filter Chains](#filter-chains)
+   1. [Chain Management](#chain-management)
+   1. [Chain Templates](#chain-templates)
+1. [Shared Blocks](#shared-blocks)
 1. [Further Resources](#further-resources)
 
-TC Flower
----------
+TC Filtering
+------------
 
-It is possible to offload TC flower rules with a limited set of keys and
-actions to netdevs which represent `mlxsw` ports.
+The Linux TC subsystem takes care of policing, classifying, scheduling and
+shaping of forwarded traffic. The fundamental element of the TC architecture are
+qdiscs, which are in some detail discussed on [[Queues Management]] page.
+Closely related are then filters.
 
-Before configuring match rules on `enp3s0np1`, one must first create the
-queueing disciplines (qdiscs) to which the `flower` classifier is
-attached.
+#### Features by Version
 
-**Note:** Offloading is not yet supported for soft-netdevs (e.g. bridge,
-bond, VLAN) or the management port.
+| Kernel Version |                                                             |
+|:--------------:|:----------------------------------------------------------- |
+| 4.11           | Matching on protocol (ethtype).                             |
+|                | Flower keys src_mac and dsc_mac, src_ip and dst_ip (both IPv4 and IPv6), ip_proto ("tcp" and "udp"), src_port and dst_port.
+|                | Actions drop and mirred egress redirect.                    |
+| 4.12           | Flower keys vlan_prio, vlan_id. Action vlan modify.         |
+| 4.13           | Flower keys tcp_flags. Action trap.                         |
+| 4.14           | Flower keys ip_ttl, ip_tos. Action goto chain.              |
+| 4.15           | Action pass.                                                |
+| 4.16           | Action mirred egress mirror.                                |
+| 5.3            | Flower key indev.                                           |
 
-**Note:** For now, offloading is only supported for netdevs which are
-bridged or have an IPv4 address assigned.
+#### Filters
 
-In order to prepare for the addition of flower rules, either add the
-ingress qdisc or clsact qdisc to `enp3s0np1`:
+Each TC filter has two main parts: a classifier and an action. The classifier
+describes a class of packets, depending on type of filter and its individual
+configuration. The action is what happens when a packet falls into the class
+described by the classifier, again depending on individual configuration.
 
-```
-$ tc qdisc add dev enp3s0np1 ingress
-```
+When attached to a general classful qdisc, one possible action is to select a
+certain qdisc class to enqueue the packet to (the `class_id` action). However
+mlxsw does not offload this action currently.
 
-Or:
+Besides the `class_id` action, there is a broad range of programmed and control
+actions, some of which mlxsw may be able to offload. A qdisc specifically meant
+for attaching and evaluating filters is `clsact`.
 
-```
-$ tc qdisc add dev enp3s0np1 clsact
-```
+When added, the `clsact` qdisc allows attaching filters to egress and ingress of
+a netdevice. The ingress filters are run just after the packet ingresses the
+host. The egress filters run just before the packet is handed to the root qdisc
+of the egress device.
 
-The benefit of clsact qdisc is that it can be used for insertion of not
-only ingress rules, but also egress rules.
+mlxsw will offload filters if:
 
-The rest of the examples here use the ingress qdisc. To see more
-examples using clsact qdisc, please see the [More
-Examples](#more-examples) section.
+- The netdevice corresponds to a front panel port.
 
-#### Supported Keys
+  That does NOT include uppers of a front-panel port netdevice, such as bridges,
+  VLAN soft devices and others, only the front-panel port netdevices themselves.
 
-* indev [5.3]
-* protocol (ethertype) [4.11]
-* src_mac [4.11]
-* dst_mac [4.11]
-* src_ip (both IPv4 and IPv6) [4.11]
-* dst_ip (both IPv4 and IPv6) [4.11]
-* ip_proto ("tcp" and "udp") [4.11]
-* src_port [4.11]
-* dst_port [4.11]
-* vlan_prio [4.12]
-* vlan_id (ingress direction) [4.12]
-* tcp_flags [4.13]
-* ip_ttl [4.14]
-* ip_tos [4.14]
+- The qdisc that the filter is added to is a `clsact` qdisc.
 
-**Note:** Packets arriving without 802.1q TCI, or ones which are only
-priority-tagged, are assigned a bridge PVID by the hardware. Thus, a
-flower match on a vlan_id of PVID will match untagged packets as well.
+#### Filter Management
 
-**Note:** ip_proto match for IPv6 is not supported for following
-next header values: routing, fragment, destination, authentication,
-esp, mobility, hop_by_hop, host_identity_protocol, shim6. This is due
-to HW parser architecture.
-
-#### Supported Actions
-
-* drop [4.11]
-* mirred egress redirect (forward) [4.11]
-* mirred egress mirror [4.16]
-* vlan modify [4.12]
-* trap [4.13]
-* goto chain [4.14]
-* pass [4.15]
-
-**Note:** Packets which arrive without 802.1q TCI, or which are only
-priority-tagged, are assigned a bridge PVID by the hardware. Thus, a
-"vlan modify" to a non-PVID tag apparently pushes a VLAN tag on such
-packet, and likewise "vlan modify" to a PVID tag pops it. That is unlike
-the software pipeline, where "vlan modify" is only meaningful on packets
-which are already 802.1q-tagged.
-
-#### Drop Action Example Usage
+The following example first adds the `clsact` qdisc and then attaches at the
+ingress of a netdevice a filter that drops all packets:
 
 ```
-$ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw src_ip fe01::1 action drop
+# tc qdisc add dev swp6 clsact
+# tc filter add dev swp6 ingress flower action drop
 ```
 
-This would add a rule with priority `2` matching every IPv6 packet with the source
-address `fe01::1`. The selected action is `drop`. Note the parameter `skip_sw`
-which instructs TC to skip the insertion of the rule to the kernel's datapath.
-If this keyword is omitted, the rule is inserted in both the kernel and HW.
+The `flower` keyword introduces the classifier. This example uses the flower
+classifier, which allows matching on packet headers using symbolic names. In
+this example the classifier did not get any arguments and will match on all
+packets.
 
-To see a list of inserted rules, run:
+The `action` keyword specifies the action that should take place on matched
+packets. `drop` means that the packet should be removed from the forwarding
+path.
+
+To see the list of inserted filters, run one of these two commands, depending on
+which direction you are interested in:
 
 ```
-$ tc filter show dev enp3s0np1 root
+# tc filter show dev swp6 ingress
+# tc filter show dev swp6 egress
 ```
+
+E.g.:
+
+```
+# tc filter show dev swp6 ingress
+filter protocol all pref 49152 flower chain 0
+filter protocol all pref 49152 flower chain 0 handle 0x1
+  in_hw in_hw_count 2
+        action order 1: gact action drop
+         random type none pass val 0
+         index 1 ref 1 bind 1 installed 10 sec used 0 sec
+        used_hw_stats immediate
+```
+
+The example output shows a number of attributes of the filter that are assigned
+implicitly. The following sections will go through the interesting ones and
+discuss them.
+
+A filter can be deleted using a `delete` command:
+
+```
+# tc filter del dev swp6 ingress pref 49152
+```
+
+#### SW and HW Datapath
+
+When a filter is offloaded, an `in_hw` flag is shown in the dump (like in the
+example above). Offloaded filters have effect on packets that are both in the HW
+datapath as well as the SW datapath. If it is desirable that the filter exists
+only in the HW, or only in the SW datapath, the classifier should be passed
+either a `skip_sw` or `skip_hw` flag.
+
+E.g. to insert a HW datapath-only filter:
+
+```
+# tc filter add dev swp6 ingress flower skip_sw action drop
+```
+
+Adding a SW datapath-only filter may make sense for classifiers or actions that
+are not supported by the device. See [trapping](#trapping-packets-to-cpu) for
+the details about how to get packets to the SW datapath.
+
+#### Statistics
 
 In order to observe statistics related to packets, bytes transmitted, or
-last time used, which are maintained on a per rule basis, add the `-s` flag:
+last time used, which are maintained on a per filter basis, add the `-s` flag
+to the `filter show` command:
 
 ```
-$ tc -s filter show dev enp3s0np1 root
-```
-
-#### Pass Action Example Usage
-
-```
-$ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw src_ip fe01::1 action pass
-```
-
-This adds a rule with priority `2` matching every IPv6 packet with the source
-address `fe01::1`. The selected action is `pass`. The result is that matching
-packets are accepted and processing of further filters is avoided.
-
-#### Trap Action Example Usage
-
-```
-$ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw src_ip fe01::1 action trap
-```
-
-This adds a rule with priority `2` matching every IPv6 packet with the source
-address `fe01::1`. The selected action is `trap`.
-
-This rule insertion instructs the hardware to send matched packets to
-the kernel which may then perform further analysis on them. They appear
-as if they come from device `enp3s0np1`.
-
-**Note:** The trapped packet is removed from the hardware forwarding path.
-
-#### Action HW Stats Types
-
-When offloading a TC filter (rule), the driver allocates a counter that
-counts the number of packets and bytes that hit the filter. The value of
-the counter is then displayed when dumping the statistics of all the
-actions attached to the filter. Therefore, if multiple actions are
-attached to the same rule, they will have identical packets and bytes
-statistics.
-
-The number of counters is limited and potentially lower than the number
-of possible TC filters that can be programmed to the device. It is
-possible to disable the allocation of the hardware counters using
-`hw_stats` action command line option during filter addition:
-
-```
-$ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw src_ip fe01::1 action drop hw_stats disabled
-```
-
-The `hw_stats` configuration is then shown in the output
-of "filter show" command:
-
-```
-$ tc -s filter show dev enp3s0np1 parent ffff:
-filter protocol ipv6 pref 2 flower chain 0
-filter protocol ipv6 pref 2 flower chain 0 handle 0x1
-  eth_type ipv6
-  src_ip fe01::1
-  skip_sw
+# tc -s filter show dev swp6 ingress
+filter protocol all pref 49152 flower chain 0
+filter protocol all pref 49152 flower chain 0 handle 0x1
   in_hw in_hw_count 2
         action order 1: gact action drop
          random type none pass val 0
-         index 1 ref 1 bind 1 installed 7 sec used 2 sec
+         index 1 ref 1 bind 1 installed 15 sec used 1 sec
         Action statistics:
-        Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
-        backlog 0b 0p requeues 0
-        hw_stats disabled
-        used_hw_stats disabled
-```
-
-**Note:** Even if a counter was not allocated (`hw_stats disabled`) and
-packets and bytes are not accounted for (zeroes), the duration since the
-action was used for the last time (2 secs in the example) is still
-valid.
-
-**Note:** The current occupancy of counters in HW can be queried
-using "devlink-resource".
-
-In case you do not pass the `hw_stats` option, the driver allocates the
-counter for you. You can see the type of the counter in use in the
-"filter show" command output line "used_hw_stats":
-
-```
-$ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw src_ip fe01::1 action drop
-$ tc -s filter show dev enp3s0np1 parent ffff:
-filter protocol ipv6 pref 2 flower chain 0
-filter protocol ipv6 pref 2 flower chain 0 handle 0x1
-  eth_type ipv6
-  src_ip fe01::1
-  skip_sw
-  in_hw in_hw_count 2
-        action order 1: gact action drop
-         random type none pass val 0
-         index 1 ref 1 bind 1 installed 2 sec used 2 sec
-        Action statistics:
-        Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
+        Sent 1456 bytes 18 pkt (dropped 18, overlimits 0 requeues 0)
+        Sent software 0 bytes 0 pkt
+        Sent hardware 1456 bytes 18 pkt
         backlog 0b 0p requeues 0
         used_hw_stats immediate
 ```
 
-**Note:** Currently the only type of HW stats supported in `mlxsw`
-driver is "immediate".
+The individual statistics shown are:
 
-#### Multi-table/Multi-chain Support
+- `installed` -- How long ago was the filter installed.
+- `used` -- How long ago has the filter last matched.
+- `sent software` -- Number of bytes and packets matched in SW datapath.
+- `sent hardware` -- Likewise for the HW datapath.
+- `used_hw_stats` -- Shows what type of statistics are used for this action. By
+  default this is `immediate`, in which case the statistics are always up to
+  date. It can be [disabled](#suppressing-per-filter-statistics) instead.
 
-TC rules (filters) are put together into chains by order of priority (pref).
-Each chain can be looked at as a table of rules.
+Technically, statistics are reported per-action, not per-filter. In offloaded
+filters, mlxsw by default allocates one counter for the whole filter. Therefore,
+if multiple actions are attached to the same filter, they will have identical
+packets and bytes statistics.
 
-To insert a rule into a specific chain, one has to use the `chain` parameter:
+#### Suppressing Per-Filter Statistics
 
-```
-$ tc filter add dev enp3s0np1 parent ffff: protocol ip chain 100 pref 10 flower skip_sw dst_ip 192.168.101.1 action drop
-```
-
-In this example, we added the rule into `chain 100`. If the chain parameter
-is omitted, the default chain 0 is assumed. Chain 0 is also the chain which
-is always processed first. If we want other chains to be processed, we have
-to use the action `goto chain`:
-
-```
-$ tc filter add dev enp3s0np1 parent ffff: protocol ip pref 10 flower skip_sw dst_ip 192.168.101.1 action goto chain 100
-```
-
-If a chain does not exist before a filter is added, it is implicitly
-created. Similarly, after the last filter is removed, implicitly created
-chains are destroyed. It is possible to explicitly create and destroy
-chains.
-
-To create `chain 11`, run the following command:
+The number of counters is limited and potentially lower than the number
+of possible TC filters that can be programmed to the device. It is
+possible to disable the allocation of the hardware counters using
+`hw_stats` action command line option during filter addition.
 
 ```
-$ tc chain add dev enp3s0np1 ingress chain 11
+# tc filter add dev swp6 ingress flower skip_sw \
+     action drop hw_stats disabled
 ```
+
+Disablement of per-flow counter only impacts the `bytes` and `packets` counters.
+When disabled, they always report zeroes. The `installed` and `used` times are
+still valid.
+
+The default action when the `hw_stats` directive is not used, is to allocate an
+immediate counter. A way to request this behavior explicitly is to pass an
+`immediate` type:
+
+```
+# tc filter add dev swp6 ingress flower skip_sw \
+     action drop hw_stats immediate
+```
+
+The current occupancy of counters in HW can be queried using "devlink-resource":
+
+```
+# devlink resource show $(devlink dev) | grep 'name flow'
+      name flow size 24576 occ 12 unit entry dpipe_tables none
+# tc filter add dev swp7 egress flower action trap
+# devlink resource show $(devlink dev) | grep 'name flow'
+      name flow size 24576 occ 14 unit entry dpipe_tables none
+```
+
+#### Filter Preference
+
+Preference is the filter attribute that determines the order in which the
+filters are evaluated. Filters with lower preference are evaluated before
+filters with higher preference. If preference is not specified on the command
+line, the kernel assigns one, starting at 49152 and decreasing by one for each
+filter inserted without explicitly specified preference. To specify the
+preference, use the `pref` option:
+
+```
+# tc filter add dev swp6 ingress pref 123 prot ipv6 flower action drop
+```
+
+When several filters have the same preference, they are evaluated in the order
+of their addition.
+
+#### Matching on Protocol
+
+Unless otherwise specified, the added filters match on packets regardless of
+their [EtherType][2]. To match on packets with a specific EtherType, the filter
+needs to be added to the filter tree dedicated to that protocol, through a
+`prot` argument. E.g. to drop only IPv6 packets:
+
+```
+# tc filter add dev swp6 ingress prot ipv6 flower action drop
+```
+
+These protocol-specific filter trees exist independent of each other. Since
+flower does not have a way of matching on EtherType, there is no way to match
+on a packet from one protocol, and only if that match fails, proceed to a match
+on another protocol.
+
+A protocol selector `all` can be used to explicitly select matching on packets
+regardless of their EtherType:
+
+```
+# tc filter add dev swp6 ingress prot all flower action drop
+```
+
+**Note:** In the SW datapath, the indicated protocol matches on the outermost
+EtherType. If the packet is VLAN tagged, the protocol value needs to be
+`802.1q`, not `ip`, even if IP is what is inside the VLAN tag. Matching on the
+inner IP is then done through `flower vlan_ethtype` key. This is unlike the HW
+datapath, where both `protocol ip` and `protocol 802.1q` would match.
+
+#### Specifying Multiple Actions
+
+One filter can perform several actions on the matched packets. Formally, there
+is a `pipe` control action to connect the actions together, but practically just
+listing the actions one after another is all that needs to be done. For example,
+to change VLAN and redirect the packet, one would do:
+
+```
+# tc filter add dev swp6 ingress flower     \
+     action vlan modify id 85               \
+     action mirred egress redirect dev swp8
+```
+
+Flower Classifier
+-----------------
+
+Flower is the major filter that mlxsw is capable of offloading, as long as the
+keys used for matching are supported. The list of supported keys is as follows:
+
+- [`indev`](#matching-on-ingress-device) -- Match on the port that the packet
+  ingressed through.
+- `src_mac`, `dst_mac` -- Match on the MAC address.
+- `vlan_ethtype`, `vlan_prio`, [`vlan_id`](#matching-on-vlan-id) -- Match on
+  802.1Q header.
+- [`src_ip`, `dst_ip`](#matching-on-l3-protocol) -- Match on source resp.
+  destination IPv4 or IPv6 address.
+- [`ip_ttl`](#matching-on-l3-protocol) -- Match on IPv4 TTL or IPv6 hop limit.
+- [`ip_tos`](#matching-on-l3-protocol) -- Match on IPv4 TOS or IPv6 traffic
+  class.
+- [`ip_proto`](#matching-on-l4-protocol) -- Match on L4 protocol or IPv6 next
+  header.
+- [`src_port`, `dst_port`](#matching-on-l4-protocol) -- Match on TCP or UDP
+  ports.
+- [`tcp_flags`](#matching-on-l4-protocol)
+
+#### Masked Matches
+
+The flower classifier allows matching on just part of the selected field. For
+example, to match just the DSCP part of the TOS field:
+
+```
+# tc filter add dev swp6 ingress prot ip \
+     flower ip_tos $((dscp << 2))/0xfc   \
+     action drop
+```
+
+For the IP addresses, flower supports the usual address/length notation:
+
+```
+# tc filter add dev swp6 ingress prot ip \
+     flower src_ip 192.0.2.16/28 \
+     action drop
+```
+
+#### Matching on Ingress Device
+
+The key `indev` matches packets that entered the switch through the indicated
+netdevice. A filter is not offloaded unless the netdevice corresponds to a front
+panel port.
+
+```
+# tc filter add dev swp7 egress flower indev swp6 action drop
+```
+
+#### Matching on VLAN ID
+
+The flower key `vlan_id` matches on the VID in the 802.1q header:
+
+```
+# tc filter add dev swp1 ingress protocol 802.1q \
+     flower vlan_id 95 skip_sw action drop
+```
+
+**Note:** Packets arriving without 802.1q TCI, or ones which are only
+priority-tagged, are assigned a bridge PVID by the hardware. Thus, a flower
+match on a VID equal to PVID will match untagged packets as well.
+
+#### Matching on L3 Protocol
+
+The keys `src_ip` and `dst_ip` are used for matching on source resp. destination
+address. Both IPv4 and IPv6 addresses are supported. The exact version depends
+on the matched EtherType, which can be done either by [matching on
+protocol](#matching-on-protocol), or by using `vlan_ethtype` flower key.
+
+For example:
+
+```
+# tc filter add dev swp1 ingress protocol 802.1q pref 10   \
+     flower skip_sw vlan_ethtype ipv4 dst_ip 192.0.2.16/28 \
+     action drop
+# tc filter add dev swp1 ingress protocol ipv6 pref 10     \
+     flower skip_sw dst_ip fe01::3                         \
+     action drop
+```
+
+The same holds for other L3 headers. For example `ip_ttl` is not available
+unless the protocol is IP or IPv6, and `ip_tos` with IPv6 really matches on
+traffic class.
+
+Note that matching partial IP addresses is possible using the usual mask/length
+notation. See [above](#masked-matches) for more details.
+
+#### Matching on L4 Protocol
+
+The key `ip_proto` allows matching on the IPv4 L4 protocol and IPv6 next header.
+It also enables further matching on L4-specific keys. E.g. matching on the keys
+`src_port` and `dst_port` is not allowed unless there is also a match on
+`ip_proto tcp` or `udp`. For example:
+
+```
+# tc filter add dev swp1 ingress protocol ipv6 pref 10 \
+     flower skip_sw ip_proto tcp dst_port 3333         \
+     action drop
+```
+
+Note that matching on `ip_proto` itself is not possible until the packet is
+otherwise matched as IPv4 or IPv6, either through [matching on
+protocol](#matching-on-protocol), or by using `vlan_ethtype` flower key.
+
+**Note:** `ip_proto` match for IPv6 is not supported for following next header
+values: routing, fragment, destination, authentication, esp, mobility,
+hop_by_hop, host_identity_protocol, shim6. This is due to HW parser
+architecture.
+
+Flower Actions
+--------------
+
+mlxsw can offload flower classifier with a number of actions.
+
+#### Dropping Packets
+
+The action `drop` causes matched packets to be removed from the pipeline.
+
+#### Trapping Packets to CPU
+
+The action `trap` removes matched packets from the HW pipeline and moves them to
+the CPU, where the normal Linux SW datapath takes over. Such packets can be
+observed through e.g. tcpdump or wireshark, unlike the normal HW-datapath
+packets.
+
+Note that in the SW datapath, the `trap` action drops the packet. Thus the
+action likely does not make sense unless specified as
+[`skip_sw`](#sw-and-hw-datapath).
+
+The trapped packets will appear to ingress through the netdevice that
+corresponds to the front panel port through which the packet entered the switch.
+I.e. even if the trap is on egress, the packet will appear on ingress again.
+
+In the following example, UDP/IP packets with destination port of 1234 are
+trapped to slow path for further processing by SW-only U32 classifier:
+
+```
+# tc filter add dev swp1 ingress prot ip       \
+     flower skip_sw ip_proto udp dst_port 1234 \
+     action trap
+# tc filter add dev swp1 ingress prot ip       \
+     u32 skip_hw ...
+```
+
+#### Accepting Packets
+
+The action `pass` accepts matched packets for further HW pipeline forwarding.
+Processing of more filters is thus avoided.
+
+#### Forwarding Packets
+
+The `mirred egress redirect` action serves to redirect a packet to the egress of
+a specified port. This action is not offloaded unless the following holds:
+
+- The filter is attached to the ingress of a netdevice.
+- The destination netdevice corresponds to a front panel port.
+
+In the following example, packets that arrive to swp1 are forwarded to swp2:
+
+```
+# tc filter add dev swp1 ingress flower \
+     action mirred egress redirect dev swp2
+```
+
+#### Mirroring Packets
+
+The `mirred egress mirror` action causes packets to be copied to the egress of a
+specified port. The [[Port Mirroring]] page discusses the mirred offload in more
+detail.
+
+#### VLAN Modify
+
+The action `vlan modify` allows changing of the VLAN ID:
+
+```
+# tc filter add dev swp1 parent ingress \
+     flower action vlan modify id 85
+```
+
+**Note:** Packets which arrive without 802.1q TCI, or which are only
+priority-tagged, are assigned a bridge PVID by the hardware. Thus, a `vlan
+modify` to a non-PVID tag apparently pushes a VLAN tag on such packet, and
+likewise `vlan modify` to a PVID tag pops it. That is unlike the software
+pipeline, where `vlan modify` is only meaningful on packets which are already
+802.1q-tagged.
+
+#### Chain Goto
+
+This action invokes further filters at a specified chain. See [Filter
+Chains](#filter-chains) for further details.
+
+Matchall Classifier
+-------------------
+
+The matchall classifier simply matches all packets. It is offloaded only in a
+few specific cases:
+
+- No protocol matching is allowed.
+- Only `sample` and `mirred egress mirror` actions are supported.
+
+The [[Port Mirroring]] page discusses the mirred offload.
+
+Filter Chains
+-------------
+
+TC filters are put together into chains by order of priority (pref). Each chain
+can be looked at as a table of classifier-action rules.
+
+To insert a filter into a specific chain, one has to use the `chain` parameter:
+
+```
+# tc filter add dev swp1 ingress chain 100 flower action drop
+```
+
+In this example, we added a filter into `chain 100`. If the chain parameter is
+omitted, the default chain 0 is assumed. Chain 0 is also the chain which is
+always processed first. If other chains should be processed, the action `goto
+chain` needs to be invoked.
+
+```
+# tc filter add dev swp1 ingress protocol ip \
+     flower skip_sw dst_ip 192.168.101.1     \
+     action goto chain 100
+```
+
+#### Chain Management
+
+If a chain does not exist before a filter is added, it is implicitly created.
+Similarly, after the last filter is removed, implicitly created chains are
+destroyed. It is also possible to explicitly create and destroy chains:
+
+```
+# tc chain add dev swp1 ingress chain 11
+# tc chain del dev swp1 ingress chain 11
+```
+
+If a chain contains filters when it is deleted, they are deleted as well. The
+delete command can be used for both implicitly and explicitly created chains.
 
 To list existing chains, run:
 
 ```
-$ tc chain show dev enp3s0np1 ingress
+# tc chain show dev swp1 ingress
 chain parent ffff: chain 11
 ```
 
-To destroy `chain 11`, run:
+**Note:** There is a limit of 255 goto jumps that can be processed by the HW in
+a single packet processing. If more goto jumps are configured, the packet gets
+dropped.
+
+#### Chain Templates
+
+As a chain is created (whether the implicit chain 0 or any other), mlxsw needs
+to guess which keys the user will want to match on in the filters that will be
+on this chain. If the guess proves to be too narrow, insertion of certain
+filters might fail, depending on the order in which they are added. If the guess
+proves to be too broad, some TCAM space will be wasted, which impacts the number
+of filters that can be offloaded.
+
+The user often knows in advance, what keys they will want to use on a given
+chain. For example, they may only need matching on a destination IP address.
+
+Chain templates allow the user to specify the shape that filters on this chain
+are going to have. mlxsw can then leverage this knowledge to configure the HW
+optimally to support the requested matching keys.
+
+The template is configured during explicit chain creation, like this:
 
 ```
-$ tc chain del dev enp3s0np1 ingress chain 11
-```
-
-**Note:** The above command will will delete both implicitly and
-explicitly created chains along with any existing filters.
-
-**Note:** There is a limitation of 255 goto jumps that could be
-processed by HW in a single packet processing. If more goto jumps
-are configured, the packet gets dropped.
-
-**Note:** Be careful not to create loops with goto jumps.
-
-#### Chain Templates Support
-
-For filter insertions to chains, the `mlxsw` driver needs to hold a
-magic ball. With the first inserted rule into hardware it needs to guess
-all the fields that are going to be used for the matching in the chain.
-If later on this guess proves to be wrong and user adds a filter with
-different fields to match, there is a problem. `mlxsw` resolves it now
-with couple of predefined patterns. Those try to cover as many match
-fields as possible. This approach is far from optimal, both
-performance-wise and scale-wise. Also, the insertion of certain filters
-might fail, depending on the insertion order.
-
-Most of the time, when user inserts filters in chain, he knows how the
-filters are going to look like in advance - what type and option will
-they have. For example, it is possible that the user knows that only
-filters of type flower matching on destination IP are required. The user
-can specify a template that would cover all the filters which are going
-to be inserted in the chain.
-
-The template is passed along during the chain creation like this:
-
-```
-$ tc chain add dev enp3s0np1 ingress proto ip chain 11 flower dst_ip 0.0.0.0/16
+# tc chain add dev swp1 ingress proto ip chain 11 \
+     flower dst_ip 0.0.0.0/16
 ```
 
 The template is then shown when listing chains:
 
 ```
-$ tc chain show dev enp3s0np1 ingress
+# tc chain show dev swp1 ingress
 chain parent ffff: flower chain 11
   eth_type ipv4
   dst_ip 0.0.0.0/16
@@ -303,111 +566,86 @@ chain parent ffff: flower chain 11
 Addition of filters that fit the template will be successful:
 
 ```
-$ tc filter add dev enp3s0np1 ingress proto ip chain 11 flower dst_ip 10.0.0.1/8 action drop
+# tc filter add dev swp1 ingress proto ip chain 11 \
+     flower dst_ip 10.0.0.0/8                      \
+     action drop
 ```
 
 Addition of filters that do not fit the template will fail:
 
 ```
-$ tc filter add dev enp3s0np1 ingress proto ip chain 11 flower dst_ip 10.0.0.1/24 action drop
+# tc filter add dev swp1 ingress proto ip chain 11 \
+     flower dst_ip 10.0.0.0/24                     \
+     action drop
 Error: cls_flower: Mask does not fit the template.
 We have an error talking to the kernel, -1
 ```
 
-#### Mirred Action Example Usage
+Shared Blocks
+-------------
+
+By default, each qdisc has its own group of chains. This group of chains is
+called a block. Therefore two `clsact` qdiscs, each on a different device, will
+each have their own suite of filter chains, even if the filters themselves are
+otherwise exactly same. mlxsw currently does not attempt to deduplicate such
+cases automatically. So not only is such a setup harder to configure, it also
+wastes more TCAM resources, which may limit the scale of the solution.
+
+Block sharing is a way to resolve the above issues. When creating a qdisc, it is
+possible to request a particular block that should be used for the ingress and
+egress chains:
 
 ```
-$ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 2 flower skip_sw src_ip fe01::1 action mirred egress (mirror|redirect) dev enp3s0np2
+# tc qdisc add dev swp1 ingress_block 22 egress_block 23 clsact
+# tc qdisc add dev swp2 ingress_block 22 egress_block 23 clsact
 ```
 
-This adds a rule with priority `2` matching every IPv6 packet with the source
-address `fe01::1`. The selected action is `mirred`.
-
-This rule insertion instructs the hardware to redirect/mirror matched packet
-to the specified interface, enp3s0np2 in the example.
-
-#### Shared Blocks Support
-
-By default, each qdisc has its own group of chains (each contains filters).
-This group of chains is called `block`. For example for `ingress`
-qdisc the mapping between netdev:qdisc:block is 1:1:1.
-
-But consider a case when you have 2 netdevices, you create ingress qdisc
-on both. Now if you want to add identical set of filter rules to both,
-you need to add them twice. One for each netdev:qdisc:block. That is
-of course doable, but when the filters are offloaded to TCAM with limited
-number of entries, the duplications may become a scale issue. Sharing of
-blocks aims to resolve that.
-
-In order to ask kernel to share blocks, one has to indicate so during qdisc
-creation:
-
-```
-$ tc qdisc add dev enp3s0np1 ingress_block 22 ingress
-$ tc qdisc add dev enp3s0np2 ingress_block 22 ingress
-```
-
-These two commands added ingress qdiscs to both netdevices. Note the
-`ingress_block` option that indicates that both qdiscs should share the same
-block identified by index `22`. It is up to the user to choose the
-block index.
+These two commands added `clsact` qdiscs to two netdevices. The `ingress_block`
+and `egress_block` options indicate which shared block should be used in the
+respective direction. Since both qdiscs use the same numbers, the qdiscs end up
+using identical filter sets. The numbers are arbitrary and it is up to the user
+to keep track of which number corresponds to which block.
 
 If you list the existing qdiscs, you see the block sharing info in the output:
 
 ```
-$ tc qdisc
-qdisc ingress ffff: dev enp3s0np1 parent ffff:fff1 ingress_block 22
-qdisc ingress ffff: dev enp3s0np2 parent ffff:fff1 ingress_block 22
+# tc q sh dev swp1
+qdisc clsact ffff: parent ffff:fff1 ingress_block 22 egress_block 23
+# tc q sh dev swp2
+qdisc clsact ffff: parent ffff:fff1 ingress_block 22 egress_block 23
 ```
 
 To make it more visual, the situation looks like this:
 
 ```
-   enp3s0np1 ingress qdisc            enp3s0np2 ingress qdisc
-              |                                  |
-              |                                  |
-              +---------->  block 22  <----------+
+       swp1 clsact qdisc            swp2 clsact qdisc
+            (ing)(egr)                   (egr)(ing)
+              |    |                       |    |
+              |    +----->  block 23 <-----+    |
+              |               + chain 0         |
+              |                 + flower        |
+              |                 + ...           |
+              |                                 |
+              +---------->  block 22  <---------+
+                              + chain 0
+                              + ...
 ```
 
-There is no limitation in number of qdiscs that can share the same block.
+There is no limitation to number of qdiscs that can share the same block.
 
 Once the qdisc block is shared, it is no longer possible to manipulate
 the filters using the qdisc handle. One has to rather use the block
 index as a handle:
 
 ```
-$ tc filter add block 22 protocol ip pref 25 flower dst_ip 192.168.0.0/16 action drop
+# tc filter add block 22 flower action drop
 ```
 
-Aside of the `ingress` qdisc, the block sharing is also supported for `clsact`
-qdisc. For that, user can decide to share ingress and egress block:
+In order to implement device-specific filters in shared blocks, the
+[`indev`](#matching-on-ingress-device) flower key may be useful:
 
 ```
-$ tc qdisc add dev enp3s0np3 ingress_block 23 egress_block 24 clsact
-```
-
-#### More Examples
-
-```
-$ tc filter add dev enp3s0np1 parent ffff: protocol ip pref 20 flower skip_sw dst_mac f4:52:14:10:df:92 action mirred egress redirect dev enp3s0np19
-$ tc filter add dev enp3s0np1 parent ffff: protocol ipv6 pref 10 flower skip_sw dst_ip fe01::3 ip_proto tcp dst_port 3333 action drop
-$ tc filter add dev enp3s0np1 parent ffff: protocol 802.1q flower vlan_id 95 skip_sw action drop
-$ tc filter add dev enp3s0np1 parent ffff: protocol all flower action vlan modify id 85
-```
-
-Using clsact qdisc:
-
-```
-$ tc filter add dev enp3s0np1 ingress protocol ip pref 10 flower skip_sw dst_ip 192.168.101.1 action trap
-$ tc filter add dev enp3s0np1 egress protocol ip pref 10 flower skip_sw dst_ip 192.168.101.3 action drop
-```
-
-Matching on ingress device in shared block scenario:
-
-```
-$ tc qdisc add dev enp3s0np1 ingress_block 22 clsact
-$ tc qdisc add dev enp3s0np2 ingress_block 22 clsact
-$ tc filter add block 22 protocol ip pref 1 flower skip_sw indev enp3s0np1 action drop
+# tc filter add block 22 flower indev swp1 action drop
 ```
 
 Further Resources
@@ -415,8 +653,11 @@ Further Resources
 
 1. man tc
 2. man tc-flower
-3. [QoS in Linux with TC and Filters][1] by Phil Sutter (part of `iproute`
+3. man tc-actions
+4. [QoS in Linux with TC and Filters][1] by Phil Sutter (part of `iproute`
 documentation)
-4. man tc-actions
+5. [Linux Traffic Control Classifier-Action Subsystem Architecture][3]
 
 [1]: https://github.com/Mellanox/mlxsw/wiki/tc-filters.pdf
+[2]: https://en.wikipedia.org/wiki/EtherType
+[3]: https://people.netfilter.org/pablo/netdev0.1/papers/Linux-Traffic-Control-Classifier-Action-Subsystem-Architecture.pdf
