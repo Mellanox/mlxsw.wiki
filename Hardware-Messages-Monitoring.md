@@ -1,71 +1,112 @@
-The driver communicates with the device using Ethernet packets called [Ethernet
-Management Datagrams (EMADs)][1]. As of Linux 4.8, it has become possible to
-monitor all messages sent between the driver and the device using a kernel
-tracepoint called `devlink:devlink_hwmsg`.
+The driver communicates with the device using Ethernet packets called
+[Ethernet Management Datagrams (EMADs)][1]. As of Linux 4.8, it has
+become possible to monitor all messages sent between the driver and the
+device using a kernel tracepoint called `devlink:devlink_hwmsg`.
 
-Using a simple Python script called `devlink-hwmsg.py` it is possible to hook on
-the tracepoint and convert the generated events into a PCAP file. The script may
-be found in the following repository:
+For debugging, EMADs can be recorded to a PCAP file and dissected using
+Wireshark.
 
-```
-switch$ git clone https://github.com/jpirko/hwmsg_tracing.git
-```
+This page describes how to record the packets and dissect them.
 
-For an easier view, Wireshark may be used:
+##### Table of Contents
+1. [Record EMADs](#record-emads)
+1. [Dissect EMADs](#dissect-emads)
+	1. [Windows Guide](#windows-guide)
+	1. [Linux Guide](#linux-guide)
+1. [Filter EMADs](#Filter-emads)
 
-```
-laptop$ ssh switch sudo ~/hwmsg_tracing/devlink-hwmsg.py | wireshark -k -i -
-```
+Record EMADs
+------------
 
-If `devlink-hwmsg.py` complains about a missing `tracepoint` object, then
-make sure to update the `python-perf` package to at least version 4.8. An
-adequate version is currently available via [Koji][2]:
+Using `devlink-hwmsg.py` it is possible to hook on the
+`devlink:devlink_hwmsg` tracepoint and record events into a PCAP file.
 
-```
-switch$ dnf install https://kojipkgs.fedoraproject.org//packages/kernel/4.8.0/0.rc7.git4.1.fc25/x86_64/python-perf-4.8.0-0.rc7.git4.1.fc25.x86_64.rpm -y
-```
+Hardware message packets contain data in a custom TLV-based format. The
+tool `bwz.py` can be used to filter the data based on values inside
+individual TLV fields, and to slice the data (i.e., omit some TLV
+records or remove the TLV headers altogether).
 
-Also, make sure that `devlink` module is loaded before running the script.
-
-Processing the Message Stream
------------------------------
-
-Hardware message packets contain data in a custom TLV-based format. The tool
-`bwz.py` can be used to filter this data based on values inside individual TLV
-fields, and to slice the data (i.e. omit some TLV records or remove the TLV
-headers altogether).
-
-`bwz` includes a simple language for expressing filtering (`-f`) and slicing
-(`-s`). See `--help` for details of operation. E.g. to include just the payload
-of messages that the kernel sends out, you could pipe `devlink-hwmsg.py` output
-as follows:
+The scripts may be found in the following repository in
+`Debugging/EMADs` folder:
 
 ```
-sw:~$ devlink-hwmsg.py | bwz.py -f outgoing -s buf | ...
+switch$ git clone https://github.com/Mellanox/mlxsw.git
 ```
 
-It's possible to query substrings of individual values using Python array
-subscript syntax. E.g. if you know the message buffer is in Mellanox EMAD
-format, you can do the following to select all messages related to the RAUHT
-register (whose ID is 0x8014):
+Connect to the switch and run:
 
 ```
-sw:~$ ... | bwz.py -f 'buf[0x14:0x16] == "\x80\x14"' | ...
+switch$ ./devlink-hwmsg.py | ./bwz.py -s buf -w emad.pcap -t 1
 ```
 
-One can combine the conditions using `&` and `|` for "and" and "or". Make sure
-you parenthesize the combined expressions, `&` and `|` don't have the right
-precedence in Python. When in doubt, use the command line argument `--show` to
-have `bwz` dump how it understands the task.
+This command will record the EMADs into `emad.pcap` with LINKTYPE=1
+(i.e., Ethernet) in the PCAP header.
+
+`bwz` depends on `pcapy`, a Python package for processing PCAP files.
+
+Dissect EMADs
+-------------
+
+### Windows Guide
+
+#### EMAD Dissector Installation
+
+This phase should be done once.
+
+1. Download the latest stable release of [Wireshark][3]
+2. Open Wireshark, click Help → About Wireshark
+3. Go to 'Folders' tab
+4. Copy the [EMAD dissector][2] to 'Personal Plugins' or 'Global
+   Plugins' folder
+5. Go to 'Plugins' tab
+6. Make sure that `emad_dissector` appears in the list
+
+#### Load PCAP file and dissect the EMADs
+
+1. Open Wireshark, click File → Open
+2. Choose the PCAP file
+
+##### View the payload of the EMADs
+![figure 1](pictures/wireshark_1.png)
+
+### Linux Guide
+
+#### Wireshark Installation
+
+Install the latest stable release of Wireshark:
 
 ```
-sw:~$ bwz.py --show -f '(driver == "mlxsw_spectrum") & outgoing & \
-                        (buf[0x14:0x16] == "\x80\x14")'
-filter=(((driver == 'mlxsw_spectrum') & (~incoming)) & ((buf[slice(20, 22, None)]) == '\x80\x14'))
-slice=tlv(bus, dev, driver, incoming, type, buf)
+$ sudo dnf install wireshark
 ```
 
-`bwz` depends on `pcapy`, a Python package for processing pcap files.
+#### Load EMAD dissector and PCAP file
+
+1. Download the [EMAD dissector][2]
+
+2. Instruct Wireshark to use the EMAD dissector and dissect `emad.pcap`
+
+	```
+	$ wireshark -X lua_script:emad_dissector.lua -r emad.pcap
+	```
+
+At this point a window similar to the one
+[above](#view-the-payload-of-the-emads) should be presented.
+
+
+Filter EMADs
+------------
+
+Wireshark allows filtering packets by their fields. For example, it is
+possible to filter all the EMADs with a specific register ID:
+![figure 2](pictures/wireshark_2.png)
+
+**NOTE:** A full list of the available protocols and fields is available
+through the menu View → Internals → Supported Protocols:
+![figure 3](pictures/wireshark_3.png)
+
+More information appears in [Wireshark documentation][4].
 
 [1]: https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/commit/?id=4ec14b7634b298186f18f65d959354dc3c60e02c
-[2]: http://koji.fedoraproject.org/koji/
+[2]: https://github.com/Mellanox/mlxsw/blob/master/Debugging/EMADs/emad_dissector.lua
+[3]: https://www.wireshark.org/download.html
+[4]: https://wiki.wireshark.org/DisplayFilters
