@@ -43,6 +43,7 @@ This command will record the EMADs into `emad.pcap` with LINKTYPE=1
 (i.e., Ethernet) in the PCAP header.
 
 `bwz` depends on `pcapy`, a Python package for processing PCAP files.
+`devlink-hwmsg` depends on `python3-perf` package.
 
 Dissect EMADs
 -------------
@@ -58,8 +59,9 @@ This phase should be done once.
 3. Go to 'Folders' tab
 4. Copy the [EMAD dissector][2] to 'Personal Plugins' or 'Global
    Plugins' folder
-5. Go to 'Plugins' tab
-6. Make sure that `emad_dissector` appears in the list
+5. Reopen Wireshark or use Ctrl+Shift+L to reload Lua plugins
+6. Go to 'Plugins' tab
+7. Make sure that `emad_dissector` appears in the list
 
 #### Load PCAP file and dissect the EMADs
 
