@@ -29,6 +29,8 @@ supported by the ASIC and how they affect the previously described path.
     1. [Pool Occupancy](#pool-occupancy)
     1. [Handling of BUM Traffic](#handling-of-bum-traffic)
     1. [Default Shared Buffer Configuration](#default-shared-buffer-configuration)
+1. [Control Plane Policing (CoPP)](#control-plane-policing-copp)
+    1. [Monitoring Using Prometheus](#monitoring-using-prometheus)
 1. [Further Resources](#further-resources)
 
 The Packet's Path
@@ -797,6 +799,117 @@ pci/0000:06:00.0:
   sb 0 pool 10 type egress size 256032 thtype dynamic cell_size 144
 ```
 
+Control Plane Policing (CoPP)
+-----------------------------
+
+The `mlxsw` driver is capable of reflecting the kernel's data path to
+the Spectrum ASICs. This allows packets to be forwarded between front
+panel ports without ever reaching the CPU.
+
+While the data plane is offloaded to the ASIC, the control plane is
+still running on the CPU and is responsible for important tasks such as
+maintaining IP neighbours and delivering locally received packets to
+relevant user space applications (e.g., a routing daemon).
+
+To ensure that the control plane receives the packets it needs, the ASIC
+contains various packet traps that are responsible for delivering such
+packets to the CPU. Refer to [this page][10] for the complete list.
+
+Since the ASIC is capable of handling packet rates that are several
+orders of magnitude higher compared to those that can be handled by the
+CPU, the ASIC includes packet trap policers to prevent the CPU from
+being overwhelmed. These policers are bound to packet trap groups, which
+are used to aggregate logically related packet traps.
+
+The default binding is set by the driver during its initialization and
+can be queried using the following command:
+
+```
+$ devlink trap group
+pci/0000:01:00.0:
+  name l2_drops generic true policer 1
+  name l3_drops generic true policer 1
+  name l3_exceptions generic true policer 1
+  name tunnel_drops generic true policer 1
+  name acl_drops generic true policer 1
+  name stp generic true policer 2
+  name lacp generic true policer 3
+  name lldp generic true policer 4
+  name mc_snooping generic true policer 5
+  name dhcp generic true policer 6
+  name neigh_discovery generic true policer 7
+  name bfd generic true policer 8
+  name ospf generic true policer 9
+  name bgp generic true policer 10
+  name vrrp generic true policer 11
+  name pim generic true policer 12
+  name uc_loopback generic true policer 13
+  name local_delivery generic true policer 14
+  name ipv6 generic true policer 15
+  name ptp_event generic true policer 16
+  name ptp_general generic true policer 17
+  name acl_sample generic true
+  name acl_trap generic true policer 18
+```
+
+To change the default binding and police, for example, BGP and BFD
+packets using the same policer, run:
+
+```
+$ devlink trap group set pci/0000:01:00.0 group bgp policer 8
+```
+
+To unbind a policer use the `nopolicer` keyword:
+
+```
+$ devlink trap group set pci/0000:01:00.0 group bgp nopolicer
+```
+
+To query the parameters of policer `8`, run:
+
+```
+$ devlink trap policer show pci/0000:01:00.0 policer 8
+pci/0000:01:00.0:
+  policer 8 rate 20480 burst 1024
+```
+
+To set its rate to 5,000 packets per second (pps) and burst size to 256
+packets, run:
+
+```
+$ devlink trap policer set pci/0000:01:00.0 policer 8 rate 5000 burst 256
+```
+
+When trapped packets exceed the policer's rate or burst size, they are
+dropped by the policer. To query the number of packets dropped by
+policer `8`, run:
+
+```
+$ devlink -s trap policer show pci/0000:01:00.0 policer 8
+pci/0000:01:00.0:
+  policer 8 rate 5000 burst 256
+    stats:
+        rx:
+          dropped 13522938
+```
+
+#### Monitoring Using Prometheus
+
+[Prometheus][11] is a popular time series database used for event
+monitoring and alerting. Its main component is the [Prometheus
+server][12] which periodically scrapes and stores time series data. The
+data is scraped from various exporters that export their metrics over
+HTTP.
+
+Using [`devlink-exporter`][13] it is possible to export packets and
+bytes statistics about each trap and trap group to Prometheus. In
+addition, it is possible to export the number of packets dropped by each
+trap policer.
+
+[Grafana][14] can then be used to visualize the information:
+
+![figure 1](pictures/devlink_trap_policer_grafana.png)
+
 Further Resources
 -----------------
 
@@ -807,6 +920,7 @@ Further Resources
 5. man ethtool
 6. man devlink
 7. man devlink-sb
+8. man devlink-trap
 
 [1]: https://en.wikipedia.org/wiki/IEEE_802.1p
 [2]: https://en.wikipedia.org/wiki/IEEE_802.1Q#Frame_format
@@ -817,3 +931,8 @@ Further Resources
 [7]: https://en.wikipedia.org/wiki/Data_center_bridging
 [8]: https://github.com/intel/openlldp/pull/9
 [9]: https://en.wikipedia.org/wiki/Differentiated_services
+[10]: https://www.kernel.org/doc/html/latest/networking/devlink/devlink-trap.html
+[11]: https://prometheus.io/
+[12]: https://prometheus.io/docs/introduction/overview/
+[13]: https://github.com/Mellanox/wjh-linux/tree/master/devlink-exporter
+[14]: https://grafana.com/
