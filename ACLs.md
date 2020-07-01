@@ -54,6 +54,7 @@ Closely related are then filters.
 | 4.16           | Action mirred egress mirror.                                |
 | 5.3            | Flower key indev.                                           |
 | 5.7            | Action skbedit priority, pedit TOS / traffic_class.         |
+| 5.8            | Action pedit tcp / udp sport / dport                        |
 
 #### Filters
 
@@ -516,6 +517,14 @@ The following protocols and fields are offloaded:
   ```
   # tc filter add dev swp6 ingress prot ip flower skip_sw \
        action pedit ex munge ip dsfield set 0 retain 0x3
+  ```
+
+- TCP and UDP fields `sport` resp. `dport` on Spectrum-2 and above. Only
+  full mask (0xffff) is supported.
+
+  ```
+  # tc filter add dev swp6 ingress prot ip flower skip_sw \
+       action pedit ex munge udp sport set 1
   ```
 
 Matchall Classifier
