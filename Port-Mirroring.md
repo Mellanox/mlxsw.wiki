@@ -1,8 +1,6 @@
 ##### Table of Contents
 1. [Port Mirroring](#port-mirroring)
 1. [Basic Configuration](#basic-configuration)
-    1. [Listing Current Mirroring Entries](#listing-current-mirroring-entries)
-    1. [Deleting a Port Mirroring Entry](#deleting-a-port-mirroring-entry)
 1. [Flow-Based Mirroring](#flow-based-mirroring)
 1. [Mirroring With VLAN Encapsulation](#mirroring-with-vlan-encapsulation)
 1. [Mirroring With GRE Encapsulation](#mirroring-with-gre-encapsulation)
@@ -12,7 +10,6 @@
     1. [Example Configuration](#example-configuration)
 1. [Resource Limitations](#resource-limitations)
 1. [Functional Limitations](#functional-limitations)
-1. [Mirroring Prior to 4.14](#mirroring-prior-to-414)
 1. [Further Resources](#further-resources)
 
 Port Mirroring
@@ -50,83 +47,45 @@ physical switch port (ingress or egress) to a different switch port.
 Basic Configuration
 -------------------
 
-To configure mirroring, the user must first create the queuing disciplines
-(qdiscs) at front panel ports from which they want to mirror. A `clsact` qdisc
-can support mirroring of either ingress or egress traffic (or both) to another
-port.
+Configuration of packet mirrors is done through [TC filters](ACLs), namely by
+attaching filters with action `mirred egress mirror`. See the linked section for
+details of what filters are, and how to add, remove and list them.
 
-E.g. to mirror from `sw1p1`, set up the `clsact` qdisc like this:
-
-```
-$ tc qdisc add dev sw1p1 clsact
-```
-
-The `clsact` qdisc was not available until kernel 4.14. See
-[below](#mirroring-prior-to-414) for how to set up mirroring on older kernels.
-
-Individual mirroring entries are then set up by attaching a `tc filter` to the
-qdisc configured above. For example, to set up mirroring of all ingress traffic
-from sw1p1 to sw1p2, do this:
+For a quick bootstrap, the following commands configure mirroring of all packets
+from port `swp1` to port `swp2`:
 
 ```
-$ tc filter add dev sw1p1 ingress              \
+# tc qdisc add dev swp1 clsact
+# tc filter add dev swp1 ingress               \
         matchall skip_sw                       \
-        action mirred egress mirror dev sw1p2
+        action mirred egress mirror dev swp2
 ```
 
-Note that the first `ingress` refers to the direction of original traffic and
-could be also configured as `egress`. The latter `egress` refers to the queue
-where the mirrored traffic appears, and must always be `egress`.
+The first `ingress` refers to the direction of original traffic and could be
+also configured as `egress`. The latter `egress` refers to the queue where the
+mirrored traffic is put, and must always be `egress`.
 
 The `skip_sw` flag indicates that mirroring should only take place in the
-hardware. Therefore, packets going via slow path will only be mirrored
+hardware. Therefore, the packets going via slow path will only be mirrored
 once.
 
 **Note:** Mirroring can only be configured once on any combination of source
   port and direction (ingress or egress):
 
 ```
-# tc filter add dev sw1p1 ingress \
-    matchall skip_sw action mirred egress mirror dev sw1p2
-# tc filter add dev sw1p1 ingress \
-    matchall skip_sw action mirred egress mirror dev sw1p3
+# tc filter add dev swp1 ingress \
+    matchall skip_sw action mirred egress mirror dev swp2
+# tc filter add dev swp1 ingress \
+    matchall skip_sw action mirred egress mirror dev swp3
 RTNETLINK answers: File exists
 ```
-
-#### Listing Current Mirroring Entries
-
-To list all current ingress mirrors on `sw1p1`, run:
-
-```
-$ tc filter show dev sw1p1 ingress
-```
-
-And to list all egress mirrors, run:
-
-```
-$ tc filter show dev sw1p1
-```
-
-#### Deleting a Port Mirroring Entry
-
-To delete a port mirroring entry, run:
-
-```
-$ tc filter del dev sw1p1 pref <pref> ingress
-```
-
-Where `pref` is the ID of the port mirroring entry to delete, which can
-be found by [listing](#listing-current-mirroring-entries) the current
-mirroring entries.
 
 Flow-Based Mirroring
 --------------------
 
 Starting with kernel 4.16, it is possible to configure packet mirroring as
-result of a `flower` match. This is done in essentially the same way as the
-`matchall` mirroring explained above, with obvious changes for description of
-the `flower` match. E.g. mirroring of packets with a given destination IP from
-sw1p1 to sw1p2 can be done thus:
+result of a `flower` match. E.g. mirroring of packets with a given destination
+IP from sw1p1 to sw1p2 can be done thus:
 
 ```
 $ tc filter add dev sw1p1 ingress                     \
@@ -339,33 +298,6 @@ Functional Limitations
 
 Mirrored packets cannot be matched by TC filters configured on the
 netdevice to which the packets were mirrored to.
-
-Mirroring Prior to 4.14
------------------------
-
-Prior to kernel 4.14, an egress (e.g prio) or ingress qdiscs were required for
-mirroring. Adding those for `sw1p1` was done by running:
-
-```
-$ tc qdisc add dev sw1p1 handle ffff: ingress
-$ tc qdisc add dev sw1p1 handle 1: root prio
-```
-
-And attaching the `matchall` classifier was done for ingress:
-
-```
-$ tc filter add dev sw1p1 parent ffff:		\
-        matchall skip_sw                        \
-        action mirred egress mirror dev sw1p2
-```
-
-And for egress:
-
-```
-$ tc filter add dev sw1p1 parent 1:		\
-        matchall skip_sw                        \
-        action mirred egress mirror dev sw1p2
-```
 
 Further Resources
 -----------------

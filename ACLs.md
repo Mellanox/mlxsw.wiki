@@ -30,6 +30,7 @@
    1. [Chain Management](#chain-management)
    1. [Chain Templates](#chain-templates)
 1. [Shared Blocks](#shared-blocks)
+1. [ACLs Prior to 4.14](#acls-prior-to-414)
 1. [Further Resources](#further-resources)
 
 TC Filtering
@@ -70,6 +71,9 @@ mlxsw does not offload this action currently.
 Besides the `class_id` action, there is a broad range of programmed and control
 actions, some of which mlxsw may be able to offload. A qdisc specifically meant
 for attaching and evaluating filters is `clsact`.
+
+**Note:** The `clsact` qdisc was not available until kernel 4.14. See
+[below](#acls-prior-to-414) for how to configure ACLs on older kernels.
 
 When added, the `clsact` qdisc allows attaching filters to egress and ingress of
 a netdevice. The ingress filters are run just after the packet ingresses the
@@ -701,6 +705,34 @@ In order to implement device-specific filters in shared blocks, the
 
 ```
 # tc filter add block 22 flower indev swp1 action drop
+```
+
+ACLs Prior to 4.14
+------------------
+
+On recent kernels, a single `clsact` qdisc holds both ingress and egress rules.
+On kernels prior to 4.14, one would instead use an `ingress` qdisc for ingress
+rules, and an arbitrary egress qdisc for egress rules. E.g.:
+
+```
+$ tc qdisc add dev swp1 handle ffff: ingress
+$ tc qdisc add dev swp1 handle 1: root prio
+```
+
+And attaching the `matchall` classifier was done for ingress:
+
+```
+$ tc filter add dev swp1 parent ffff:		\
+        matchall skip_sw                        \
+        action mirred egress mirror dev swp2
+```
+
+And for egress:
+
+```
+$ tc filter add dev swp1 parent 1:		\
+        matchall skip_sw                        \
+        action mirred egress mirror dev swp2
 ```
 
 Further Resources
