@@ -664,9 +664,9 @@ to keep track of which number corresponds to which block.
 If you list the existing qdiscs, you see the block sharing info in the output:
 
 ```
-# tc q sh dev swp1
+# tc qdisc show dev swp1
 qdisc clsact ffff: parent ffff:fff1 ingress_block 22 egress_block 23
-# tc q sh dev swp2
+# tc qdisc show dev swp2
 qdisc clsact ffff: parent ffff:fff1 ingress_block 22 egress_block 23
 ```
 
