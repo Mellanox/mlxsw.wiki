@@ -85,12 +85,12 @@ Flow-Based Mirroring
 
 Starting with kernel 4.16, it is possible to configure packet mirroring as
 result of a `flower` match. E.g. mirroring of packets with a given destination
-IP from sw1p1 to sw1p2 can be done thus:
+IP from swp1 to swp2 can be done thus:
 
 ```
-$ tc filter add dev sw1p1 ingress                     \
+$ tc filter add dev swp1 ingress                      \
 	protocol ip flower skip_sw dst_ip 192.168.0.4 \
-	action mirred egress mirror dev sw1p2
+	action mirred egress mirror dev swp2
 ```
 
 For further details about flow-based matching, see [[ACLs]].
@@ -104,11 +104,11 @@ configure VLAN-encapsulated mirroring, direct mirrored traffic to a VLAN
 netdevice that is above a front panel port:
 
 ```
-$ ip link add name sw1p2.10 link sw1p2 type vlan id 10
-$ ip link set dev sw1p2.10 up
-$ tc filter add dev sw1p1 ingress               \
+$ ip link add name swp2.10 link swp2 type vlan id 10
+$ ip link set dev swp2.10 up
+$ tc filter add dev swp1 ingress                \
         matchall skip_sw                        \
-        action mirred egress mirror dev sw1p2.10
+        action mirred egress mirror dev swp2.10
 ```
 
 When mirroring VLAN-encapsulated traffic to a VLAN netdevice, the resulting
@@ -225,17 +225,17 @@ Consider the following topology.
 ```
  +---------------------+                             +---------------------+
  | H1                  |                             |                  H2 |
- |     + sw1p5         |                             |         sw1p8 +     |
+ |     + swp5          |                             |         swp8 +      |
  |     | 192.0.2.1/28  |                             |  192.0.2.2/28 |     |
  +-----|---------------+                             +---------------|-----+
        |                                                             |
  +-----|-------------------------------------------------------------|-----+
  | SW  o--> mirror                                                   |     |
  | +---|-------------------------------------------------------------|---+ |
- | |   + sw1p6                    br0                          sw1p7 +   | |
+ | |   + swp6                     br0                          swp7 +    | |
  | +---------------------------------------------------------------------+ |
  |                                                                         |
- |     + sw1p9                                      + gt4 (gretap)         |
+ |     + swp9                                       + gt4 (gretap)         |
  |     | 192.0.2.129/28                             : loc=192.0.2.129      |
  |     |                                            : rem=192.0.2.130      |
  |     |                                            : ttl=100              |
@@ -244,7 +244,7 @@ Consider the following topology.
  +-----|--------------------------------------------:----------------------+
        |                                            :
  +-----|--------------------------------------------:----------------------+
- | H3  + sw1p10                                     + h3-gt4 (gretap)      |
+ | H3  + swp10                                      + h3-gt4 (gretap)      |
  |       192.0.2.130/28                               loc=192.0.2.130      |
  |                                                    rem=192.0.2.129      |
  |                                                    ttl=100              |
@@ -257,14 +257,14 @@ The following snippet configures the switch part of the topology:
 
 ```
 $ ip link set dev br0 type bridge vlan_filtering 1
-$ ip link set dev sw1p6 master br0
-$ ip link set dev sw1p7 master br0
-$ ip link set dev sw1p6 up
-$ ip link set dev sw1p7 up
+$ ip link set dev swp6 master br0
+$ ip link set dev swp7 master br0
+$ ip link set dev swp6 up
+$ ip link set dev swp7 up
 $ ip link set dev br0 up
 
-$ ip link set dev sw1p9 up
-$ ip addr add dev sw1p9 192.0.2.129/28
+$ ip link set dev swp9 up
+$ ip addr add dev swp9 192.0.2.129/28
 
 $ ip link add name gt4 type gretap           \
 	local 192.0.2.129 remote 192.0.2.130 \
@@ -275,8 +275,8 @@ $ ip link set dev gt4 up
 Now set up mirroring:
 
 ```
-$ tc qdisc add dev sw1p6 clsact
-$ tc filter add dev sw1p6 ingress \
+$ tc qdisc add dev swp6 clsact
+$ tc filter add dev swp6 ingress  \
 	matchall skip_sw          \
 	action mirred egress mirror dev gt4
 ```
@@ -287,10 +287,10 @@ Resource Limitations
 A maximum of three mirroring agents is supported on Spectrum machines. Note that
 the limitation is related to **where** and **how** the traffic is mirrored.
 
-E.g. a direct mirror to sw1p1 counts as one agent regardless of how many
-mirroring rules forward traffic to sw1p1. However if there is additionally a
+E.g. a direct mirror to swp1 counts as one agent regardless of how many
+mirroring rules forward traffic to swp1. However if there is additionally a
 mirror to a gretap netdevice, that will take another agent even if it ends up
-forwarding to sw1p1 as well, because the mode of operation differs (the traffic
+forwarding to swp1 as well, because the mode of operation differs (the traffic
 is encapsulated).
 
 Functional Limitations
