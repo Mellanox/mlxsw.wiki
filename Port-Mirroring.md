@@ -38,11 +38,12 @@ physical switch port (ingress or egress) to a different switch port.
 
 | Kernel Version |                                                                  |
 |:--------------:|:---------------------------------------------------------------- |
-| **4.8**        | SPAN mirroring triggered by `tc matchall` |
-| **4.16**       | Mirroring triggered by `tc flower` |
-| **4.17**       | GRE-encapsulated mirroring with front panel port in underlay |
-| **4.18**       | GRE-encapsulated mirroring with bridge, VLAN or LAG in underlay |
-|                | VLAN-encapsulated mirroring |
+| **4.8**        | SPAN mirroring triggered by `tc matchall`                        |
+| **4.16**       | Mirroring triggered by `tc flower`                               |
+| **4.17**       | GRE-encapsulated mirroring with front panel port in underlay     |
+| **4.18**       | GRE-encapsulated mirroring with bridge, VLAN or LAG in underlay  |
+|                | VLAN-encapsulated mirroring                                      |
+| **5.9**        | Mirroring of early-dropped packets                               |
 
 Basic Configuration
 -------------------
