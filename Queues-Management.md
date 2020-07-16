@@ -5,6 +5,8 @@
     1. [Creating a Qdisc](#creating-a-qdisc)
     1. [Listing Qdiscs and Statistics](#listing-qdiscs-and-statistics)
 1. [DCB Incompatibility](#dcb-incompatibility)
+1. [Qevents](#qevents)
+    1. [Configuring Qevents](#configuring-qevents)
 1. [ETS](#ets)
     1. [ETS Bands](#ets-bands)
     1. [Priomap](#priomap)
@@ -25,6 +27,7 @@
     1. [RED Parameters](#red-parameters)
     1. [UC and BUM Traffic Classes](#uc-and-bum-traffic-classes-1)
     1. [Statistics](#statistics-3)
+    1. [Qevents](#qevents-1)
     1. [Example](#example-3)
 1. [TBF](#tbf)
     1. [TBF Parameters](#tbf-parameters)
@@ -47,6 +50,7 @@ can be found [here][2] and in the TC man page.
 | **4.17**       | RED as child of PRIO                                        |
 | **5.6**        | ETS qdisc as root, RED and TBF as children of ETS or PRIO   |
 | **5.7**        | FIFO stats offload, RED nodrop mode                         |
+| **5.9**        | `early_drop` qevent                                         |
 
 #### Qdiscs: Brief Introduction
 
@@ -147,6 +151,71 @@ important to make sure that `lldpad` is stopped and possibly disabled:
 
 ```
 # systemctl disable --now lldpad.service
+```
+
+Qevents
+-------
+
+Qdiscs may invoke user-configured actions when certain interesting events take
+place in the qdisc. The object through which these actions are configured is
+called a "qevent". Each qevent can either be unused, or can have a [shared
+block](ACLs#shared-blocks) attached to it. The [filters](ACLs#tc-filtering) at
+this block are executed when the corresponding interesting event takes place.
+
+As an example, the RED qdisc supports an `early_drop` qevent. Packets that are
+early-dropped due to the RED algorithm are then passed through the filters at
+the block that is configured for this qevent.
+
+`mlxsw` is capable of offloading filters added to qevent blocks as long as the
+following conditions are satisfied:
+
+- The switch ASIC is Spectrum-2 or above.
+- The qevent is supported (see below).
+- Only a single filter shall be attached at the configured block, at chain 0
+  (the default), and its classifier shall be `matchall`.
+- The filter shall have [`hw_stats` set to
+  `disabled`](ACLs#suppressing-per-filter-statistics)
+- The filter shall have a single action, which shall be supported (see below).
+
+The following qevents are supported:
+
+- [RED `early_drop`](#qevents-1)
+
+The following actions are supported:
+
+- [`mirred egress mirror`](Port-Mirroring), which configures a SPAN, RSPAN or
+  ERSPAN session to which the matching packets are directed.
+
+#### Configuring Qevents
+
+Qevents are configured when a qdisc is created. The general form is as follows:
+
+```
+# tc qdisc add dev swp1 root handle 1:             \
+  <qdisc_kind> <qdisc parameters>                  \
+  qevent <qevent_name> block <block-index>
+```
+
+This way, a shared block with a given index is bound to the given qevent. Then
+filters added to this block are considered for offloading:
+
+```
+# tc qdisc replace dev swp1 root handle 1: \
+     red limit 2M avpkt 1000 probability 0.1 min 500K max 1.5M \
+     qevent early_drop block 10
+
+# tc filter add block 10 matchall skip_sw \
+     action vlan pop hw_stats disabled
+Error: Unsupported action.
+We have an error talking to the kernel
+
+# tc filter add block 10 matchall skip_sw \
+     action mirred egress mirror dev swp6
+Error: HW counters not supported on qevents.
+We have an error talking to the kernel
+
+# tc filter add block 10 matchall skip_sw \
+     action mirred egress mirror dev swp6 hw_stats disabled
 ```
 
 ETS
@@ -577,6 +646,13 @@ Besides the [usual counters](#statistics-1), RED supports the following values:
 * `pdrop` - The number of packets that were tail-dropped.
   Note that the tail-dropped count does include the numbers from BUM TC.
 * `other` - This counter is not used for HW datapath.
+
+#### Qevents
+
+The following qevents can be offloaded for RED qdisc:
+
+- `early_drop` - Filters at the configured block are invoked on packets that are
+  early-dropped by the RED algorithm.
 
 #### Example
 

@@ -2,6 +2,7 @@
 1. [Port Mirroring](#port-mirroring)
 1. [Basic Configuration](#basic-configuration)
 1. [Flow-Based Mirroring](#flow-based-mirroring)
+1. [Mirroring Buffer Drops](#mirroring-buffer-drops)
 1. [Mirroring With VLAN Encapsulation](#mirroring-with-vlan-encapsulation)
 1. [Mirroring With GRE Encapsulation](#mirroring-with-gre-encapsulation)
     1. [Tunnel Configuration](#tunnel-configuration)
@@ -24,12 +25,14 @@ physical switch port (ingress or egress) to a different switch port.
 - Mirroring with VLAN encapsulation
 - Mirroring with GRE encapsulation
 
-`mlxsw` supports two principal triggers of mirroring:
+`mlxsw` supports several principal triggers of mirroring:
 
 - A `matchall` mirroring, where all packets ingressing or egressing a device are
   mirrored.
 - A `flower` mirroring, where only matching subset of packets on ingress or
   egress are mirrored.
+- A buffer drop mirroring, where packets dropped as a result of shared buffer
+  pressure are mirrored.
 
 **Note:** Mirroring always takes place between two front-panel ports. Mirroring
   between a switch port and a management port is not supported.
@@ -95,6 +98,13 @@ $ tc filter add dev swp1 ingress                      \
 ```
 
 For further details about flow-based matching, see [[ACLs]].
+
+Mirroring Buffer Drops
+----------------------
+
+On Spectrum-2 and above, `mlxsw` can configure mirroring of packets dropped
+due to buffer pressure. This feature is configured through filters attached to
+[qevent](Queues-Management#qevents) blocks.
 
 Mirroring With VLAN Encapsulation
 ---------------------------------

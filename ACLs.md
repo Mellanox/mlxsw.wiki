@@ -30,6 +30,7 @@
    1. [Chain Management](#chain-management)
    1. [Chain Templates](#chain-templates)
 1. [Shared Blocks](#shared-blocks)
+   1. [Qevents](#qevents)
 1. [ACLs Prior to 4.14](#acls-prior-to-414)
 1. [Further Resources](#further-resources)
 
@@ -706,6 +707,19 @@ In order to implement device-specific filters in shared blocks, the
 ```
 # tc filter add block 22 flower indev swp1 action drop
 ```
+
+#### Qevents
+
+Another feature that uses shared blocks is [qevents](Queues-Management#qevents).
+As above, a block attached to a qevent is implicitly created, and does not
+disappear until it is not referenced anymore, whether by a `clsact` qdisc or by
+a qevent.
+
+Formally qevent blocks are simply shared blocks, and filters can be attached to
+them in the same way as to any other block. A single shared block can even be
+used by both a `clsact` instance and a qevent. However such configurations are
+unlikely to be really useful, because the set of filters permissible in both
+positions is very limited.
 
 ACLs Prior to 4.14
 ------------------
