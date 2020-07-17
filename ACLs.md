@@ -47,16 +47,16 @@ Closely related are then filters.
 
 | Kernel Version |                                                             |
 |:--------------:|:----------------------------------------------------------- |
-| **4.11**       | Matching on protocol (ethtype).                             |
-|                | Flower keys src_mac and dsc_mac, src_ip and dst_ip (both IPv4 and IPv6), ip_proto ("tcp" and "udp"), src_port and dst_port.
-|                | Actions drop and mirred egress redirect.                    |
-| **4.12**       | Flower keys vlan_prio, vlan_id. Action vlan modify.         |
-| **4.13**       | Flower key tcp_flags. Action trap.                          |
-| **4.14**       | Flower keys ip_ttl, ip_tos. Action goto chain.              |
-| **4.15**       | Action pass.                                                |
-| **4.16**       | Action mirred egress mirror.                                |
-| **5.3**        | Flower key indev.                                           |
-| **5.7**        | Action skbedit priority, pedit TOS / traffic_class.         |
+| **4.11**       | Matching on protocol (ethtype)                              |
+|                | Flower keys src_mac and dsc_mac, src_ip and dst_ip (both IPv4 and IPv6), ip_proto ("tcp" and "udp"), src_port and dst_port
+|                | Actions drop and mirred egress redirect                     |
+| **4.12**       | Flower keys vlan_prio, vlan_id. Action vlan modify          |
+| **4.13**       | Flower key tcp_flags. Action trap                           |
+| **4.14**       | Flower keys ip_ttl, ip_tos. Action goto chain               |
+| **4.15**       | Action pass                                                 |
+| **4.16**       | Action mirred egress mirror                                 |
+| **5.3**        | Flower key indev                                            |
+| **5.7**        | Action skbedit priority, pedit TOS / traffic_class          |
 | **5.8**        | Action pedit tcp / udp sport / dport                        |
 | **5.9**        | Action police                                               |
 
