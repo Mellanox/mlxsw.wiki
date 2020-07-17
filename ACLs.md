@@ -25,6 +25,7 @@
    1. [Chain Goto](#chain-goto)
    1. [Priority Assignment](#priority-assignment)
    1. [Editing Packet Headers](#editing-packet-headers)
+   1. [Policing](#policing)
 1. [Matchall Classifier](#matchall-classifier)
 1. [Filter Chains](#filter-chains)
    1. [Chain Management](#chain-management)
@@ -57,6 +58,7 @@ Closely related are then filters.
 | **5.3**        | Flower key indev.                                           |
 | **5.7**        | Action skbedit priority, pedit TOS / traffic_class.         |
 | **5.8**        | Action pedit tcp / udp sport / dport                        |
+| **5.9**        | Action police                                               |
 
 #### Filters
 
@@ -532,6 +534,67 @@ The following protocols and fields are offloaded:
        action pedit ex munge udp sport set 1
   ```
 
+#### Policing
+
+The action `police` is offloaded to allow policing of ingress or egress
+bandwidth. For example:
+
+```
+# tc filter add dev swp1 ingress prot ip pref 1 \
+	flower skip_sw src_ip 192.0.2.1 \
+	action police rate 1gbit burst 16k conform-exceed drop/ok
+```
+
+To query the number of packets that were dropped by the policer, run:
+
+```
+# tc -s filter show dev swp3 ingress prot ip pref 1
+filter flower chain 0
+filter flower chain 0 handle 0x1
+  eth_type ipv4
+  src_ip 192.0.2.1
+  skip_sw
+  in_hw in_hw_count 1
+        action order 1:  police 0x1 rate 1Gbit burst 16250b mtu 2Kb action drop overhead 0b
+        ref 1 bind 1 installed 54 sec used 0 sec
+        Action statistics:
+        Sent 6670013310 bytes 828985 pkt (dropped 365018, overlimits 0 requeues 0)
+        Sent software 0 bytes 0 pkt
+        Sent hardware 6670013310 bytes 828985 pkt
+        backlog 0b 0p requeues 0
+        used_hw_stats immediate
+```
+
+In the above example, 365018 packets were dropped by the policer.
+
+Conforming packets can be piped to subsequent actions using `pipe`
+action. The exceed action must always be set to `drop`. For example, in
+order to mirror policed packets to a different port, run:
+
+```
+# tc filter add dev swp1 ingress prot ip \
+	flower skip_sw src_ip 192.0.2.1 \
+	action police rate 1gbit burst 16k conform-exceed drop/pipe \
+	action mirred egress mirror dev swp2
+```
+
+Policers are a global resource and they can be shared by multiple
+filters. To do so, assign an index to a policer and then re-use it when
+installing more filters:
+
+```
+# tc filter add dev swp1 ingress prot ip \
+	flower skip_sw src_ip 192.0.2.1 \
+	action police rate 1gbit burst 16k conform-exceed drop/ok index 10
+
+# tc filter add dev swp2 ingress prot ip \
+	flower skip_sw src_ip 198.51.100.1 \
+	action police index 10
+```
+
+The maximum number of supported policers and their current usage can be
+read via the `single_rate_policers` resource in [`devlink resource`][4].
+
 Matchall Classifier
 -------------------
 
@@ -758,7 +821,10 @@ Further Resources
 4. [QoS in Linux with TC and Filters][1] by Phil Sutter (part of `iproute`
 documentation)
 5. [Linux Traffic Control Classifier-Action Subsystem Architecture][3]
+6. man tc-police
+7. man devlink-resource
 
 [1]: https://github.com/Mellanox/mlxsw/wiki/tc-filters.pdf
 [2]: https://en.wikipedia.org/wiki/EtherType
 [3]: https://people.netfilter.org/pablo/netdev0.1/papers/Linux-Traffic-Control-Classifier-Action-Subsystem-Architecture.pdf
+[4]: https://www.kernel.org/doc/html/latest/networking/devlink/devlink-resource.html
