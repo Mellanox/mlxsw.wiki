@@ -13,6 +13,7 @@
     1. [Using Prometheus](#using-prometheus)
         1. [Devlink Exporter](#devlink-exporter)
         1. [eBPF Exporter](#ebpf-exporter)
+    1. [Monitoring Buffer Drops](#monitoring-buffer-drops)
 1. [Further Resources](#further-resources)
 
 Introduction
@@ -39,6 +40,7 @@ software or hardware data path.
 | **5.5**        | Layer 3 drops and exceptions                               |
 | **5.6**        | Tunnel drops and exceptions                                |
 | **5.7**        | ACL drops, Packet trap policers                            |
+| **5.9**        | Mirroring of early-dropped packets                         |
 
 **Note:** `devlink-trap` support is available in `iproute2` version 5.4
 and onwards. Please refer to [these][14] [sections][15] for instructions
@@ -520,6 +522,12 @@ As with `devlink-exporter`, it is possible to use Grafana to visualize
 the information:
 
 ![figure 2](pictures/trapagg.png)
+
+##### Monitoring Buffer Drops
+
+On Spectrum-2 and above, `mlxsw` can configure mirroring of packets dropped
+due to buffer pressure. This feature is configured through filters attached to
+[qevent](Queues-Management#qevents) blocks.
 
 Further Resources
 -----------------
