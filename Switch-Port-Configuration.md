@@ -5,6 +5,7 @@
     1. [Using `ethtool`](#using-ethtool)
     1. [Using `systemd`](#using-systemd)
 1. [Port Administrative State](#port-administrative-state)
+1. [Link Down Reason](#link-down-reason)
 1. [Port MTU](#port-mtu)
 1. [Port Speed](#port-speed)
 1. [Port Statistics](#port-statistics)
@@ -24,6 +25,7 @@ Features by Version
 | Kernel Version |                                                             |
 |:--------------:|:----------------------------------------------------------- |
 | **4.6**        | Port splitting                                              |
+| **5.9**        | Link down reason                                            |
 
 Port Identification
 -------------------
@@ -133,6 +135,44 @@ To set the port to down, run:
 ```
 $ ip link set dev sw1p5 down
 ```
+
+Link Down Reason
+----------------
+
+In case the _administrative_ state of the port is up, but the
+_operational_ state of the port is down, the reason can be found
+using ethtool inside parentheses next to link state. The format is:
+
+```
+$ ethtool ethX
+Link detected: yes/no (extended_state, extended_substate)
+```
+
+For example:
+
+```
+$ ethtool ethX
+...
+Link detected: no (Autoneg, No partner detected)
+```
+
+The extended state is optional and there are cases where no reason will be
+provided.
+
+In addition, there might be cases where only an extended state is
+provided, but without an extended substate. For example, when there is
+no link due to a missing cable, only an extended state is provided:
+
+```
+$ ethtool ethX
+Link detected: no (No cable)
+```
+
+Description of the extended states and substates can be found in the [kernel
+source tree][7].
+
+**Note:** `ethtool` version 5.9 is required in order to display the link
+down reason.
 
 Port MTU
 --------
@@ -535,3 +575,4 @@ Further Resources
 [4]: https://tools.ietf.org/html/rfc2863
 [5]: https://tools.ietf.org/html/rfc2819
 [6]: https://tools.ietf.org/html/rfc3635
+[7]: https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/tree/Documentation/networking/ethtool-netlink.rst
