@@ -18,6 +18,13 @@
 1. [Port Module Information](#port-module-information)
 1. [Further Resources](#further-resources)
 
+Features by Version
+-------------------
+
+| Kernel Version |                                                             |
+|:--------------:|:----------------------------------------------------------- |
+| **4.6**        | Port splitting                                              |
+
 Port Identification
 -------------------
 
