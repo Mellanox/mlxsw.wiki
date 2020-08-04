@@ -50,7 +50,7 @@ can be found [here][2] and in the TC man page.
 | **4.17**       | RED as child of PRIO                                        |
 | **5.6**        | ETS qdisc as root, RED and TBF as children of ETS or PRIO   |
 | **5.7**        | FIFO stats offload, RED nodrop mode                         |
-| **5.9**        | `early_drop` qevent                                         |
+| **5.9**        | `early_drop` qevent with actions `mirred` and `trap`        |
 
 #### Qdiscs: Brief Introduction
 
@@ -185,6 +185,9 @@ The following actions are supported:
 
 - [`mirred egress mirror`](Port-Mirroring), which configures a SPAN, RSPAN or
   ERSPAN session to which the matching packets are directed.
+- [`trap`](Packet-Drops-Monitoring#monitoring-hardware-originated-drops), which
+  mirrors the impacted packet to the CPU. The trap under which the packet is
+  reported depends on the qevent.
 
 #### Configuring Qevents
 
@@ -652,7 +655,8 @@ Besides the [usual counters](#statistics-1), RED supports the following values:
 The following qevents can be offloaded for RED qdisc:
 
 - `early_drop` - Filters at the configured block are invoked on packets that are
-  early-dropped by the RED algorithm.
+  early-dropped by the RED algorithm. Packets trapped by this qevent are
+  reported under the `early_drop` trap.
 
 #### Example
 
