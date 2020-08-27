@@ -575,4 +575,4 @@ Further Resources
 [4]: https://tools.ietf.org/html/rfc2863
 [5]: https://tools.ietf.org/html/rfc2819
 [6]: https://tools.ietf.org/html/rfc3635
-[7]: https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/tree/Documentation/networking/ethtool-netlink.rst
+[7]: https://www.kernel.org/doc/html/latest/networking/ethtool-netlink.html#linkstate-get
