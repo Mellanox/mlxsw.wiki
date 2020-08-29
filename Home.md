@@ -88,7 +88,7 @@ and benefit from the underlying hardware.
 Reporting Issues
 ----------------
 
-To report issues in the Wiki please send an email to: `mlxsw [at] mellanox [dot] com`
+To report issues in the Wiki please send an email to: `mlxsw [at] nvidia [dot] com`
 
 [1]: https://www.kernel.org/doc/Documentation/networking/switchdev.txt
 [2]: http://www.mellanox.com/page/products_dyn?product_family=251&mtag=sn2000
