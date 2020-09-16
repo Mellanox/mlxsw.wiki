@@ -171,8 +171,8 @@ Link detected: no (No cable)
 Description of the extended states and substates can be found in the [kernel
 source tree][7].
 
-**Note:** `ethtool` version 5.9 is required in order to display the link
-down reason.
+**Note:** [`ethtool`][8] version 5.8 is required in order to display the
+link down reason.
 
 Port MTU
 --------
@@ -576,3 +576,4 @@ Further Resources
 [5]: https://tools.ietf.org/html/rfc2819
 [6]: https://tools.ietf.org/html/rfc3635
 [7]: https://www.kernel.org/doc/html/latest/networking/ethtool-netlink.html#linkstate-get
+[8]: https://git.kernel.org/pub/scm/network/ethtool/ethtool.git
