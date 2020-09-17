@@ -51,7 +51,7 @@ section](#enhanced-transmission-selection-ets).
 
 Once outside the switch's pipeline, the packet's ingress port, internal
 SP, egress port, and traffic class (TC) are known. Based on these
-parameters the packet is classified to ingress and egress buffers in the
+parameters the packet is classified to ingress and egress pools in the
 switch's shared buffer. In order for it to be eligible to enter the shared
 buffer, certain quotas associated with the packet need to be checked.
 These quotas and their configuration are described in the [shared
