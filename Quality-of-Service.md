@@ -129,7 +129,7 @@ the reason is that the package that you are using does not carry the patch.
 For example, to assign priority 3 to packets with DSCP 24:
 
 ```
-$ lldptool -T -i sw1p5 -V APP app=3,5,24
+$ lldptool -T -i swp1 -V APP app=3,5,24
 ```
 
 Linux DCB and openlldp allow a very flexible configuration of DSCP-to-SP
@@ -138,9 +138,9 @@ DSCP value. These conflicts are resolved in favor of the highest configured
 priority. For example:
 
 ```
-$ lldptool -T -i sw1p5 -V APP    app=3,5,24     # Configure 24->3.
-$ lldptool -T -i sw1p5 -V APP    app=2,5,24     # Keep 24->3.
-$ lldptool -T -i sw1p5 -V APP -d app=3,5,24     # Configure 24->2.
+$ lldptool -T -i swp1 -V APP    app=3,5,24      # Configure 24->3.
+$ lldptool -T -i swp1 -V APP    app=2,5,24      # Keep 24->3.
+$ lldptool -T -i swp1 -V APP -d app=3,5,24      # Configure 24->2.
 ```
 
 When a packet arrives with a DSCP value that does not have a corresponding APP
@@ -187,7 +187,7 @@ configure filters. In order to change packet priority, use the action `skbedit
 priority`:
 
 ```
-# tc filter add dev swp6 ingress flower action skbedit priority 5
+# tc filter add dev swp1 ingress flower action skbedit priority 5
 ```
 
 In the SW datapath, it is possible to assign arbitrary priorities and use the
@@ -238,9 +238,9 @@ well. If several priorities end up resolving to the same DSCP value (as they
 probably will), the highest DSCP is favored. For example:
 
 ```
-$ lldptool -T -i sw1p5 -V APP    app=3,5,26     # Configure 3->26
-$ lldptool -T -i sw1p5 -V APP    app=3,5,24     # Keep 3->26
-$ lldptool -T -i sw1p5 -V APP -d app=3,5,26     # Configure 3->24
+$ lldptool -T -i swp1 -V APP    app=3,5,26      # Configure 3->26
+$ lldptool -T -i swp1 -V APP    app=3,5,24      # Keep 3->26
+$ lldptool -T -i swp1 -V APP -d app=3,5,26      # Configure 3->24
 ```
 
 If there is no rule matching the priority of a packet, DSCP of that packet is
@@ -265,14 +265,14 @@ DSCP, add a filter with the [action `pedit`](ACLs#editing-packet-headers). For
 IPv4 like this:
 
 ```
-# tc filter add dev swp6 ingress prot ip flower skip_sw \
+# tc filter add dev swp1 ingress prot ip flower skip_sw \
      action pedit ex munge ip tos set $((dscp << 2)) retain 0xfc
 ```
 
 And for IPv6 like this:
 
 ```
-# tc filter add dev swp6 ingress prot ipv6 flower skip_sw \
+# tc filter add dev swp1 ingress prot ipv6 flower skip_sw \
      action pedit ex munge ip6 traffic_class set $((dscp << 2)) retain 0xfc
 ```
 
@@ -312,7 +312,7 @@ different mapping, use `lldptool` to configure the `up2tc` mapping in `ETS-CFG`
 TLV. E.g.:
 
 ```
-$ lldptool -T -i sw1p5 -V ETS-CFG up2tc=0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7
+$ lldptool -T -i swp1 -V ETS-CFG up2tc=0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7
 ```
 
 The above command creates 1:1 mapping from SP to TC. In
@@ -327,7 +327,7 @@ configure TSA, configure the `tsa` property in `ETS-CFG` TLV. For example, to
 select Strict Priority:
 
 ```
-$ lldptool -T -i sw1p5 -V ETS-CFG                                                   \
+$ lldptool -T -i swp1 -V ETS-CFG                                                    \
         tsa=0:strict,1:strict,2:strict,3:strict,4:strict,5:strict,6:strict,7:strict \
 ```
 
@@ -343,7 +343,7 @@ algorithm. The device requires that the sum of the weights used amounts to
 run:
 
 ```
-$ lldptool -T -i sw1p5 -V ETS-CFG                           \
+$ lldptool -T -i swp1 -V ETS-CFG                            \
         tsa=0:ets,1:ets,2:ets,3:ets,4:ets,5:ets,6:ets,7:ets \
         tcbw=12,12,12,12,13,13,13,13
 ```
@@ -351,7 +351,7 @@ $ lldptool -T -i sw1p5 -V ETS-CFG                           \
 To allow neighbouring hosts to know about the ETS configuration, run:
 
 ```
-$ lldptool -T -i sw1p5 -V ETS-CFG enableTx=yes
+$ lldptool -T -i swp1 -V ETS-CFG enableTx=yes
 ```
 
 This can be verified on a neighbouring host by running:
@@ -375,7 +375,7 @@ lossless, configure `enabled` attribute of `PFC` TLV using `lldptool`. For
 example, to enable PFC for priorities 1, 2 and 3, run:
 
 ```
-$ lldptool -T -i sw1p5 -V PFC enabled=1,2,3
+$ lldptool -T -i swp1 -V PFC enabled=1,2,3
 ```
 
 This command enables PFC for both Rx and Tx.
@@ -412,7 +412,7 @@ receives and processes the PFC packet. This amount of traffic is known as the
 PFC delay allowance and can be set by running the following (in bits):
 
 ```
-$ lldptool -T -i sw1p5 -V PFC delay=32768
+$ lldptool -T -i swp1 -V PFC delay=32768
 ```
 
 The resulting PG buffer:
@@ -444,8 +444,8 @@ For PFC to work properly, both sides of the link need to be configured
 correctly. To do so, the willing bit needs to be set. Run:
 
 ```
-$ lldptool -T -i sw1p5 -V PFC willing=no
-$ lldptool -T -i sw1p5 -V PFC enableTx=yes
+$ lldptool -T -i swp1 -V PFC willing=no
+$ lldptool -T -i swp1 -V PFC enableTx=yes
 ```
 
 And on `hostA`:
@@ -483,14 +483,14 @@ PAUSE Frames
 To enable PAUSE frames on a port, run:
 
 ```
-$ ethtool -A sw1p5 autoneg off rx on tx on
+$ ethtool -A swp1 autoneg off rx on tx on
 ```
 
 To query PAUSE frame parameters, run:
 
 ```
-$ ethtool -a sw1p5
-Pause parameters for sw1p5:
+$ ethtool -a swp1
+Pause parameters for swp1
 Autonegotiate:  off
 RX:             on
 TX:             on
@@ -580,7 +580,7 @@ $ devlink sb tc bind set pci/0000:03:00.0/1 tc 0 type ingress pool 0 th 9
 Or use port name instead:
 
 ```
-$ devlink sb tc bind set sw1p17 tc 0 type ingress pool 0 th 9
+$ devlink sb tc bind set swp1 tc 0 type ingress pool 0 th 9
 ```
 
 If the pool's threshold is dynamic, then the value specified as the threshold
@@ -622,15 +622,15 @@ maximum usage:
 To see the current settings of binding of {Port, PG} to an ingress pool, run:
 
 ```
-$ devlink sb tc bind show sw1p17 tc 0 type ingress
-sw1p17: sb 0 tc 0 type ingress pool 0 threshold 10
+$ devlink sb tc bind show swp1 tc 0 type ingress
+swp1: sb 0 tc 0 type ingress pool 0 threshold 10
 ```
 
 Similarly for egress, to bind packets directed to a {Port, TC} to an egress
 pool, run:
 
 ```
-$ devlink sb tc bind set sw1p17 tc 0 type egress pool 4 th 9
+$ devlink sb tc bind set swp1 tc 0 type egress pool 4 th 9
 ```
 
 If the pool's threshold is static, then its value is treated as the maximum
@@ -640,7 +640,7 @@ The admission rule requires that the port's usage is also smaller than the
 maximum usage. To set a threshold for a port, run:
 
 ```
-$ devlink sb port pool set sw1p17 pool 0 th 15
+$ devlink sb port pool set swp1 pool 0 th 15
 ```
 
 The static threshold can be used to set minimal and maximal usage. To set
@@ -676,8 +676,8 @@ To monitor the current and maximum occupancy of a port in a pool and to
 display current and maximum usage of {Port, PG/TC} in a pool, run:
 
 ```
-$ devlink sb occupancy show sw1p17
-sw1p17:
+$ devlink sb occupancy show swp1
+swp1:
   pool: 0:          0/0         1:          0/0         2:          0/0         3:          0/0
         4:          0/0         5:          0/0         6:          0/0         7:          0/0
         8:          0/0         9:          0/0        10:          0/0
