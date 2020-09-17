@@ -121,15 +121,15 @@ field][9] of IP and IPv6 headers. The priority is assigned to individual DSCP
 values by [Data Center Bridging toolset](#data-center-bridging), using LLDP
 "APP" TLVs with selector 5 for DSCP. The syntax is:
 
+After the first APP rule is added for a given port, this port's trust level is
+toggled to DSCP. It stays in this mode until all DSCP APP rules are removed
+again.
+
 ```
 $ lldptool -T -i <port> -V APP    app=<SP>,5,<DSCP> # Insert rule.
 $ lldptool -T -i <port> -V APP -d app=<SP>,5,<DSCP> # Delete rule.
 $ lldptool -t -i <port> -V APP -c app               # Show rules.
 ```
-
-After the first APP rule is added for a given port, this port's trust level is
-toggled to DSCP. It stays in this mode until all DSCP APP rules are removed
-again.
 
 **Note:** The support for the DSCP APP rules in openlldpad was introduced by
 [this patch][8]. If the above commands give a "selector out of range" error,
