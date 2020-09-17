@@ -187,7 +187,7 @@ configure filters. In order to change packet priority, use the action `skbedit
 priority`:
 
 ```
-# tc filter add dev swp1 ingress flower action skbedit priority 5
+$ tc filter add dev swp1 ingress flower action skbedit priority 5
 ```
 
 In the SW datapath, it is possible to assign arbitrary priorities and use the
@@ -265,14 +265,14 @@ DSCP, add a filter with the [action `pedit`](ACLs#editing-packet-headers). For
 IPv4 like this:
 
 ```
-# tc filter add dev swp1 ingress prot ip flower skip_sw \
+$ tc filter add dev swp1 ingress prot ip flower skip_sw \
      action pedit ex munge ip tos set $((dscp << 2)) retain 0xfc
 ```
 
 And for IPv6 like this:
 
 ```
-# tc filter add dev swp1 ingress prot ipv6 flower skip_sw \
+$ tc filter add dev swp1 ingress prot ipv6 flower skip_sw \
      action pedit ex munge ip6 traffic_class set $((dscp << 2)) retain 0xfc
 ```
 
