@@ -168,14 +168,17 @@ A default value is assigned to packet's SP when:
 The default value for port-default priority is 0. It can however be configured
 similarly to how the DSCP-to-priority mapping is, by using LLDP "APP" TLVs.
 Rules with selector 1 (Ethertype) and PID 0 denote "default application priority
-[...] when application priority is not otherwise specified". The syntax is:
+[...] when application priority is not otherwise specified".
 
-```
-$ lldptool -T -i <port> -V APP app=<SP>,1,0
-```
-
-As with the DSCP APP rules, `lldptool` allows configuration of several default
+As with the DSCP APP rules, Linux allows configuration of several default
 priorities. Again, `mlxsw` chooses the highest one that is configured.
+
+The syntax is:
+
+```
+$ lldptool -T -i <port> -V APP    app=<SP>,1,0      # Insert rule for default priority 1.
+$ lldptool -T -i <port> -V APP -d app=<SP>,1,0      # Delete rule for default priority 1.
+```
 
 **Note:** The use of selector 1 is standardized in 802.1Q-2014 in Table D-9.
 
