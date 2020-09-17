@@ -76,14 +76,14 @@ frames](#pause-frames) sections.
 
 | Kernel Version |                                                                  |
 |:--------------:|:---------------------------------------------------------------- |
-| **4.7**        | Shared buffers, Trust PCP |
-| **4.19**       | Trust DSCP, DSCP rewrite, `net.ipv4.ip_forward_update_priority` |
-|                | Dedicated pool & TCs for BUM traffic |
-| **4.20**       | BUM pool & TCs exposed in devlink-sb
-|                | Minimum shaper configured on BUM TCs |
-| **5.1**        | Spectrum-2 support |
-| **5.6**        | Setting port-default priority |
-| **5.7**        | ACL-based priority assignment, ACL-based DSCP rewrite |
+| **4.7**        | Shared buffers, Trust PCP                                        |
+| **4.19**       | Trust DSCP, DSCP rewrite, `net.ipv4.ip_forward_update_priority`  |
+|                | Dedicated pool & TCs for BUM traffic                             |
+| **4.20**       | BUM pool & TCs exposed in devlink-sb                             |
+|                | Minimum shaper configured on BUM TCs                             |
+| **5.1**        | Spectrum-2 support                                               |
+| **5.6**        | Setting port-default priority                                    |
+| **5.7**        | ACL-based priority assignment, ACL-based DSCP rewrite            |
 
 Priority Assignment
 -------------------
