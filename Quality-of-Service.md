@@ -924,8 +924,8 @@ Further Resources
 
 [1]: https://en.wikipedia.org/wiki/IEEE_802.1p
 [2]: https://en.wikipedia.org/wiki/IEEE_802.1Q#Frame_format
-[3]: http://open-lldp.org/dcb_overview
-[4]: http://open-lldp.org/
+[3]: https://web.archive.org/web/20190205084918/http://open-lldp.org/dcb_overview
+[4]: https://github.com/intel/openlldp
 [5]: http://vger.kernel.org/~davem/skb.html
 [6]: https://en.wikipedia.org/wiki/Weighted_round_robin
 [7]: https://en.wikipedia.org/wiki/Data_center_bridging
