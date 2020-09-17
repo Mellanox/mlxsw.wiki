@@ -5,6 +5,9 @@ supported by the ASIC and how they affect the previously described path.
 
 ##### Table of Contents
 1. [Packet Forwarding](#packet-forwarding)
+1. [Tools](#tools)
+    1. [Linux Kernel Configuration](#linux-kernel-configuration)
+    1. [Open LLDP](#open-lldp)
 1. [Priority Assignment](#priority-assignment)
     1. [Trust PCP](#trust-pcp)
     1. [Trust DSCP](#trust-dscp)
@@ -84,6 +87,32 @@ frames](#pause-frames) sections.
 | **5.1**        | Spectrum-2 support                                               |
 | **5.6**        | Setting port-default priority                                    |
 | **5.7**        | ACL-based priority assignment, ACL-based DSCP rewrite            |
+
+Tools
+-----
+
+Quality of service on mlxsw is configured using predominantly three interfaces:
+DCB, TC and devlink. While devlink and TC are configured through commands of the
+same names in the `iproute2` suite, there is no established tool to configure
+DCB. In this guide we are using [`Open LLDP`][4].
+
+For an overview of DCB and particularly DCB operation in Linux please refer to
+[this article][3].
+
+#### Linux Kernel Configuration
+
+To enable DCB support in the `mlxsw_spectrum` driver,
+`CONFIG_MLXSW_SPECTRUM_DCB=y` is needed.
+
+#### Open LLDP
+
+Open LLDP is a daemon that handles the LLDP protocol, and can configure
+individual stations in the LLDP network as to losslessness of traffic, egress
+traffic scheduling, and other attributes. Once run, it takes over the switch and
+manages individual interfaces through the Linux DCB interface.
+
+For further information on LLDP support, it is advised to go over the [LLDP
+document](Link-Layer-Discovery-Protocol).
 
 Priority Assignment
 -------------------
