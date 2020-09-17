@@ -4,7 +4,7 @@ It then continues to describe the various quality of service (QoS) mechanisms
 supported by the ASIC and how they affect the previously described path.
 
 ##### Table of Contents
-1. [The Packet's Path](#the-packets-path)
+1. [Packet Forwarding](#packet-forwarding)
 1. [Priority Assignment](#priority-assignment)
     1. [Trust PCP](#trust-pcp)
     1. [Trust DSCP](#trust-dscp)
@@ -33,7 +33,7 @@ supported by the ASIC and how they affect the previously described path.
     1. [Monitoring Using Prometheus](#monitoring-using-prometheus)
 1. [Further Resources](#further-resources)
 
-The Packet's Path
+Packet Forwarding
 -----------------
 
 When a packet enters the chip, it is assigned Switch Priority (SP), an internal
