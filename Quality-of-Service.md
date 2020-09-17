@@ -94,6 +94,15 @@ configuration of Trust Level of the port through which a given packet ingresses.
 `mlxsw` currently recognizes two trust levels: "Trust PCP" (or Trust L2; this is
 the default) and "Trust DSCP" (or Trust L3).
 
+**Note:** In Linux, packets are stored in a data structure called [socket buffer
+(SKB)][5]. One of the fields of the SKB is the `priority` field. In the ASIC,
+the entity corresponding to SKB priority is the Switch Priority (SP). Note that
+these two values, SKB priority and Switch priority, are distinct, and the Switch
+priority assigned to a packet is not projected to the SKB priority. If
+forwarding of part of the traffic is handled on the CPU, and traffic
+prioritization is important, SKBs need to be assigned priority anew, e.g. using
+software [tc filters](ACLs).
+
 #### Trust PCP
 
 By default, ports are in trust-PCP mode. In that case, the switch will
@@ -303,12 +312,6 @@ the corresponding DCB configuration present at the time, and vice versa--DCB
 configuration will overwrite any preexisting qdisc configuration.
 
 #### Enhanced Transmission Selection (ETS)
-
-In Linux, packets are stored in a data structure called [socket buffer
-(SKB)][5]. One of the fields of the SKB is the `priority` field. Under DCB
-operation, the `priority` is used to determine the packet's TC based on the user
-priority to TC mapping. In the ASIC, the entity corresponding to SKB priority is
-the Switch Priority (SP).
 
 By default, in Linux, all priorities are mapped to TC 0. To configure a
 different mapping, use `lldptool` to configure the `up2tc` mapping in `ETS-CFG`
