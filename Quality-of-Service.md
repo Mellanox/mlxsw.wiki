@@ -8,6 +8,7 @@ supported by the ASIC and how they affect the previously described path.
 1. [Tools](#tools)
     1. [Linux Kernel Configuration](#linux-kernel-configuration)
     1. [Open LLDP](#open-lldp)
+    1. [`mlnx_qos`](#mlnx_qos)
 1. [Priority Assignment](#priority-assignment)
     1. [Trust PCP](#trust-pcp)
     1. [Trust DSCP](#trust-dscp)
@@ -99,7 +100,8 @@ Tools
 Quality of service on mlxsw is configured using predominantly three interfaces:
 DCB, TC and devlink. While devlink and TC are configured through commands of the
 same names in the `iproute2` suite, there is no established tool to configure
-DCB. In this guide we are using [`Open LLDP`][4].
+DCB. In this guide we are using [`Open LLDP`][4] and `mlnx_qos` ([code][15] and
+[documentation][16]).
 
 For an overview of DCB and particularly DCB operation in Linux please refer to
 [this article][3].
@@ -118,6 +120,12 @@ manages individual interfaces through the Linux DCB interface.
 
 For further information on LLDP support, it is advised to go over the [LLDP
 document](Link-Layer-Discovery-Protocol).
+
+#### `mlnx_qos`
+
+`mlnx_qos` is a tool originally developed to configure Mellanox NICs, it can
+however be used in exactly the same manner for configuration of switches, or any
+other NIC-like devices.
 
 Priority Assignment
 -------------------
@@ -158,6 +166,8 @@ After the first APP rule is added for a given port, this port's trust level is
 toggled to DSCP. It stays in this mode until all DSCP APP rules are removed
 again.
 
+In Open LLDP, the DCB APP entries are configured as follows:
+
 ```
 $ lldptool -T -i <port> -V APP    app=<SP>,5,<DSCP> # Insert rule.
 $ lldptool -T -i <port> -V APP -d app=<SP>,5,<DSCP> # Delete rule.
@@ -168,7 +178,18 @@ $ lldptool -t -i <port> -V APP -c app               # Show rules.
 [this patch][8]. If the above commands give a "selector out of range" error,
 the reason is that the package that you are using does not carry the patch.
 
-For example, to assign priority 3 to packets with DSCP 24:
+**Note:** The use of selector 5 is described in the draft standard 802.1Qcd/D2.1
+Table D-9.
+
+With `mlnx_qos`, one would use the `--dscp2prio` command:
+
+```
+$ mlnx_qos -i <port> --dscp2prio=set,<DSCP>,<SP>    # Insert rule.
+$ mlnx_qos -i <port> --dscp2prio=del,<DSCP>,<SP>    # Delete rule.
+$ mlnx_qos -i <port>                                # Show full configuration.
+```
+
+For example, to assign priority 3 to packets with DSCP 24 using Open LLDP:
 
 ```
 $ lldptool -T -i swp1 -V APP app=3,5,24
@@ -197,9 +218,6 @@ DSCP value, and even if they have 802.1p tagging. Such packets get the
 Priority is assigned based on PCP when DSCP is not available, however this mode
 is currently not supported by `mlxsw`.
 
-**Note:** The use of selector 5 is described in the draft standard 802.1Qcd/D2.1
-Table D-9.
-
 #### Default Priority
 
 A default value is assigned to packet's SP when:
@@ -223,6 +241,13 @@ $ lldptool -T -i <port> -V APP -d app=<SP>,1,0      # Delete rule for default pr
 ```
 
 **Note:** The use of selector 1 is standardized in 802.1Q-2014 in Table D-9.
+
+Or, using `mlnx_qos`'s `--defltprio` command:
+
+```
+$ mlnx_qos -i <port> --defltprio=set,<SP>           # Insert rule for default priority 1.
+$ mlnx_qos -i <port> --defltprio=del,<SP>           # Delete rule for default priority 1.
+```
 
 #### ACL-Based Priority Assignment
 
@@ -300,14 +325,33 @@ Configuring Lossless Traffic
 
 Packets which are not eligible to enter the shared buffer can stay in the
 headroom, if they are associated with a lossless flow. To configure a PG as
-lossless, configure `enabled` attribute of `PFC` TLV using `lldptool`. For
-example, to enable PFC for priorities 1, 2 and 3, run:
+lossless using Open LLDP, configure `enabled` attribute of `PFC` TLV using
+`lldptool`. For example, to enable PFC for priorities 1, 2 and 3, run:
 
 ```
 $ lldptool -T -i swp1 -V PFC enabled=1,2,3
 ```
 
 This command enables PFC for both Rx and Tx.
+
+The corresponding `mlnx_qos` command is `--pfc`. As an argument, pass a
+comma-separated list of 1s or 0s, 1s for the lossless priorities and 0s for
+lossy ones:
+
+```
+$ mlnx_qos -i swp1 --pfc=0,1,1,1,0,0,0,0    # PFC for priorities 1, 2, 3
+```
+
+Use `mlnx_qos` again to inspect the configuration:
+
+```
+$ mlnx_qos -i swp1
+[...]
+PFC configuration:
+        priority    0   1   2   3   4   5   6   7
+        enabled     0   1   1   1   0   0   0   0   <-- PFC enabled
+[...]
+```
 
 **Note:** Setting a priority as lossless and mapping it to a PG buffer along
 with lossy priorities yields unpredictable behavior.
@@ -346,11 +390,22 @@ cell size).
 
 Even after sending the PFC packet, traffic will keep arriving until the
 transmitter receives and processes the PFC packet. This amount of traffic is
-known as the PFC delay allowance. The delay allowance can be set by using the
-PFC `delay` key:
+known as the PFC delay allowance.
+
+When using Open LLDP, the delay allowance can be set by using the PFC `delay`
+key:
 
 ```
 $ lldptool -T -i swp1 -V PFC delay=32768
+```
+
+With `mlnx_qos`, the command `--cable_len` achieves the same:
+
+```
+$ mlnx_qos -i swp1 --cable_len=32767
+[...]
+Cable len: 32768
+[...]
 ```
 
 Maximum configurable delay is 65535 bit.
@@ -478,6 +533,13 @@ With Open LLDP, use the `ETS-CFG` TLV's `up2tc` field. E.g.:
 $ lldptool -T -i swp1 -V ETS-CFG up2tc=0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7
 ```
 
+With `mlnx_qos`, use the `--prio_tc` command. The argument is a list of TC
+indices (0 to 7), one for each priority, separated by commas:
+
+```
+$ mlnx_qos -i swp1 --prio_tc=0,1,2,3,4,5,6,7
+```
+
 The above command creates 1:1 mapping from SP to TC. In addition, as explained
 [elsewhere](#priority-group-buffers), the command creates 1:1 mapping between SP
 and PG buffer.
@@ -499,6 +561,13 @@ example:
 ```
 $ lldptool -T -i swp1 -V ETS-CFG                                                    \
         tsa=0:strict,1:strict,2:strict,3:strict,4:strict,5:strict,6:strict,7:strict
+```
+
+With `mlnx_qos`, use the command `--tsa`. The argument is a list of TSAs
+separated by commas, one for each TC:
+
+```
+$ mlnx_qos -i swp1 --tsa=strict,strict,strict,strict,strict,strict,strict,strict
 ```
 
 ETS is implemented in the ASIC using a [weighted round robin (WRR)][6]
@@ -1022,6 +1091,7 @@ Further Resources
 6. man devlink
 7. man devlink-sb
 8. man devlink-trap
+9. [mlnx_qos manual][16]
 
 [1]: https://en.wikipedia.org/wiki/IEEE_802.1p
 [2]: https://en.wikipedia.org/wiki/IEEE_802.1Q#Frame_format
@@ -1037,3 +1107,5 @@ Further Resources
 [12]: https://prometheus.io/docs/introduction/overview/
 [13]: https://github.com/Mellanox/wjh-linux/tree/master/devlink-exporter
 [14]: https://grafana.com/
+[15]: https://github.com/Mellanox/mlnx-tools/
+[16]: https://community.mellanox.com/s/article/mlnx-qos
