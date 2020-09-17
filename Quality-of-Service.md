@@ -20,9 +20,12 @@ supported by the ASIC and how they affect the previously described path.
     1. [LLDP Configuration](#lldp-configuration)
     1. [Reception of PFC Packets](#reception-of-pfc-packets)
     1. [PAUSE Frames](#pause-frames)
-1. [Data Center Bridging](#data-center-bridging)
+1. [Traffic Scheduling](#traffic-scheduling)
     1. [Incompatibility Between DCB and TC](#incompatibility-between-dcb-and-tc)
-    1. [Enhanced Transmission Selection (ETS)](#enhanced-transmission-selection-ets)
+    1. [Priority Map](#priority-map)
+    1. [Transmission Selection Algorithms](#transmission-selection-algorithms)
+    1. [Shared Buffer Configuration](#shared-buffer-configuration-1)
+    1. [LLDP Configuration](#lldp-configuration-1)
 1. [DSCP Rewrite](#dscp-rewrite)
     1. [Trust DSCP](#trust-dscp-1)
     1. [ACL-Based DSCP Rewrite](#acl-based-dscp-rewrite)
@@ -51,8 +54,8 @@ headroom based on its SP. The port's headroom buffer is used to store incoming
 packets on the port while they go through the switch's pipeline and also to
 store packets in a lossless flow if they are not allowed to enter the switch's
 shared buffer. However, if there is no room for the packet in the headroom, it
-gets dropped. Mapping an SP to a PG buffer is explained in the [ETS
-section](#enhanced-transmission-selection-ets).
+gets dropped. Mapping an SP to a PG buffer is explained in the [Traffic
+Scheduling section](#traffic-scheduling).
 
 Once outside the switch's pipeline, the packet's ingress port, internal
 SP, egress port, and traffic class (TC) are known. Based on these
@@ -67,8 +70,8 @@ designated egress port. The packet is queued for transmission according
 to its Traffic Class (TC). Once in its assigned queue, the packet is
 scheduled for transmission based on the chosen traffic selection
 algorithm (TSA) employed on the TC and its various parameters. The
-mapping from SP to TC and TSA configuration are discussed in the [ETS
-section](#enhanced-transmission-selection-ets).
+mapping from SP to TC and TSA configuration are discussed in the [Traffic
+Scheduling section](#traffic-scheduling).
 
 Packets which are not eligible to enter the shared buffer stay in the
 headroom if they are associated with a lossless flow (mapped to a
@@ -148,8 +151,7 @@ priority](#default-priority).
 
 Each port can be configured to set Switch Priority of packets based on the [DSCP
 field][9] of IP and IPv6 headers. The priority is assigned to individual DSCP
-values by [Data Center Bridging toolset](#data-center-bridging), using LLDP
-"APP" TLVs with selector 5 for DSCP. The syntax is:
+values through the DCB APP entries.
 
 After the first APP rule is added for a given port, this port's trust level is
 toggled to DSCP. It stays in this mode until all DSCP APP rules are removed
@@ -423,68 +425,90 @@ RTNETLINK answers: No buffer space available
 **Note:** It is not possible to have both PFC and PAUSE frames enabled on a port
 at the same time. Trying to do so generates an error.
 
-Data Center Bridging
---------------------
+Traffic Scheduling
+------------------
 
-The ASIC supports certain enhancements defined under DCB. For an overview of DCB
-and particularly DCB operation in Linux please refer to [this article][3]. The
-DCB configuration described below is done using the [Open-LLDP][4] software
-package. Therefore, it is advised to first go over the [LLDP
-document](Link-Layer-Discovery-Protocol).
-
-To enable DCB support in the `mlxsw_spectrum` driver,
-`CONFIG_MLXSW_SPECTRUM_DCB=y` is needed.
+Enhanced Transmission Selection (ETS) is an 802.1q-standardized way of assigning
+available bandwidth to traffic scheduled to egress through a given port. Based
+on priority (Switch priority in case of the HW datapath), each packet is put in
+one of several available queues, called traffic classes (TCs).
 
 #### Incompatibility Between DCB and TC
 
-The DCB subsystem allows configuration of traffic classification, of individual
-TCs, and traffic shaping. These aspects are configurable also through the
-[TC](Queues-Management) subsystem. Therefore configuring qdiscs may overwrite
-the corresponding DCB configuration present at the time, and vice versa--DCB
-configuration will overwrite any preexisting qdisc configuration.
+`mlxsw` supports two interfaces to configure traffic scheduling: DCB (described
+here) and [TC](Queues-Management). It is necessary to choose one of these
+approaches and stick to it. Configuring qdiscs will overwrite the DCB
+configuration present at the time, and configuring DCB will overwrite qdisc
+configuration.
 
-#### Enhanced Transmission Selection (ETS)
+#### Priority Map
 
-By default, in Linux, all priorities are mapped to TC 0. To configure a
-different mapping, use `lldptool` to configure the `up2tc` mapping in `ETS-CFG`
-TLV. E.g.:
+When the forwarding pipeline determines the egress port of a packet, Switch
+priority together with the priority map is used to decide which TC the packet
+should be put to.
+
+With Open LLDP, use the `ETS-CFG` TLV's `up2tc` field. E.g.:
 
 ```
 $ lldptool -T -i swp1 -V ETS-CFG up2tc=0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7
 ```
 
-The above command creates 1:1 mapping from SP to TC. In
-addition, the command creates 1:1 mapping between SP and PG buffer, as mapping
-different flows to different TCs at egress also implies that they should be
-separated at ingress. Since there is 1:1 mapping between PCP value and SP, the
-aforementioned effectively means that packets with different PCP values are to
-be directed to different buffers at ingress and different TCs at egress.
+The above command creates 1:1 mapping from SP to TC. In addition, the command
+creates 1:1 mapping between SP and PG buffer, as mapping different flows to
+different TCs at egress also implies that they should be separated at ingress.
 
-Two TSAs are supported by `mlxsw`: Strict Priority (the default) and ETS. To
-configure TSA, configure the `tsa` property in `ETS-CFG` TLV. For example, to
-select Strict Priority:
+#### Transmission Selection Algorithms
+
+When assigning bandwidth to the queued-up traffic, the switch takes into account
+what transmission selection algorithm (TSA) is configured on each TC. `mlxsw`
+supports two TSAs: the default Strict Priority algorithm, and ETS.
+
+When selecting packets for transmission, strict TCs are tried first, in the
+order of decreasing TC index. When there is no more traffic in any of the strict
+bands, bandwidth is distributed among the traffic from the ETS bands according
+to their configured weights.
+
+With Open LLDP, TSAs are configured through the `ETS-CFG` TLV's `tsa` field. For
+example:
 
 ```
 $ lldptool -T -i swp1 -V ETS-CFG                                                    \
-        tsa=0:strict,1:strict,2:strict,3:strict,4:strict,5:strict,6:strict,7:strict \
+        tsa=0:strict,1:strict,2:strict,3:strict,4:strict,5:strict,6:strict,7:strict
 ```
-
-**Note:** In case of a congestion, if packets are not admitted to shared buffer,
-  they will be dropped. That is the case even if those packets are of higher
-  priority than the ones already admitted to the shared buffer. Make sure that
-  the quotas are configured in such a way that there is always room in the
-  egress buffer for the high-priority traffic to be admitted.
 
 ETS is implemented in the ASIC using a [weighted round robin (WRR)][6]
 algorithm. The device requires that the sum of the weights used amounts to
-`100`. Otherwise, changes do not take effect. To set the TSA for each TC to ETS,
-run:
+`100`. Otherwise, changes do not take effect. Thus when configuring TSAs to use
+ETS, it is typically also necessary to adjust bandwidth percentage allotment. In
+Open LLDP that is done through `ETS-CFG` TLV's `tcbw` field, whose argument is a
+list of bandwidth allotments, one for each TC:
 
 ```
 $ lldptool -T -i swp1 -V ETS-CFG                            \
         tsa=0:ets,1:ets,2:ets,3:ets,4:ets,5:ets,6:ets,7:ets \
         tcbw=12,12,12,12,13,13,13,13
 ```
+
+`mlnx_qos` similarly has a `--tcbw` command:
+
+```
+$ mlnx_qos -i swp1 --tsa=ets,ets,ets,ets,ets,ets,ets,ets \
+                   --tcbw=12,12,12,12,13,13,13,13
+```
+
+#### Shared Buffer Configuration
+
+In case of a congestion, if the criteria for admission of a packet to shared
+buffer are not met, and the packet in question is not in a lossless PG, it will
+be dropped. That is the case even if that packet is of higher priority or mapped
+to a higher-precedence TC than the ones already admitted to the shared buffer.
+In other words, once the packet is in the shared buffer, there is no way to punt
+it except through blunt tools such as Switch Lifetime Limit.
+
+It is therefore necessary to configure pool sizes and quotas in such a way that
+there is always room for high-priority traffic to be admitted.
+
+#### LLDP Configuration
 
 To allow neighbouring hosts to know about the ETS configuration, run:
 
@@ -495,7 +519,7 @@ $ lldptool -T -i swp1 -V ETS-CFG enableTx=yes
 This can be verified on a neighbouring host by running:
 
 ```
-hostA$ lldptool -i enp6s0 -n -t -V ETS-CFG
+host$ lldptool -i enp6s0 -n -t -V ETS-CFG
 IEEE 8021QAZ ETS Configuration TLV
          Willing: yes
          CBS: not supported
@@ -504,6 +528,7 @@ IEEE 8021QAZ ETS Configuration TLV
          TC Bandwidth: 12% 12% 12% 12% 13% 13% 13% 13%
          TSA_MAP: 0:ets 1:ets 2:ets 3:ets 4:ets 5:ets 6:ets 7:ets
 ```
+
 
 DSCP Rewrite
 ------------
