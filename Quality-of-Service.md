@@ -421,6 +421,8 @@ PFC delay allowance and can be set by running the following (in bits):
 $ lldptool -T -i swp1 -V PFC delay=32768
 ```
 
+Maximum configurable delay is 65535 bit.
+
 The resulting PG buffer:
 
 ```
@@ -444,7 +446,6 @@ The resulting PG buffer:
 ```
 
 If packets continue to be dropped, then the delay value should be increased.
-(Maximum configurable delay is 65535 bit times.)
 
 For PFC to work properly, both sides of the link need to be configured
 correctly. To do so, the willing bit needs to be set. Run:
