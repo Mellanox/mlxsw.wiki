@@ -14,6 +14,7 @@ supported by the ASIC and how they affect the previously described path.
     1. [Default Priority](#default-priority)
     1. [ACL-Based Priority Assignment](#acl-based-priority-assignment)
     1. [Priority Update in Forwarded IPv4 Packets](#priority-update-in-forwarded-ipv4-packets)
+1. [Priority Group Buffers](#priority-group-buffers)
 1. [Configuring Lossless Traffic](#configuring-lossless-traffic)
     1. [Shared Buffer Configuration](#shared-buffer-configuration)
     1. [The Xoff Threshold](#the-xoff-threshold)
@@ -54,8 +55,8 @@ headroom based on its SP. The port's headroom buffer is used to store incoming
 packets on the port while they go through the switch's pipeline and also to
 store packets in a lossless flow if they are not allowed to enter the switch's
 shared buffer. However, if there is no room for the packet in the headroom, it
-gets dropped. Mapping an SP to a PG buffer is explained in the [Traffic
-Scheduling section](#traffic-scheduling).
+gets dropped. Mapping an SP to a PG buffer is explained in the [Priority Group
+Buffers section](#priority-group-buffers).
 
 Once outside the switch's pipeline, the packet's ingress port, internal
 SP, egress port, and traffic class (TC) are known. Based on these
@@ -270,6 +271,30 @@ both IPv4 and IPv6 post-routing priority update in the chip. In other
 words, when this sysctl is cleared the priority assigned to a packet at
 ingress will be preserved after the packet is routed.
 
+Priority Group Buffers
+----------------------
+
+Priority group buffers (PG buffers) are the area of the switch shared buffer
+where packets are kept while they go through the switch's pipeline. For lossless
+flows, this is also the area where traffic is kept before it can be admitted to
+the shared buffer.
+
+After packet priority is assigned through the [trust PCP](#trust-pcp), [trust
+DSCP](#trust-dscp) or [default priority](#default-priority) mechanisms, the
+switch inspects priority map for the port, and determines which PG buffer should
+host a given packet. PGs 0 to 7 can be configured this way. PG8 is never used
+and control traffic is always directed to PG9.
+
+**Note:** changing the priority in the ACL and in the router does not impact PG
+  selection.
+
+Buffer sizes of PGs 0-7 are configured automatically. Unused buffers will have a
+zero size.
+
+Priority map is deduced from the [ETS priority map](#priority-map), as mapping
+different flows to different TCs at egress also implies that they should be
+separated at ingress.
+
 Configuring Lossless Traffic
 ----------------------------
 
@@ -453,9 +478,9 @@ With Open LLDP, use the `ETS-CFG` TLV's `up2tc` field. E.g.:
 $ lldptool -T -i swp1 -V ETS-CFG up2tc=0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7
 ```
 
-The above command creates 1:1 mapping from SP to TC. In addition, the command
-creates 1:1 mapping between SP and PG buffer, as mapping different flows to
-different TCs at egress also implies that they should be separated at ingress.
+The above command creates 1:1 mapping from SP to TC. In addition, as explained
+[elsewhere](#priority-group-buffers), the command creates 1:1 mapping between SP
+and PG buffer.
 
 #### Transmission Selection Algorithms
 
