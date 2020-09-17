@@ -14,13 +14,13 @@ supported by the ASIC and how they affect the previously described path.
     1. [Default Priority](#default-priority)
     1. [ACL-Based Priority Assignment](#acl-based-priority-assignment)
     1. [Priority Update in Forwarded IPv4 Packets](#priority-update-in-forwarded-ipv4-packets)
+1. [Configuring Lossless Traffic](#configuring-lossless-traffic)
+    1. [PFC Tx](#pfc-tx)
+    1. [PFC Rx](#pfc-rx)
+    1. [PAUSE Frames](#pause-frames)
 1. [Data Center Bridging](#data-center-bridging)
     1. [Incompatibility Between DCB and TC](#incompatibility-between-dcb-and-tc)
     1. [Enhanced Transmission Selection (ETS)](#enhanced-transmission-selection-ets)
-    1. [Priority-based Flow Control (PFC)](#priority-based-flow-control-pfc)
-        1. [PFC Tx](#pfc-tx)
-        1. [PFC Rx](#pfc-rx)
-1. [PAUSE Frames](#pause-frames)
 1. [DSCP Rewrite](#dscp-rewrite)
     1. [Trust DSCP](#trust-dscp-1)
     1. [ACL-Based DSCP Rewrite](#acl-based-dscp-rewrite)
@@ -72,8 +72,7 @@ Packets which are not eligible to enter the shared buffer stay in the
 headroom if they are associated with a lossless flow (mapped to a
 lossless PG).  Otherwise, they are dropped. The configuration of
 lossless flows is discussed in the
-[PFC](#priority-based-flow-control-pfc) and [PAUSE
-frames](#pause-frames) sections.
+[Configuring Lossless Traffic section](#configuring-lossless-traffic).
 
 #### Features by Version
 
@@ -267,6 +266,152 @@ both IPv4 and IPv6 post-routing priority update in the chip. In other
 words, when this sysctl is cleared the priority assigned to a packet at
 ingress will be preserved after the packet is routed.
 
+Configuring Lossless Traffic
+----------------------------
+
+Packets which are not eligible to enter the shared buffer can stay in the
+headroom, if they are associated with a lossless flow. To configure a PG as
+lossless, configure `enabled` attribute of `PFC` TLV using `lldptool`. For
+example, to enable PFC for priorities 1, 2 and 3, run:
+
+```
+$ lldptool -T -i swp1 -V PFC enabled=1,2,3
+```
+
+This command enables PFC for both Rx and Tx.
+
+**Note:** Setting a priority as lossless and mapping it to a PG buffer along
+with lossy priorities yields unpredictable behavior.
+
+Besides enabling PFC, [Shared Buffers](#shared-buffers) need to be configured
+suitably as well. Packets associated with a lossless flow can only stay in the
+headroom if the following conditions hold:
+
+* The pool associated with PFC priorities and TCs is static.
+
+* The per-Port and per-{Port, TC} quotas of the egress port are set to the
+  maximum allowed value.
+
+* When binding a lossless PG to a pool, the size of the pool and the quota
+  assigned to the {Port, PG} must be non-zero.
+
+**Note:** The threshold type of the default egress pool (pool #4) is
+dynamic and cannot be changed. Therefore, when PFC is enabled a
+different egress pool needs to be used.
+
+#### PFC Tx
+
+Packets with PFC-enabled priorities are allowed to stay in their assigned PG
+buffer in the port's headroom, but if the PG buffer is full they are dropped. To
+prevent that from happening, once the Xoff threshold in the PG buffer is reached
+the switch sends a PFC packet telling the transmitter to stop sending (Xoff)
+traffic for all the priorities sharing the same PG.
+
+However, traffic can still ingress through the port until the transmitter
+receives and processes the PFC packet. This amount of traffic is known as the
+PFC delay allowance and can be set by running the following (in bits):
+
+```
+$ lldptool -T -i swp1 -V PFC delay=32768
+```
+
+Maximum configurable delay is 65535 bit.
+
+The resulting PG buffer:
+
+```
+                         +----------------+   +
+                         |                |   |
+                         |                |   |
+                         |                |   |
+                         |                |   |
+                         |                |   |
+                         |                |   | Delay
+                         |                |   |
+                         |                |   |
+                         |                |   |
+                         |                |   |
+                         |                |   |
+    Xon/Xoff threshold   +----------------+   +
+                         |                |   |
+                         |                |   | 2 * MTU
+                         |                |   |
+                         +----------------+   +
+```
+
+If packets continue to be dropped, then the delay value should be increased.
+
+For PFC to work properly, both sides of the link need to be configured
+correctly. To do so, the willing bit needs to be set. Run:
+
+```
+$ lldptool -T -i swp1 -V PFC willing=no
+$ lldptool -T -i swp1 -V PFC enableTx=yes
+```
+
+And on `hostA`:
+
+```
+$ lldptool -T -i enp6s0 -V PFC willing=yes
+```
+
+When `hostA` receives the switch's PFC TLV, it will use its settings:
+
+```
+hostA$ lldptool -t -i enp6s0 -V PFC
+IEEE 8021QAZ PFC TLV
+         Willing: yes
+         MACsec Bypass Capable: no
+         PFC capable traffic classes: 8
+         PFC enabled: 1 2 3
+```
+
+Once the amount of data in the PG buffer goes below the threshold, a PFC packet
+is transmitted telling the other side to resume transmission (Xon).
+
+##### PFC Rx
+
+When a PFC packet is received by a port, it stops the TCs to which the
+priorities set in the PFC packet are mapped.
+
+**Note:** A PFC packet received for a PFC enabled priority stops lossy
+priorities from transmitting if they are mapped to the same TC as the lossless
+priority.
+
+#### PAUSE Frames
+
+To enable PAUSE frames on a port, run:
+
+```
+$ ethtool -A swp1 autoneg off rx on tx on
+```
+
+To query PAUSE frame parameters, run:
+
+```
+$ ethtool -a swp1
+Pause parameters for swp1
+Autonegotiate:  off
+RX:             on
+TX:             on
+```
+
+Unlike PFC configuration, it is not possible to set the delay parameter.
+Therefore, this delay is hardcoded as 155 Kbit. This is larger than what PFC
+allows, and is set according to a worst-case scenario of 100m cable. Due to this
+setting, if too many PG buffers are used and MTU is too large, the configuration
+may not fit to the port headroom limits, and may be rejected. E.g.:
+
+```
+$ lldptool -T -i swp1 -V ETS-CFG up2tc=0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7
+$ ethtool -A swp1 autoneg off rx on tx on
+$ ip link set dev swp1 mtu 10000
+RTNETLINK answers: No buffer space available
+```
+
+**Note:** It is not possible to have both PFC and PAUSE frames enabled on a port
+at the same time. Trying to do so generates an error.
+
 Data Center Bridging
 --------------------
 
@@ -348,152 +493,6 @@ IEEE 8021QAZ ETS Configuration TLV
          TC Bandwidth: 12% 12% 12% 12% 13% 13% 13% 13%
          TSA_MAP: 0:ets 1:ets 2:ets 3:ets 4:ets 5:ets 6:ets 7:ets
 ```
-
-#### Priority-based Flow Control (PFC)
-
-Packets which are not eligible to enter the shared buffer can stay in the
-headroom, if they are associated with a lossless flow. To configure a PG as
-lossless, configure `enabled` attribute of `PFC` TLV using `lldptool`. For
-example, to enable PFC for priorities 1, 2 and 3, run:
-
-```
-$ lldptool -T -i swp1 -V PFC enabled=1,2,3
-```
-
-This command enables PFC for both Rx and Tx.
-
-**Note:** Setting a priority as lossless and mapping it to a PG buffer along
-with lossy priorities yields unpredictable behavior.
-
-Besides enabling PFC, [Shared Buffers](#shared-buffers) need to be configured
-suitably as well. Packets associated with a lossless flow can only stay in the
-headroom if the following conditions hold:
-
-* The pool associated with PFC priorities and TCs is static.
-
-* The per-Port and per-{Port, TC} quotas of the egress port are set to the
-  maximum allowed value.
-
-* When binding a lossless PG to a pool, the size of the pool and the quota
-  assigned to the {Port, PG} must be non-zero.
-
-**Note:** The threshold type of the default egress pool (pool #4) is
-dynamic and cannot be changed. Therefore, when PFC is enabled a
-different egress pool needs to be used.
-
-##### PFC Tx
-
-Packets with PFC-enabled priorities are allowed to stay in their assigned PG
-buffer in the port's headroom, but if the PG buffer is full they are dropped. To
-prevent that from happening, once the Xoff threshold in the PG buffer is reached
-the switch sends a PFC packet telling the transmitter to stop sending (Xoff)
-traffic for all the priorities sharing the same PG.
-
-However, traffic can still ingress through the port until the transmitter
-receives and processes the PFC packet. This amount of traffic is known as the
-PFC delay allowance and can be set by running the following (in bits):
-
-```
-$ lldptool -T -i swp1 -V PFC delay=32768
-```
-
-Maximum configurable delay is 65535 bit.
-
-The resulting PG buffer:
-
-```
-                         +----------------+   +
-                         |                |   |
-                         |                |   |
-                         |                |   |
-                         |                |   |
-                         |                |   |
-                         |                |   | Delay
-                         |                |   |
-                         |                |   |
-                         |                |   |
-                         |                |   |
-                         |                |   |
-    Xon/Xoff threshold   +----------------+   +
-                         |                |   |
-                         |                |   | 2 * MTU
-                         |                |   |
-                         +----------------+   +
-```
-
-If packets continue to be dropped, then the delay value should be increased.
-
-For PFC to work properly, both sides of the link need to be configured
-correctly. To do so, the willing bit needs to be set. Run:
-
-```
-$ lldptool -T -i swp1 -V PFC willing=no
-$ lldptool -T -i swp1 -V PFC enableTx=yes
-```
-
-And on `hostA`:
-
-```
-$ lldptool -T -i enp6s0 -V PFC willing=yes
-```
-
-When `hostA` receives the switch's PFC TLV, it will use its settings:
-
-```
-hostA$ lldptool -t -i enp6s0 -V PFC
-IEEE 8021QAZ PFC TLV
-         Willing: yes
-         MACsec Bypass Capable: no
-         PFC capable traffic classes: 8
-         PFC enabled: 1 2 3
-```
-
-Once the amount of data in the PG buffer goes below the threshold, a PFC packet
-is transmitted telling the other side to resume transmission (Xon).
-
-##### PFC Rx
-
-When a PFC packet is received by a port, it stops the TCs to which the
-priorities set in the PFC packet are mapped.
-
-**Note:** A PFC packet received for a PFC enabled priority stops lossy
-priorities from transmitting if they are mapped to the same TC as the lossless
-priority.
-
-PAUSE Frames
-------------
-
-To enable PAUSE frames on a port, run:
-
-```
-$ ethtool -A swp1 autoneg off rx on tx on
-```
-
-To query PAUSE frame parameters, run:
-
-```
-$ ethtool -a swp1
-Pause parameters for swp1
-Autonegotiate:  off
-RX:             on
-TX:             on
-```
-
-Unlike PFC configuration, it is not possible to set the delay parameter.
-Therefore, this delay is hardcoded as 155 Kbit. This is larger than what PFC
-allows, and is set according to a worst-case scenario of 100m cable. Due to this
-setting, if too many PG buffers are used and MTU is too large, the configuration
-may not fit to the port headroom limits, and may be rejected. E.g.:
-
-```
-$ lldptool -T -i swp1 -V ETS-CFG up2tc=0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7
-$ ethtool -A swp1 autoneg off rx on tx on
-$ ip link set dev swp1 mtu 10000
-RTNETLINK answers: No buffer space available
-```
-
-**Note:** It is not possible to have both PFC and PAUSE frames enabled on a port
-at the same time. Trying to do so generates an error.
 
 DSCP Rewrite
 ------------
