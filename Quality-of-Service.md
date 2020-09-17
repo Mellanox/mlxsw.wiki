@@ -11,9 +11,6 @@ supported by the ASIC and how they affect the previously described path.
     1. [Default Priority](#default-priority)
     1. [ACL-Based Priority Assignment](#acl-based-priority-assignment)
     1. [Priority Update in Forwarded IPv4 Packets](#priority-update-in-forwarded-ipv4-packets)
-1. [DSCP Rewrite](#dscp-rewrite)
-    1. [Trust DSCP](#trust-dscp-1)
-    1. [ACL-Based DSCP Rewrite](#acl-based-dscp-rewrite)
 1. [Data Center Bridging](#data-center-bridging)
     1. [Incompatibility Between DCB and TC](#incompatibility-between-dcb-and-tc)
     1. [Enhanced Transmission Selection (ETS)](#enhanced-transmission-selection-ets)
@@ -21,6 +18,9 @@ supported by the ASIC and how they affect the previously described path.
         1. [PFC Tx](#pfc-tx)
         1. [PFC Rx](#pfc-rx)
 1. [PAUSE Frames](#pause-frames)
+1. [DSCP Rewrite](#dscp-rewrite)
+    1. [Trust DSCP](#trust-dscp-1)
+    1. [ACL-Based DSCP Rewrite](#acl-based-dscp-rewrite)
 1. [Shared Buffers](#shared-buffers)
     1. [Admission Rules](#admission-rules)
     1. [Pool Size](#pool-size)
@@ -237,59 +237,6 @@ This disables IPv4 priority update after forwarding in slow path, as well as
 both IPv4 and IPv6 post-routing priority update in the chip. In other
 words, when this sysctl is cleared the priority assigned to a packet at
 ingress will be preserved after the packet is routed.
-
-DSCP Rewrite
-------------
-
-#### Trust DSCP
-
-Packets that ingress the switch through a port that is in trust-DSCP mode, will
-have their DSCP value updated as they egress the switch. The same DSCP APP rules
-that are used for packet prioritization are used to configure the rewrite as
-well. If several priorities end up resolving to the same DSCP value (as they
-probably will), the highest DSCP is favored. For example:
-
-```
-$ lldptool -T -i swp1 -V APP    app=3,5,26      # Configure 3->26
-$ lldptool -T -i swp1 -V APP    app=3,5,24      # Keep 3->26
-$ lldptool -T -i swp1 -V APP -d app=3,5,26      # Configure 3->24
-```
-
-If there is no rule matching the priority of a packet, DSCP of that packet is
-rewritten to zero. As a consequence, if there are no rules at all configured at
-the egress port, all DSCP values are rewritten to zero.
-
-It is worth repeating that the decision to rewrite is made as the packet
-ingresses the switch through a trust-DSCP port, however the rewrite map to use
-is taken from the egress port.
-
-As a consequence, in mixed-trust switches, if a packet ingresses through a
-trust-PCP port, and egresses through a trust-DSCP port, its DSCP value will stay
-intact. That means that a DSCP value can leak from one domain to another, where
-it may have a different meaning. Therefore when running a switch with a mixture
-of trust levels, one needs to be careful that this is not a problem.
-
-#### ACL-Based DSCP Rewrite
-
-Spectrum switches allow rewriting packet's DSCP value in the ACL engine. The
-[[ACLs]] page talks about how to configure filters. In order to change packet
-DSCP, add a filter with the [action `pedit`](ACLs#editing-packet-headers). For
-IPv4 like this:
-
-```
-$ tc filter add dev swp1 ingress prot ip flower skip_sw \
-     action pedit ex munge ip tos set $((dscp << 2)) retain 0xfc
-```
-
-And for IPv6 like this:
-
-```
-$ tc filter add dev swp1 ingress prot ipv6 flower skip_sw \
-     action pedit ex munge ip6 traffic_class set $((dscp << 2)) retain 0xfc
-```
-
-The packets whose DSCP value is rewritten this way are not subject to the DSCP
-rewrite described [above](#trust-dscp-1).
 
 Data Center Bridging
 --------------------
@@ -518,6 +465,59 @@ RTNETLINK answers: No buffer space available
 
 **Note:** It is not possible to have both PFC and PAUSE frames enabled on a port
 at the same time. Trying to do so generates an error.
+
+DSCP Rewrite
+------------
+
+#### Trust DSCP
+
+Packets that ingress the switch through a port that is in trust-DSCP mode, will
+have their DSCP value updated as they egress the switch. The same DSCP APP rules
+that are used for packet prioritization are used to configure the rewrite as
+well. If several priorities end up resolving to the same DSCP value (as they
+probably will), the highest DSCP is favored. For example:
+
+```
+$ lldptool -T -i swp1 -V APP    app=3,5,26      # Configure 3->26
+$ lldptool -T -i swp1 -V APP    app=3,5,24      # Keep 3->26
+$ lldptool -T -i swp1 -V APP -d app=3,5,26      # Configure 3->24
+```
+
+If there is no rule matching the priority of a packet, DSCP of that packet is
+rewritten to zero. As a consequence, if there are no rules at all configured at
+the egress port, all DSCP values are rewritten to zero.
+
+It is worth repeating that the decision to rewrite is made as the packet
+ingresses the switch through a trust-DSCP port, however the rewrite map to use
+is taken from the egress port.
+
+As a consequence, in mixed-trust switches, if a packet ingresses through a
+trust-PCP port, and egresses through a trust-DSCP port, its DSCP value will stay
+intact. That means that a DSCP value can leak from one domain to another, where
+it may have a different meaning. Therefore when running a switch with a mixture
+of trust levels, one needs to be careful that this is not a problem.
+
+#### ACL-Based DSCP Rewrite
+
+Spectrum switches allow rewriting packet's DSCP value in the ACL engine. The
+[[ACLs]] page talks about how to configure filters. In order to change packet
+DSCP, add a filter with the [action `pedit`](ACLs#editing-packet-headers). For
+IPv4 like this:
+
+```
+$ tc filter add dev swp1 ingress prot ip flower skip_sw \
+     action pedit ex munge ip tos set $((dscp << 2)) retain 0xfc
+```
+
+And for IPv6 like this:
+
+```
+$ tc filter add dev swp1 ingress prot ipv6 flower skip_sw \
+     action pedit ex munge ip6 traffic_class set $((dscp << 2)) retain 0xfc
+```
+
+The packets whose DSCP value is rewritten this way are not subject to the DSCP
+rewrite described [above](#trust-dscp-1).
 
 Shared Buffers
 --------------
