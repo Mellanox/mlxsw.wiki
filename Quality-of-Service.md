@@ -15,8 +15,10 @@ supported by the ASIC and how they affect the previously described path.
     1. [ACL-Based Priority Assignment](#acl-based-priority-assignment)
     1. [Priority Update in Forwarded IPv4 Packets](#priority-update-in-forwarded-ipv4-packets)
 1. [Configuring Lossless Traffic](#configuring-lossless-traffic)
-    1. [PFC Tx](#pfc-tx)
-    1. [PFC Rx](#pfc-rx)
+    1. [Shared Buffer Configuration](#shared-buffer-configuration)
+    1. [The Xoff Threshold](#the-xoff-threshold)
+    1. [LLDP Configuration](#lldp-configuration)
+    1. [Reception of PFC Packets](#reception-of-pfc-packets)
     1. [PAUSE Frames](#pause-frames)
 1. [Data Center Bridging](#data-center-bridging)
     1. [Incompatibility Between DCB and TC](#incompatibility-between-dcb-and-tc)
@@ -283,11 +285,13 @@ This command enables PFC for both Rx and Tx.
 **Note:** Setting a priority as lossless and mapping it to a PG buffer along
 with lossy priorities yields unpredictable behavior.
 
+#### Shared Buffer Configuration
+
 Besides enabling PFC, [Shared Buffers](#shared-buffers) need to be configured
 suitably as well. Packets associated with a lossless flow can only stay in the
 headroom if the following conditions hold:
 
-* The pool associated with PFC priorities and TCs is static.
+* The pool associated with PFC PGs and TCs is static.
 
 * The per-Port and per-{Port, TC} quotas of the egress port are set to the
   maximum allowed value.
@@ -299,17 +303,24 @@ headroom if the following conditions hold:
 dynamic and cannot be changed. Therefore, when PFC is enabled a
 different egress pool needs to be used.
 
-#### PFC Tx
+#### The Xoff Threshold
 
 Packets with PFC-enabled priorities are allowed to stay in their assigned PG
 buffer in the port's headroom, but if the PG buffer is full they are dropped. To
-prevent that from happening, once the Xoff threshold in the PG buffer is reached
-the switch sends a PFC packet telling the transmitter to stop sending (Xoff)
-traffic for all the priorities sharing the same PG.
+prevent that from happening, there is a point in the PG buffer called the Xoff
+threshold. Once the amount of traffic in the PG reaches that threshold, the
+switch sends a PFC packet telling the transmitter to stop sending (Xoff) traffic
+for all the priorities sharing this PG. Once the amount of data in the PG buffer
+goes below the threshold, a PFC packet is transmitted telling the other side to
+resume transmission (Xon) again.
 
-However, traffic can still ingress through the port until the transmitter
-receives and processes the PFC packet. This amount of traffic is known as the
-PFC delay allowance and can be set by running the following (in bits):
+The Xon/Xoff threshold is autoconfigured and always equal to 2*(MTU rounded to
+cell size).
+
+Even after sending the PFC packet, traffic will keep arriving until the
+transmitter receives and processes the PFC packet. This amount of traffic is
+known as the PFC delay allowance. The delay allowance can be set by using the
+PFC `delay` key:
 
 ```
 $ lldptool -T -i swp1 -V PFC delay=32768
@@ -340,6 +351,9 @@ The resulting PG buffer:
 ```
 
 If packets continue to be dropped, then the delay value should be increased.
+The Xoff threshold is always autoconfigured.
+
+#### LLDP Configuration
 
 For PFC to work properly, both sides of the link need to be configured
 correctly. To do so, the willing bit needs to be set. Run:
@@ -349,16 +363,16 @@ $ lldptool -T -i swp1 -V PFC willing=no
 $ lldptool -T -i swp1 -V PFC enableTx=yes
 ```
 
-And on `hostA`:
+And on the host connected to the switch:
 
 ```
 $ lldptool -T -i enp6s0 -V PFC willing=yes
 ```
 
-When `hostA` receives the switch's PFC TLV, it will use its settings:
+When the host receives the switch's PFC TLV, it will use its settings:
 
 ```
-hostA$ lldptool -t -i enp6s0 -V PFC
+host$ lldptool -t -i enp6s0 -V PFC
 IEEE 8021QAZ PFC TLV
          Willing: yes
          MACsec Bypass Capable: no
@@ -366,10 +380,7 @@ IEEE 8021QAZ PFC TLV
          PFC enabled: 1 2 3
 ```
 
-Once the amount of data in the PG buffer goes below the threshold, a PFC packet
-is transmitted telling the other side to resume transmission (Xon).
-
-##### PFC Rx
+#### Reception of PFC Packets
 
 When a PFC packet is received by a port, it stops the TCs to which the
 priorities set in the PFC packet are mapped.
