@@ -497,12 +497,17 @@ TX:             on
 ```
 
 Unlike PFC configuration, it is not possible to set the delay parameter.
-Therefore, this delay is automatically set according to the worst case
-scenario.
+Therefore, this delay is hardcoded as 155 Kbit. This is larger than what PFC
+allows, and is set according to a worst-case scenario of 100m cable. Due to this
+setting, if too many PG buffers are used and MTU is too large, the configuration
+may not fit to the port headroom limits, and may be rejected. E.g.:
 
-**Note:** Enabling PAUSE frames on a port that has too many PG buffers
-configured can result in a failed operation due to the size limit of the
-port's headroom.
+```
+$ lldptool -T -i swp1 -V ETS-CFG up2tc=0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7
+$ ethtool -A swp1 autoneg off rx on tx on
+$ ip link set dev swp1 mtu 10000
+RTNETLINK answers: No buffer space available
+```
 
 **Note:** It is not possible to have both PFC and PAUSE frames enabled on a port
 at the same time. Trying to do so generates an error.
