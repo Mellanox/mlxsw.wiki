@@ -16,6 +16,8 @@ supported by the ASIC and how they affect the previously described path.
     1. [ACL-Based Priority Assignment](#acl-based-priority-assignment)
     1. [Priority Update in Forwarded IPv4 Packets](#priority-update-in-forwarded-ipv4-packets)
 1. [Priority Group Buffers](#priority-group-buffers)
+    1. [DCB Mode](#dcb-mode)
+    1. [TC Mode](#tc-mode)
 1. [Configuring Lossless Traffic](#configuring-lossless-traffic)
     1. [Shared Buffer Configuration](#shared-buffer-configuration)
     1. [The Xoff Threshold](#the-xoff-threshold)
@@ -93,6 +95,7 @@ lossless flows is discussed in the
 | **5.1**        | Spectrum-2 support                                               |
 | **5.6**        | Setting port-default priority                                    |
 | **5.7**        | ACL-based priority assignment, ACL-based DSCP rewrite            |
+| **5.10**       | Support for DCB buffer commands                                  |
 
 Tools
 -----
@@ -126,6 +129,11 @@ document](Link-Layer-Discovery-Protocol).
 `mlnx_qos` is a tool originally developed to configure Mellanox NICs, it can
 however be used in exactly the same manner for configuration of switches, or any
 other NIC-like devices.
+
+For most of the features, it is immaterial whether Open LLDP or `mlnx_qos` is
+chosen. For configuration and inspection of [priority group
+buffers](#priority-group-buffers) it is necessary to use the latter, because
+Open LLDP does not support the buffer commands.
 
 Priority Assignment
 -------------------
@@ -313,12 +321,85 @@ and control traffic is always directed to PG9.
 **Note:** changing the priority in the ACL and in the router does not impact PG
   selection.
 
-Buffer sizes of PGs 0-7 are configured automatically. Unused buffers will have a
-zero size.
+The way the PG buffers and priority map are configured depends on the way that
+the port egress is configured. The rest of this section describes the details.
+
+#### DCB Mode
+
+When traffic scheduling on the port is configured using the [DCB ETS
+commands](#traffic-scheduling), the port is in DCB mode.
+
+In that case, buffer sizes of PGs 0-7 are configured automatically. Unused
+buffers will have a zero size.
 
 Priority map is deduced from the [ETS priority map](#priority-map), as mapping
 different flows to different TCs at egress also implies that they should be
 separated at ingress.
+
+E.g. the following command will, in addition to the egress configuration,
+configure headroom priority map such that traffic with priorities 0-3 is
+assigned to PG0, and traffic with priorities 4-7 to PG1:
+
+```
+$ mlnx_qos -i swp1 --prio_tc=0,0,0,0,1,1,1,1
+```
+
+Use `mlnx_qos` again to inspect the current configuration:
+
+```
+$ mlnx_qos -i swp1
+[...]
+Receive buffer size (bytes): 3072,3072,0,0,0,0,0,0,total_size=16416
+[...]
+PFC configuration:
+        priority    0   1   2   3   4   5   6   7
+        enabled     0   0   0   0   0   0   0   0
+        buffer      0   0   0   0   1   1   1   1   <-- priority map
+[...]
+```
+
+**Note:** The interface only allows showing the size of the first 8 PG buffers,
+  out of the total of 10 buffers and internal mirroring buffer that the Spectrum
+  ASIC has. The reported `total_size` shows the full allocated size of the
+  headroom, including these hidden components, and therefore is not a simple sum
+  of the individual PG buffer sizes.
+
+#### TC Mode
+
+In TC mode, traffic scheduling is configured using [qdiscs](Queues-Management)
+and sizes of PG buffers are configured by hand using `mlnx_qos --buffer_size`:
+
+```
+$ mlnx_qos -i swp1 --buffer_size=25000,25000,0,0,0,0,0,0
+```
+
+**Note:** There is a minimum allowed size for a used PG buffer. The system will
+  always configure at least this minimum size, which is equal to [the Xoff
+  threshold](#the-xoff-threshold).
+
+The priority map is also configured directly, through the `mlxsw --prio2buffer`
+command:
+
+```
+$ mlnx_qos -i swp1 --prio2buffer=0,0,0,0,1,1,1,1
+```
+
+Use `mlnx_qos` again to inspect the current configuration:
+
+```
+$ mlnx_qos -i swp1
+[...]
+Receive buffer size (bytes): 25056,25056,0,0,0,0,0,0,total_size=60384
+[...]
+PFC configuration:
+        priority    0   1   2   3   4   5   6   7
+        enabled     0   0   0   0   0   0   0   0
+        buffer      0   0   0   0   1   1   1   1   <-- priority map
+[...]
+```
+
+**Note:** As [above](#dcb-mode), `total_size` is not a simple sum of shown PG
+sizes.
 
 Configuring Lossless Traffic
 ----------------------------
@@ -392,8 +473,8 @@ Even after sending the PFC packet, traffic will keep arriving until the
 transmitter receives and processes the PFC packet. This amount of traffic is
 known as the PFC delay allowance.
 
-When using Open LLDP, the delay allowance can be set by using the PFC `delay`
-key:
+In **DCB mode**, when using Open LLDP, the delay allowance can be set by using
+the PFC `delay` key:
 
 ```
 $ lldptool -T -i swp1 -V PFC delay=32768
@@ -408,7 +489,11 @@ Cable len: 32768
 [...]
 ```
 
-Maximum configurable delay is 65535 bit.
+Maximum delay configurable through this interface is 65535 bit.
+
+In **TC mode**, instead of configuring the delay allowance, the PG buffer size
+is set exactly. The Xoff is still autoconfigured, and whatever is above the Xoff
+mark is the delay allowance.
 
 The resulting PG buffer:
 
@@ -541,8 +626,8 @@ $ mlnx_qos -i swp1 --prio_tc=0,1,2,3,4,5,6,7
 ```
 
 The above command creates 1:1 mapping from SP to TC. In addition, as explained
-[elsewhere](#priority-group-buffers), the command creates 1:1 mapping between SP
-and PG buffer.
+[elsewhere](#dcb-mode), the command creates 1:1 mapping between SP and PG
+buffer.
 
 #### Transmission Selection Algorithms
 
