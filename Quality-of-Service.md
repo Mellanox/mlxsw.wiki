@@ -324,6 +324,21 @@ and control traffic is always directed to PG9.
 The way the PG buffers and priority map are configured depends on the way that
 the port egress is configured. The rest of this section describes the details.
 
+#### Buffer Size Granularity
+
+The Spectrum ASIC allocates the chip memory in units of cells. Cell size depends
+on a particular chip, and is reported by `devlink`:
+
+```
+$ devlink sb pool show
+pci/0000:03:00.0:
+  sb 0 pool 0 type ingress size 13768608 thtype dynamic cell_size 96
+[...]
+```
+
+Computed or requested buffer sizes are rounded up to the nearest cell size
+boundary.
+
 #### DCB Mode
 
 When traffic scheduling on the port is configured using the [DCB ETS
@@ -466,8 +481,8 @@ for all the priorities sharing this PG. Once the amount of data in the PG buffer
 goes below the threshold, a PFC packet is transmitted telling the other side to
 resume transmission (Xon) again.
 
-The Xon/Xoff threshold is autoconfigured and always equal to 2*(MTU rounded to
-cell size).
+The Xon/Xoff threshold is autoconfigured and always equal to 2*(MTU rounded up
+to [cell size](#buffer-size-granularity)).
 
 Even after sending the PFC packet, traffic will keep arriving until the
 transmitter receives and processes the PFC packet. This amount of traffic is
@@ -490,6 +505,14 @@ Cable len: 32768
 ```
 
 Maximum delay configurable through this interface is 65535 bit.
+
+**Note:** In the worst case scenario the delay will be made up of packets that
+  are all of size that is one byte larger than the cell size, which means each
+  packet will require almost twice its true size when buffered in the switch.
+  Furthermore, when the PAUSE or PFC frame is received, the host already may
+  have started transmitting another MTU-sized frame. The full formula for delay
+  allowance size therefore is 2 * (delay in bytes rounded up to [cell
+  size](#buffer-size-granularity)) + (MTU rounded up to cell size).
 
 In **TC mode**, instead of configuring the delay allowance, the PG buffer size
 is set exactly. The Xoff is still autoconfigured, and whatever is above the Xoff
