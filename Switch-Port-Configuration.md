@@ -284,6 +284,10 @@ $ ip -s link show sw1p5
     776        8        0       0       0       0
 ```
 
+**Note:** The `ip` utility only shows hardware statistics for netdevs
+representing physical ports. The statistics of virtual netdevs (e.g.,
+vlan, bridge) are software statistics.
+
 Using `ethtool`:
 
 ```
