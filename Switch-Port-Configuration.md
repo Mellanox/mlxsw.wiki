@@ -350,6 +350,7 @@ NIC statistics:
      tc_transmit_queue_tc_0: 0
      tc_no_buffer_discard_uc_tc_0: 0
      ...
+     transceiver_overheat: 0
 ```
 
 ##### Notes
@@ -439,6 +440,8 @@ class `X` dropped due to lack of shared buffer resources.
 14. `ptp_X`: on Spectrum-1, number of garbage-collected PTP packets and
     timestamps. See [PTP: Untimestamped
     Packets](Precision-Time-Protocol#untimestamped-packets) for details.
+15. `transceiver_overheat`: The number of times a transceiver's temperature was
+    higher than its configured threshold.
 
 ### Resetting Statistics
 
