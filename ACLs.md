@@ -594,6 +594,16 @@ installing more filters:
 
 The maximum number of supported policers and their current usage can be
 read via the `single_rate_policers` resource in [`devlink resource`][4].
+Example:
+
+```
+# devlink resource show pci/0000:06:00.0
+pci/0000:06:00.0:
+...
+  name global_policers size 2040 unit entry dpipe_tables none
+    resources:
+      name single_rate_policers size 1984 occ 0 unit entry dpipe_tables none
+```
 
 Matchall Classifier
 -------------------
