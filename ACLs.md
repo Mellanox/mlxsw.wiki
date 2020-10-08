@@ -26,6 +26,7 @@
    1. [Priority Assignment](#priority-assignment)
    1. [Editing Packet Headers](#editing-packet-headers)
    1. [Policing](#policing)
+      1. [Policing Limitations](#policing-limitations)
 1. [Matchall Classifier](#matchall-classifier)
 1. [Filter Chains](#filter-chains)
    1. [Chain Management](#chain-management)
@@ -604,6 +605,28 @@ pci/0000:06:00.0:
     resources:
       name single_rate_policers size 1984 occ 0 unit entry dpipe_tables none
 ```
+
+#### Policing Limitations
+
+1. Only the `rate`, `burst` and `conform-exceed` options are supported.
+   The rest are ignored.
+
+2. While conforming packets can be piped to other actions, packets that
+   exceed the policer's rate or burst size must be dropped.
+
+3. For optimal results, the configured burst size should be at least:
+
+   ```
+   min_burst = 0.4 * rate [bits]
+   ```
+
+   Where `rate` is the configured rate in kilobits per second. For
+   example, if the configured rate is `5gbit`, the minimum burst size
+   should be:
+
+   ```
+   min_burst = 0.4 * 5000000 = 2000000 [bits] = 250000 [bytes] = 250 [kb]
+   ```
 
 Matchall Classifier
 -------------------
