@@ -567,20 +567,24 @@ Module voltage                            : 0.0000 V
 Further Resources
 -----------------
 
-1. [SN2700/SN2400 Hardware User Manual (PDF)][3]
-2. man ethtool
-3. [Writing `udev` rules](http://www.reactivated.net/writing_udev_rules.html)
-4. man ip
-5. man devlink
-6. man devlink-dev
-7. man devlink-port
-8. man ifstat
+1. [SN2000 Series User Manual][3]
+1. [SN3000 Series User Manual][9]
+1. [SN4000 Series User Manual][10]
+1. man ethtool
+1. [Writing `udev` rules](http://www.reactivated.net/writing_udev_rules.html)
+1. man ip
+1. man devlink
+1. man devlink-dev
+1. man devlink-port
+1. man ifstat
 
 [1]: https://www.kernel.org/doc/Documentation/networking/switchdev.txt
 [2]: https://en.wikipedia.org/wiki/Jumbo_frame
-[3]: http://www.mellanox.com/related-docs/user_manuals/1U_HW_UM_SN2700_SN2410.pdf
+[3]: https://docs.mellanox.com/display/sn2000pub
 [4]: https://tools.ietf.org/html/rfc2863
 [5]: https://tools.ietf.org/html/rfc2819
 [6]: https://tools.ietf.org/html/rfc3635
 [7]: https://www.kernel.org/doc/html/latest/networking/ethtool-netlink.html#linkstate-get
 [8]: https://git.kernel.org/pub/scm/network/ethtool/ethtool.git
+[9]: https://docs.mellanox.com/display/sn3000um
+[10]: https://docs.mellanox.com/display/SS
