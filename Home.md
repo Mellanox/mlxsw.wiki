@@ -83,7 +83,7 @@ and benefit from the underlying hardware.
 | [5.6](5.6-Release-notes)   | Packet drops monitoring: Tunnel and exceptions. ETS and TBF qdisc offloads. Default port priority                          |
 | [5.7](5.7-Release-notes)   | Packet drops monitoring: ACL. FIFO stats offload, RED nodrop mode, ACL actions hardware stats types, packet trap policers, TC skbedit priority and pedit TOS / traffic_class |
 | [5.8](5.8-Release-notes)   | Control Plane Policing (CoPP), TC pedit TCP / UDP sport / dport                                                            |
-| 5.9                        | TC police action, monitoring shared buffer drops, link down reason                                                         |
+| [5.9](5.9-Release-notes)   | TC police action, monitoring shared buffer drops, link down reason                                                         |
 | 5.10                       | Firmware fatal events using `devlink health`, Support for DCB buffer commands, Critical and emergency alarms, `transceiver_overheat` counter |
 
 Reporting Issues
