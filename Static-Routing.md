@@ -10,6 +10,10 @@
     1. [IPv6 ECMP Routes](#ipv6-ecmp-routes)
     1. [Linkdown Nexthops](#linkdown-nexthops)
     1. [Multi-path Hash Policy](#multi-path-hash-policy)
+    1. [Nexthop Objects](#nexthop-objects)
+        1. [Blackhole Nexthops](#blackhole-nexthops)
+        2. [Native Support for RFC 5549](#native-support-for-rfc-5549)
+        3. [IPv6 Overlay Multi-path](#ipv6-overlay-multi-path)
 1. [IPv6 Source-specific Routing](#ipv6-source-specific-routing)
 1. [Disabling ICMP Redirects](#disabling-icmp-redirects)
     1. [In Hosts](#in-hosts)
@@ -27,6 +31,7 @@ Features by Version
 | **4.11**       | `net.ipv4.conf.default.ignore_routes_with_linkdown` support |
 | **4.14**       | IPv6 routing, nexthop offload indication                    |
 | **5.2**        | neighbour offload indication                                |
+| **5.11**       | Nexthop objects support                                     |
 
 Basic Settings
 --------------
@@ -285,6 +290,128 @@ addresses. Currently, this is not supported by the device.
 
 **Note:** Layer 4 fields are not considered for fragmented packets.
 
+#### Nexthop Objects
+
+Traditionally, when routes were programmed to the kernel they contained
+both the prefix information and the nexthop information. As seen
+[here][6], this results in sub-optimal insertion rates and in some
+cases, increased memory consumption.
+
+Since kernel 5.3, the kernel supports nexthops as separate objects. This
+allows user space to program nexthops to the kernel and assign them a
+numeric identifier. Later, user space can program routes and associate
+them with nexthop objects by specifying their numeric identifier.
+
+In the following example, a nexthop group is added with two nexthops:
+
+```
+# ip link set dev swp3 up
+# ip link set dev swp7 up
+# ip address add 192.0.2.2/28 dev swp3
+# ip address add 192.0.2.18/28 dev swp7
+# ip nexthop replace id 1 via 192.0.2.1 dev swp3
+# ip nexthop replace id 2 via 192.0.2.17 dev swp7
+# ip nexthop replace id 10 group 1/2
+# ip nexthop
+id 1 via 192.0.2.1 dev swp3 scope link offload
+id 2 via 192.0.2.17 dev swp7 scope link offload
+id 10 group 1/2 offload
+```
+
+A route using the nexthop group is then added:
+
+```
+# ip route replace 198.51.100.0/24 nhid 10
+# sysctl -qw net.ipv4.nexthop_compat_mode=0
+# ip route show 198.51.100.0/24
+198.51.100.0/24 nhid 10 rt_offload
+# sysctl -qw net.ipv4.nexthop_compat_mode=1
+# ip route show 198.51.100.0/24
+198.51.100.0/24 nhid 10 rt_offload
+        nexthop via 192.0.2.1 dev swp3 weight 1
+        nexthop via 192.0.2.17 dev swp7 weight 1
+```
+
+In the above example, the output of the `ip route` command changes based
+on the value of the `net.ipv4.nexthop_compat_mode` sysctl option. It is
+described as follows in the [kernel documentation][7]:
+
+```
+nexthop_compat_mode - BOOLEAN
+	New nexthop API provides a means for managing nexthops independent of
+	prefixes. Backwards compatibilty with old route format is enabled by
+	default which means route dumps and notifications contain the new
+	nexthop attribute but also the full, expanded nexthop definition.
+	Further, updates or deletes of a nexthop configuration generate route
+	notifications for each fib entry using the nexthop. Once a system
+	understands the new API, this sysctl can be disabled to achieve full
+	performance benefits of the new API by disabling the nexthop expansion
+	and extraneous notifications.
+	Default: true (backward compat mode)
+```
+
+Nexthop objects also support the following unique features which are not
+supported by the legacy API:
+
+##### Blackhole Nexthops
+
+By changing a nexthop to a blackhole nexthop, all the routes using the
+nexthop will start to silently drop packets. Example:
+
+```
+# ip nexthop replace id 3 blackhole
+# ip nexthop show id 3
+id 3 blackhole offload
+```
+
+The `offload` flag indicates that packets are dropped by the ASIC. To
+get visibility into packets dropped by such nexthops, enable the
+`blackhole_nexthop` trap:
+
+```
+# devlink trap set pci/0000:01:00.0 trap blackhole_nexthop action trap
+```
+
+Dropped packets can then be read using utilities such as [DropWatch][8]
+as explained [here][9].
+
+##### Native Support for RFC 5549
+
+IPv4 routes can be added when pointing to IPv6 nexthops. For example:
+
+```
+# ip nexthop replace id 4 via fe80::1 dev swp3
+# ip nexthop replace id 5 via fe80::2 dev swp7
+# ip nexthop replace id 20 group 4/5
+# ip nexthop
+id 1 via 192.0.2.1 dev swp3 scope link offload
+id 2 via 192.0.2.17 dev swp7 scope link offload
+id 3 blackhole offload
+id 4 via fe80::1 dev swp3 scope link offload
+id 5 via fe80::2 dev swp7 scope link offload
+id 10 group 1/2 offload
+id 20 group 4/5 offload
+# ip route replace 198.51.100.0/24 nhid 20
+# ip route show 198.51.100.0/24
+198.51.100.0/24 nhid 20 rt_offload
+        nexthop via inet6 fe80::1 dev swp3 weight 1
+        nexthop via inet6 fe80::2 dev swp7 weight 1
+```
+
+##### IPv6 overlay multi-path
+
+With the legacy API, it was not possible to perform multi-pathing
+between several device-only IPv6 nexthops. This is made possible with
+the nexthop API, which enables multi-pathing between several [GRE
+tunnels][10]. See [this example][11] from the kernel source tree for
+example usage.
+
+**Note:** iproute2 version 5.11 is required in order to display nexthop
+hardware flags (e.g., `offload`, `trap`)
+
+**Note:** By default, since version 7.3, FRR will try to install routes
+using nexthop objects
+
 IPv6 Source-specific Routing
 ----------------------------
 
@@ -446,9 +573,17 @@ about routing setup in Linux.
 
 1. man ip
 2. man sysctl.d
+3. man ip-nexthop
+4. ["Improving Route Scalability: Nexthops as Separate Objects" by David Ahern][6]
 
 [1]: https://www.kernel.org/doc/Documentation/networking/ip-sysctl.txt
 [2]: http://linux-ip.net/html/routing-intro.html
 [3]: https://www.freedesktop.org/software/systemd/man/sysctl.d.html
 [4]: https://en.wikipedia.org/wiki/Source-specific_routing
 [5]: https://en.wikipedia.org/wiki/One-armed_router
+[6]: https://linuxplumbersconf.org/event/4/contributions/434/attachments/251/436/nexthop-objects-talk.pdf
+[7]: https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html
+[8]: https://github.com/nhorman/dropwatch/
+[9]: https://github.com/Mellanox/mlxsw/wiki/Packet-Drops-Monitoring
+[10]: https://github.com/Mellanox/mlxsw/wiki/L3-Tunneling
+[11]: https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/tree/tools/testing/selftests/net/forwarding/gre_multipath_nh.sh
