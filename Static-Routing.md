@@ -1,4 +1,5 @@
 ##### Table of Contents
+1. [Features by Version](#features-by-version)
 1. [Basic Settings](#basic-settings)
 1. [Router Interfaces](#router-interfaces)
     1. [IPv6 Addresses and Interface Down](#ipv6-addresses-and-interface-down)
@@ -16,6 +17,16 @@
 1. [Abort Mechanism](#abort-mechanism)
 1. [Recommended Sysctl Configuration](#recommended-sysctl-configuration)
 1. [Further Resources](#further-resources)
+
+Features by Version
+-------------------
+
+| Kernel Version |                                                             |
+|:--------------:|:----------------------------------------------------------- |
+| **4.9**        | IPv4 routing                                                |
+| **4.11**       | `net.ipv4.conf.default.ignore_routes_with_linkdown` support |
+| **4.14**       | IPv6 routing, nexthop offload indication                    |
+| **5.2**        | neighbour offload indication                                |
 
 Basic Settings
 --------------
@@ -214,10 +225,6 @@ $ ip -6 route show 2001:db81::/32
 
 Alternatively, another nexthop can be added to the route.
 
-**Note:** As of Linux 4.14 the `offload` indication is reported
-on a per-nexthop basis and a matching `iproute2` version is required in
-order to display it.
-
 #### Linkdown Nexthops
 
 By default, when the carrier of a netdevice goes down, the routing
@@ -254,9 +261,6 @@ $ ip route show 192.168.100.0/24
 To make this option the default for all the netdevices on the system
 upon boot set `net.ipv4.conf.default.ignore_routes_with_linkdown=1` in
 the [sysctl configuration files][3].
-
-**Note:** The above is not reflected to the device in kernel versions
-prior to 4.11.
 
 **Note:** The mlxsw driver currently does not support this functionality
 in IPv6.
