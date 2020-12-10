@@ -27,7 +27,7 @@ Features by Version
 
 | Kernel Version |                                                             |
 |:--------------:|:----------------------------------------------------------- |
-| **4.9**        | IPv4 routing                                                |
+| **4.8**        | IPv4 routing                                                |
 | **4.11**       | `net.ipv4.conf.default.ignore_routes_with_linkdown` support |
 | **4.14**       | IPv6 routing, nexthop offload indication                    |
 | **5.2**        | neighbour offload indication                                |
