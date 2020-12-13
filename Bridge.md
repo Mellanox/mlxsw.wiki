@@ -12,7 +12,17 @@
 1. [Multicast Database Configuration](#multicast-database-configuration)
     1. [Multicast Querier](#multicast-querier)
 1. [Spanning Tree Protocol Configuration](#spanning-tree-protocol-configuration)
+1. [Q-in-Q](#q-in-q)
 1. [Further Resources](#further-resources)
+
+Features by Version
+-------------------
+
+| Kernel Version |                                                             |
+|:--------------:|:----------------------------------------------------------- |
+| **4.4**        | VLAN-aware bridge offload                                   |
+| **4.5**        | VLAN-unaware bridge offload                                 |
+| **5.11**       | Q-in-Q bridge offload                                       |
 
 VLAN-aware and VLAN-unaware Bridges
 -----------------------------------
@@ -427,6 +437,38 @@ $ ip link set dev BRDEV type bridge stp_state 1
 
 **Note:** STP is disabled by default. STP must be enabled before
 enabling the bridge netdev.
+
+Q-in-Q
+------
+
+802.1ad, also known as QinQ, is an extension to the 802.1q standard, which is
+concerned with passing possibly 802.1q-tagged packets through another VLAN-like
+tunnel. The format of 802.1ad tag is the same as 802.1q, except it uses the
+EtherType of 0x88a8, unlike 802.1q's 0x8100.
+
+To configure 802.1ad bridge, run:
+
+```
+ip link add dev br0 type bridge vlan_filtering 1 vlan_protocol 802.1ad
+```
+
+### Limitations
+
+The following conditions are not allowed:
+
+- 802.1ad VLAN netdevices, whether they are on top of a front-panel port
+  netdevice, a bridge port or a LAG
+
+- 802.1q VLAN netdevices on top of an 802.1ad bridge
+
+- VLAN netdevices on top of 802.1ad bridge ports
+
+- Enslavement of netdevices that already have a VLAN netdevice to an
+  802.1ad bridge
+
+- Addition of IP address to an 802.1ad bridge
+
+- Changing bridge protocol
 
 Further Resources
 -----------------
