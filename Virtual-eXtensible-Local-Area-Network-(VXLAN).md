@@ -13,6 +13,7 @@
 1. [VXLAN Routing](#vxlan-routing)
     1. [Asymmetric Routing](#asymmetric-routing)
     1. [Symmetric Routing](#symmetric-routing)
+1. [Q-in-VNI](#q-in-vni)
 1. [Features and Limitations](#features-and-limitations)
 1. [Further Resources](#further-resources)
 
@@ -611,6 +612,27 @@ Spectrum-1 ASIC. Refer to [this
 section](Installation#querying-asic-revision) for instructions on how to
 determine the ASIC revision.
 
+Q-in-VNI
+--------
+
+Traditional VxLAN bridge takes traffic from a VLAN, strips the VLAN tag,
+encapsulates the result in IP/UDP/VxLAN headers, and routes the result.
+This stays the same for Q-in-VNI, the difference being that the VLAN popped
+is the sVLAN, not cVLAN. As a result, the packet inside the VxLAN encapsulation
+is tagged.
+
+In Linux, Q-in-VNI bridging is achieved by adding the VxLAN device to an 802.1ad
+bridge instead of an 802.1q bridge.
+
+### Limitations
+
+#### Linux 5.11
+
+- Dual VxLAN bridge is not supported, i.e., VxLAN with an 802.1ad bridge and
+  VxLAN with an 802.1d bridge cannot coexist
+
+- No support for VxLAN with an 802.1ad bridge for Spectrum-1
+
 Features and Limitations
 ------------------------
 
@@ -621,6 +643,7 @@ Features and Limitations
 | **4.20**       | Support for VXLAN with VLAN-unaware bridges                          |
 | **5.0**        | Support for VXLAN with VLAN-aware bridges, Support for VXLAN routing |
 | **5.1**        | Spectrum-2 support, FDB vetoing                                      |
+| **5.11**       | Q-in-VNI Spectrum-2 support, no dual VXLAN bridge                    |
 
 #### Limitations
 
