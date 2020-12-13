@@ -1,20 +1,20 @@
 ##### Table of Contents
 
 1. [Introduction](#introduction)
-2. [Use with VLAN-unaware Bridges](#use-with-vlan-unaware-bridges)
+1. [Use with VLAN-unaware Bridges](#use-with-vlan-unaware-bridges)
     1. [Decapsulation](#decapsulation)
-    2. [Encapsulation](#encapsulation)
+    1. [Encapsulation](#encapsulation)
         1. [Unicast Forwarding](#unicast-forwarding)
-        2. [Flooding](#flooding)
-    3. [Bridge MAC Address](#bridge-mac-address)
-3. [Use with VLAN-aware Bridges](#use-with-vlan-aware-bridges)
-4. [VXLAN Learning](#vxlan-learning)
-5. [Neighbour Suppression](#neighbour-suppression)
-6. [VXLAN Routing](#vxlan-routing)
+        1. [Flooding](#flooding)
+    1. [Bridge MAC Address](#bridge-mac-address)
+1. [Use with VLAN-aware Bridges](#use-with-vlan-aware-bridges)
+1. [VXLAN Learning](#vxlan-learning)
+1. [Neighbour Suppression](#neighbour-suppression)
+1. [VXLAN Routing](#vxlan-routing)
     1. [Asymmetric Routing](#asymmetric-routing)
-    2. [Symmetric Routing](#symmetric-routing)
-7. [Features and Limitations](#features-and-limitations)
-8. [Further Resources](#further-resources)
+    1. [Symmetric Routing](#symmetric-routing)
+1. [Features and Limitations](#features-and-limitations)
+1. [Further Resources](#further-resources)
 
 Introduction
 ------------
