@@ -1,18 +1,18 @@
 ##### Table of Contents
 1. [VLAN-aware and VLAN-unaware Bridges](#vlan-aware-and-vlan-unaware-bridges)
-2. [Bridge Device Configuration](#bridge-device-configuration)
+1. [Bridge Device Configuration](#bridge-device-configuration)
     1. [VLAN-aware Configuration](#vlan-aware-configuration)
-3. [VLAN Devices](#vlan-devices)
-4. [Bridge Membership](#bridge-membership)
+1. [VLAN Devices](#vlan-devices)
+1. [Bridge Membership](#bridge-membership)
     1. [VLAN-aware Bridge](#vlan-aware-bridge)
         1. [VLAN Configuration](#vlan-configuration)
-    2. [VLAN-unaware Bridge](#vlan-unaware-bridge)
-5. [Bridge Port Configuration](#bridge-port-configuration)
-6. [Forwarding Database Configuration](#forwarding-database-configuration)
-7. [Multicast Database Configuration](#multicast-database-configuration)
+    1. [VLAN-unaware Bridge](#vlan-unaware-bridge)
+1. [Bridge Port Configuration](#bridge-port-configuration)
+1. [Forwarding Database Configuration](#forwarding-database-configuration)
+1. [Multicast Database Configuration](#multicast-database-configuration)
     1. [Multicast Querier](#multicast-querier)
-8. [Spanning Tree Protocol Configuration](#spanning-tree-protocol-configuration)
-9. [Further Resources](#further-resources)
+1. [Spanning Tree Protocol Configuration](#spanning-tree-protocol-configuration)
+1. [Further Resources](#further-resources)
 
 VLAN-aware and VLAN-unaware Bridges
 -----------------------------------
