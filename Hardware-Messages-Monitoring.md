@@ -45,6 +45,9 @@ This command will record the EMADs into `emad.pcap` with LINKTYPE=1
 `bwz` depends on `pcapy`, a Python package for processing PCAP files.
 `devlink-hwmsg` depends on `python3-perf` package.
 
+It is also possible to record EMADs using the [`emadump` utility][5], as
+explained [here][6].
+
 Dissect EMADs
 -------------
 
@@ -112,3 +115,5 @@ More information appears in [Wireshark documentation][4].
 [2]: https://github.com/Mellanox/mlxsw/blob/master/Debugging/EMADs/emad_dissector.lua
 [3]: https://www.wireshark.org/download.html
 [4]: https://wiki.wireshark.org/DisplayFilters
+[5]: https://github.com/Mellanox/mlxsw/blob/master/Debugging/libbpf-tools/
+[6]: https://github.com/Mellanox/mlxsw/blob/master/Debugging/libbpf-tools/src/emadump_example.txt
