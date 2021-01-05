@@ -470,6 +470,8 @@ The following conditions are not allowed:
 
 - Changing bridge protocol
 
+- Creating more than one VLAN-aware bridge (regardless of protocol)
+
 Further Resources
 -----------------
 
