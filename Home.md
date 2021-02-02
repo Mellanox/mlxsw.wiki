@@ -84,7 +84,7 @@ and benefit from the underlying hardware.
 | [5.7](5.7-Release-notes)   | Packet drops monitoring: ACL. FIFO stats offload, RED nodrop mode, ACL actions hardware stats types, packet trap policers, TC skbedit priority and pedit TOS / traffic_class |
 | [5.8](5.8-Release-notes)   | Control Plane Policing (CoPP), TC pedit TCP / UDP sport / dport                                                            |
 | [5.9](5.9-Release-notes)   | TC police action, monitoring shared buffer drops, link down reason                                                         |
-| 5.10                       | Firmware fatal events using `devlink health`, Support for DCB buffer commands, Critical and emergency alarms, `transceiver_overheat` counter |
+| [5.10](5.10-Release-notes)  | Firmware fatal events using `devlink health`, Support for DCB buffer commands, Critical and emergency alarms, `transceiver_overheat` counter |
 | 5.11                       | Nexthop objects support, Q-in-Q, Q-in-VNI                                                                                  |
 
 Reporting Issues
