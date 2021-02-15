@@ -19,6 +19,7 @@
     1. [In Hosts](#in-hosts)
     1. [In Routers](#in-routers)
 1. [Abort Mechanism](#abort-mechanism)
+1. [Route Offload Notifications](#route-offload-notifications)
 1. [Recommended Sysctl Configuration](#recommended-sysctl-configuration)
 1. [Further Resources](#further-resources)
 
@@ -32,6 +33,7 @@ Features by Version
 | **4.14**       | IPv6 routing, nexthop offload indication                    |
 | **5.2**        | neighbour offload indication                                |
 | **5.11**       | Nexthop objects support                                     |
+| **5.12**       | Route offload notifications                                 |
 
 Basic Settings
 --------------
@@ -483,6 +485,38 @@ to re-enable routes offloading to hardware.
 
 **Note:** There is an ongoing discussion regarding fixing the `abort`
 mechanism and make the behaviour more sane for the end user.
+
+Route Offload Notifications
+---------------------------
+
+When routes are programmed to hardware they are marked with one of the
+following flags:
+- `RTM_F_OFFLOAD` for routes that offload traffic from the kernel
+- `RTM_F_TRAP` for routes that trap packets to the kernel for processing
+  (e.g., host routes)
+- `RTM_F_OFFLOAD_FAILED` for routes that failed to be installed to
+  hardware
+
+By default, user space does not receive `RTM_NEWROUTE` notifications
+when these flags change. This behaviour is controlled by the
+`net.ipv4.fib_notify_on_flag_change` and
+`net.ipv6.fib_notify_on_flag_change` sysctls. Possible values:
+
+0 - Do not emit notifications
+1 - Emit notifications
+2 - Emit notifications only for `RTM_F_OFFLOAD_FAILED` flag change
+
+The default value is 0.
+
+To monitor the notifications, use:
+
+```
+$ ip monitor route
+```
+
+The notifications can be used, for example, by a routing daemon to delay
+advertisement of a route until it was successfully installed in
+hardware.
 
 Recommended Sysctl Configuration
 --------------------------------
