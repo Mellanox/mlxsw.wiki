@@ -502,9 +502,9 @@ when these flags change. This behaviour is controlled by the
 `net.ipv4.fib_notify_on_flag_change` and
 `net.ipv6.fib_notify_on_flag_change` sysctls. Possible values:
 
-0 - Do not emit notifications
-1 - Emit notifications
-2 - Emit notifications only for `RTM_F_OFFLOAD_FAILED` flag change
+- 0 - Do not emit notifications
+- 1 - Emit notifications
+- 2 - Emit notifications only for `RTM_F_OFFLOAD_FAILED` flag change
 
 The default value is 0.
 
