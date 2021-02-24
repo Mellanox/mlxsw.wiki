@@ -633,6 +633,10 @@ bridge instead of an 802.1q bridge.
 
 - No support for VxLAN with an 802.1ad bridge for Spectrum-1
 
+- SVIs on top of an 802.1ad bridge are forbidden
+
+- No support for neighbour suppression and VxLAN routing
+
 Features and Limitations
 ------------------------
 
