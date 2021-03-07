@@ -185,6 +185,8 @@ $ ip link set dev vx10010 master br0
 $ bridge vlan add vid 10 dev vx10010 pvid untagged
 ```
 
+A VXLAN tunnel that is not mapped to a VLAN will not be offloaded.
+
 The same VLAN cannot be mapped to multiple VNIs:
 
 ```
