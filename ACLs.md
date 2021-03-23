@@ -21,6 +21,7 @@
    1. [Accepting Packets](#accepting-packets)
    1. [Forwarding Packets](#forwarding-packets)
    1. [Mirroring Packets](#mirroring-packets)
+   1. [Sampling Packets](#sampling-packets)
    1. [VLAN Modify](#vlan-modify)
    1. [Chain Goto](#chain-goto)
    1. [Priority Assignment](#priority-assignment)
@@ -60,6 +61,7 @@ Closely related are then filters.
 | **5.7**        | Action skbedit priority, pedit TOS / traffic_class          |
 | **5.8**        | Action pedit tcp / udp sport / dport                        |
 | **5.9**        | Action police                                               |
+| **5.13**       | Action sample                                               |
 
 #### Filters
 
@@ -463,6 +465,14 @@ The `mirred egress mirror` action causes packets to be copied to the egress of a
 specified port. The [[Port Mirroring]] page discusses the mirred offload in more
 detail.
 
+#### Sampling Packets
+
+The `sample` action samples packets according to a configured sampling
+rate (i.e., 1 out of N packets). Sampled packets are forwarded by the
+data path (software or hardware), but a copy can be sent to higher
+layers (e.g., user space) for inspection. The [[Packet Sampling]] page
+discusses sampling in more detail.
+
 #### VLAN Modify
 
 The action `vlan modify` allows changing of the VLAN ID:
@@ -856,6 +866,7 @@ documentation)
 5. [Linux Traffic Control Classifier-Action Subsystem Architecture][3]
 6. man tc-police
 7. man devlink-resource
+8. man tc-sample
 
 [1]: https://github.com/Mellanox/mlxsw/wiki/tc-filters.pdf
 [2]: https://en.wikipedia.org/wiki/EtherType

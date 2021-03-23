@@ -87,6 +87,7 @@ and benefit from the underlying hardware.
 | [5.10](5.10-Release-notes)  | Firmware fatal events using `devlink health`, Support for DCB buffer commands, Critical and emergency alarms, `transceiver_overheat` counter |
 | 5.11                       | Nexthop objects support, Q-in-Q, Q-in-VNI                                                                                  |
 | 5.12                       | Route offload notifications                                                                                                |
+| 5.13                       | Egress and flow-based sampling with extra metadata                                                                         |
 
 Reporting Issues
 ----------------

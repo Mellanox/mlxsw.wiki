@@ -13,6 +13,7 @@
 * [[Quality of Service]]
 * [[Queues Management]]
 * [[Port Mirroring]]
+* [[Packet Sampling]]
 * [[ACLs]]
 * [[OVS]]
 * [[Resource Management]]
