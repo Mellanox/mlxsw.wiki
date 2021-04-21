@@ -628,16 +628,16 @@ bridge instead of an 802.1q bridge.
 
 ### Limitations
 
-#### Linux 5.11
-
-- Dual VxLAN bridge is not supported, i.e., VxLAN with an 802.1ad bridge and
-  VxLAN with an 802.1d bridge cannot coexist
-
 - No support for VxLAN with an 802.1ad bridge for Spectrum-1
 
 - SVIs on top of an 802.1ad bridge are forbidden
 
 - No support for neighbour suppression and VxLAN routing
+
+#### Linux 5.11
+
+- Dual VxLAN bridge is not supported, i.e., VxLAN with an 802.1ad bridge and
+  VxLAN with an 802.1d bridge cannot coexist
 
 Features and Limitations
 ------------------------
@@ -650,6 +650,7 @@ Features and Limitations
 | **5.0**        | Support for VXLAN with VLAN-aware bridges, Support for VXLAN routing |
 | **5.1**        | Spectrum-2 support, FDB vetoing                                      |
 | **5.11**       | Q-in-VNI Spectrum-2 support, no dual VXLAN bridge                    |
+| **5.13**       | Q-in-VNI Spectrum-2 support, VxLAN with an 802.1ad bridge and VxLAN with an 802.1d bridge can coexist |
 
 #### Limitations
 
