@@ -158,15 +158,21 @@ See the [tool's official page][5] for more information.
 
 ##### Packet Dissection Using Wireshark
 
-In its current form, an obvious limitation of the `psample` utility is
-that it only shows sampled packets' metadata. It does not show the
-contents of the sampled packets. This limitation can be workaround by
-having `tshark` listen on the `nlmon` interface while the `psample`
-utility is reading sampled packets from its netlink socket. For example:
+It is possible to dissect sampled packets using Wireshark or its terminal
+equivalent, `tshark`.
+
+After capturing packets using `psample`, they can be imported into Wireshark.
 
 ```
-# ip link add name nlmon0 up type nlmon
-# tshark -i nlmon0 -Y 'eth.type==0x0800' -O psample
+$ psample --write - | tshark -r - -V
+```
+
+It is also possible to filter on specific fields in the encapsulating
+netlink packet. For example, to filter sampled packets received from a
+particular netdev, run:
+
+```
+$ psample --write - | tshark -r - -V -Y 'netlink.psample.iifindex==5'
 ```
 
 To list the fields exposed by the `psample` dissector, run:
