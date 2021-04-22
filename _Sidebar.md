@@ -13,7 +13,6 @@
 * [[Quality of Service]]
 * [[Queues Management]]
 * [[Port Mirroring]]
-* [[Packet Sampling]]
 * [[ACLs]]
 * [[OVS]]
 * [[Resource Management]]
@@ -40,3 +39,4 @@
 * [[SOS Report]]
 * [[Firmware Dump]]
 * [[Packet Drops Monitoring]]
+* [[Packet Sampling]]
