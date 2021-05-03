@@ -8,6 +8,7 @@
 1. [Link Down Reason](#link-down-reason)
 1. [Port MTU](#port-mtu)
 1. [Port Speed](#port-speed)
+1. [Port Lanes](#port-lanes)
 1. [Port Statistics](#port-statistics)
     1. [Software Statistics](#software-statistics)
     1. [Hardware Statistics](#hardware-statistics)
@@ -26,6 +27,7 @@ Features by Version
 |:--------------:|:----------------------------------------------------------- |
 | **4.6**        | Port splitting                                              |
 | **5.9**        | Link down reason                                            |
+| **5.12**       | ethtool lanes support                                       |
 
 Port Identification
 -------------------
@@ -241,6 +243,33 @@ all the supported 100Gb/s link modes:
 ```
 
 The complete list can be found in `man ethtool`.
+
+Port Lanes
+----------
+
+In Spectrum-2 and later ASICs, some speeds can be achieved with
+different number of lanes. In order to choose the number of lanes, port
+lanes configuration can be preformed with the `ethtool` utility.
+Assuming the port's operational status is up, the user can query the
+number of lanes currently used by the port:
+
+```
+$ ethtool swp1 | grep Lanes
+        Lanes: 4
+```
+
+To advertise all link modes with a speed of 100Gbps that use two lanes,
+run:
+
+```
+$ ethtool -s swp1 speed 100000 lanes 2 autoneg on
+```
+
+To force a speed of 100Gbps using four lanes, run:
+
+```
+$ ethtool -s swp1 speed 100000 lanes 4 autoneg off
+```
 
 Port Statistics
 ---------------
