@@ -86,7 +86,7 @@ and benefit from the underlying hardware.
 | [5.9](5.9-Release-notes)   | TC police action, monitoring shared buffer drops, link down reason                                                         |
 | [5.10](5.10-Release-notes)  | Firmware fatal events using `devlink health`, Support for DCB buffer commands, Critical and emergency alarms, `transceiver_overheat` counter |
 | [5.11](5.11-Release-notes) | Nexthop objects support, Q-in-Q, Q-in-VNI                                                                                  |
-| 5.12                       | Route offload notifications                                                                                                |
+| 5.12                       | Route offload notifications, ethtool lanes support                                                                         |
 | 5.13                       | Egress and flow-based sampling with extra metadata                                                                         |
 
 Reporting Issues
