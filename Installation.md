@@ -246,9 +246,9 @@ recovery-x86_64-mlnx_x86-r5.0.1410.initrd
 Create the following PXE label on the server:
 
 ```
-LABEL ONIE_r5.0.1410
-	KERNEL /mlnx_x86-r5.0.1410.vmlinuz
-	APPEND /recovery-x86_64-mlnx_x86-r5.0.1410.initrd panic=10 noexec=off console=ttyS0,115200n8 ramdisk_size=1048576 root=/dev/ram boot_reason=embed install_url=file:///lib/onie/onie-updater boot_env=recovery acpi_enforce_resources=no nmi_watchdog=0
+LABEL ONIE
+	kernel /mlnx_x86-r5.0.1410.vmlinuz
+	append /recovery-x86_64-mlnx_x86-r5.0.1410.initrd console=ttyS0,115200n8 ramdisk_size=1048576 root=/dev/ram boot_reason=embed install_url=file:///lib/onie/onie-updater boot_env=recovery
 ```
 
 Make sure the switch is configured to boot from PXE, reboot it and choose
