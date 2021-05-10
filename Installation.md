@@ -252,7 +252,7 @@ LABEL ONIE
 ```
 
 Make sure the switch is configured to boot from PXE, reboot it and choose
-the `ONIE_r5.0.1410` label in the PXE menu.
+the `ONIE` label in the PXE menu.
 
 #### Using a USB Drive
 
