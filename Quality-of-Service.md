@@ -7,8 +7,8 @@ supported by the ASIC and how they affect the previously described path.
 1. [Packet Forwarding](#packet-forwarding)
 1. [Tools](#tools)
     1. [Linux Kernel Configuration](#linux-kernel-configuration)
+    1. [`iproute2` `dcb`](#iproute2-dcb)
     1. [Open LLDP](#open-lldp)
-    1. [`mlnx_qos`](#mlnx_qos)
 1. [Priority Assignment](#priority-assignment)
     1. [Trust PCP](#trust-pcp)
     1. [Trust DSCP](#trust-dscp)
@@ -21,7 +21,7 @@ supported by the ASIC and how they affect the previously described path.
 1. [Configuring Lossless Traffic](#configuring-lossless-traffic)
     1. [Shared Buffer Configuration](#shared-buffer-configuration)
     1. [The Xoff Threshold](#the-xoff-threshold)
-    1. [LLDP Configuration](#lldp-configuration)
+    1. [Remote End Configuration](#remote-end-configuration)
     1. [Reception of PFC Packets](#reception-of-pfc-packets)
     1. [PAUSE Frames](#pause-frames)
 1. [Traffic Scheduling](#traffic-scheduling)
@@ -29,7 +29,7 @@ supported by the ASIC and how they affect the previously described path.
     1. [Priority Map](#priority-map)
     1. [Transmission Selection Algorithms](#transmission-selection-algorithms)
     1. [Shared Buffer Configuration](#shared-buffer-configuration-1)
-    1. [LLDP Configuration](#lldp-configuration-1)
+    1. [Remote End Configuration](#remote-end-configuration-1)
 1. [DSCP Rewrite](#dscp-rewrite)
     1. [Trust DSCP](#trust-dscp-1)
     1. [ACL-Based DSCP Rewrite](#acl-based-dscp-rewrite)
@@ -101,10 +101,9 @@ Tools
 -----
 
 Quality of service on mlxsw is configured using predominantly three interfaces:
-DCB, TC and devlink. While devlink and TC are configured through commands of the
-same names in the `iproute2` suite, there is no established tool to configure
-DCB. In this guide we are using [`Open LLDP`][4] and `mlnx_qos` ([code][15] and
-[documentation][16]).
+DCB, TC and devlink. All three can be configured through `iproute2` tools.
+[`Open LLDP`][4] can be used to configure DCB as well, and is covered together
+with the `iproute2` tool in this document.
 
 For an overview of DCB and particularly DCB operation in Linux please refer to
 [this article][3].
@@ -113,6 +112,11 @@ For an overview of DCB and particularly DCB operation in Linux please refer to
 
 To enable DCB support in the `mlxsw_spectrum` driver,
 `CONFIG_MLXSW_SPECTRUM_DCB=y` is needed.
+
+#### `iproute2` `dcb`
+
+`iproute2` has had support for configuration of DCB through the `dcb` tool since
+the release 5.11, although the `app` object has not been added until 5.12.
 
 #### Open LLDP
 
@@ -124,22 +128,15 @@ manages individual interfaces through the Linux DCB interface.
 For further information on LLDP support, it is advised to go over the [LLDP
 document](Link-Layer-Discovery-Protocol).
 
-#### `mlnx_qos`
-
-`mlnx_qos` is a tool originally developed to configure Mellanox NICs, it can
-however be used in exactly the same manner for configuration of switches, or any
-other NIC-like devices.
-
-For most of the features, it is immaterial whether Open LLDP or `mlnx_qos` is
-chosen. For configuration and inspection of [priority group
-buffers](#priority-group-buffers) it is necessary to use the latter, because
-Open LLDP does not support the buffer commands.
+For most of the features, it is immaterial whether Open LLDP or `iproute2` is
+chosen. However the `iproute2` tool has a more complete support, and e.g. DCB
+buffer object can currently not be configured through Open LLDP.
 
 Priority Assignment
 -------------------
 
 Switch Priority (SP) of a packet can be derived from packet headers, or assigned
-by default. Which headers are used when deriving packet priority depends on
+by default. Which headers are used when deriving SP of a packet depends on
 configuration of Trust Level of the port through which a given packet ingresses.
 `mlxsw` currently recognizes two trust levels: "Trust PCP" (or Trust L2; this is
 the default) and "Trust DSCP" (or Trust L3).
@@ -174,6 +171,25 @@ After the first APP rule is added for a given port, this port's trust level is
 toggled to DSCP. It stays in this mode until all DSCP APP rules are removed
 again.
 
+Use `dcb app` attribute `dscp-prio` to manage the DSCP APP entries:
+
+```
+$ dcb app add dev <port> dscp-prio <DSCP>:<SP> # Insert rule.
+$ dcb app del dev <port> dscp-prio <DSCP>:<SP> # Delete rule.
+$ dcb app show dev <port> dscp-prio            # Show rules.
+```
+
+For example, to assign priority 3 to packets with DSCP 24 (symbolic name CS3):
+
+```
+$ dcb app add dev swp1 dscp-prio 24:3   # Either using numerical value
+$ dcb app add dev swp1 dscp-prio CS3:3  # Or using symbolic name
+$ dcb app show dev swp1 dscp-prio
+dscp-prio CS3:3
+$ dcb -N app show dev swp1 dscp-prio
+dscp-prio 24:3
+```
+
 In Open LLDP, the DCB APP entries are configured as follows:
 
 ```
@@ -189,29 +205,25 @@ the reason is that the package that you are using does not carry the patch.
 **Note:** The use of selector 5 is described in the draft standard 802.1Qcd/D2.1
 Table D-9.
 
-With `mlnx_qos`, one would use the `--dscp2prio` command:
-
-```
-$ mlnx_qos -i <port> --dscp2prio=set,<DSCP>,<SP>    # Insert rule.
-$ mlnx_qos -i <port> --dscp2prio=del,<DSCP>,<SP>    # Delete rule.
-$ mlnx_qos -i <port>                                # Show full configuration.
-```
-
-For example, to assign priority 3 to packets with DSCP 24 using Open LLDP:
-
-```
-$ lldptool -T -i swp1 -V APP app=3,5,24
-```
-
-Linux DCB and openlldp allow a very flexible configuration of DSCP-to-SP
+The Linux DCB interface allows a very flexible configuration of DSCP-to-SP
 mapping, to the point of permitting configuration of two priorities for the same
 DSCP value. These conflicts are resolved in favor of the highest configured
 priority. For example:
 
 ```
-$ lldptool -T -i swp1 -V APP    app=3,5,24      # Configure 24->3.
-$ lldptool -T -i swp1 -V APP    app=2,5,24      # Keep 24->3.
-$ lldptool -T -i swp1 -V APP -d app=3,5,24      # Configure 24->2.
+$ dcb app add dev swp1 dscp-prio 24:3      # Configure 24->3.
+$ dcb app add dev swp1 dscp-prio 24:2      # Keep 24->3.
+$ dcb app show dev swp1 dscp-prio
+dscp-prio CS3:2 CS3:3
+$ dcb app del dev swp1 dscp-prio 24:3      # Configure 24->2.
+```
+
+`dcb` has syntax sugar for the above sequence in the form of the `replace`
+command. The following runs the exact same set of DCB commands under the hood:
+
+```
+$ dcb app replace dev swp1 dscp-prio 24:3  # Configure 24->3.
+$ dcb app replace dev swp1 dscp-prio 24:2  # Configure 24->2.
 ```
 
 When a packet arrives with a DSCP value that does not have a corresponding APP
@@ -234,28 +246,28 @@ A default value is assigned to packet's SP when:
 - it is a non-IPv4/non-IPv6 packet and ingresses through a trust-DSCP port
 
 The default value for port-default priority is 0. It can however be configured
-similarly to how the DSCP-to-priority mapping is, by using LLDP "APP" TLVs.
-Rules with selector 1 (Ethertype) and PID 0 denote "default application priority
-[...] when application priority is not otherwise specified".
+similarly to how the DSCP-to-priority mapping is. As with the DSCP APP rules,
+Linux allows configuration of several default priorities. Again, `mlxsw` chooses
+the highest one that is configured.
 
-As with the DSCP APP rules, Linux allows configuration of several default
-priorities. Again, `mlxsw` chooses the highest one that is configured.
-
-The syntax is:
+Use `dcb app` attribute `default-prio` to configure the default priority:
 
 ```
-$ lldptool -T -i <port> -V APP    app=<SP>,1,0      # Insert rule for default priority 1.
-$ lldptool -T -i <port> -V APP -d app=<SP>,1,0      # Delete rule for default priority 1.
+$ dcb app add dev <port> default-prio <SP>      # Insert rule for default priority <SP>.
+$ dcb app del dev <port> default-prio <SP>      # Delete rule for default priority <SP>.
+$ dcb app replace dev <port> default-prio <SP>  # Set default priority to <SP>.
+```
+
+When using Open LLDP, this is configured as an "APP" rule with selector 1
+(Ethertype) and PID 0, which denote "default application priority [...] when
+application priority is not otherwise specified":
+
+```
+$ lldptool -T -i <port> -V APP    app=<SP>,1,0  # Insert rule for default priority <SP>.
+$ lldptool -T -i <port> -V APP -d app=<SP>,1,0  # Delete rule for default priority <SP>.
 ```
 
 **Note:** The use of selector 1 is standardized in 802.1Q-2014 in Table D-9.
-
-Or, using `mlnx_qos`'s `--defltprio` command:
-
-```
-$ mlnx_qos -i <port> --defltprio=set,<SP>           # Insert rule for default priority 1.
-$ mlnx_qos -i <port> --defltprio=del,<SP>           # Delete rule for default priority 1.
-```
 
 #### ACL-Based Priority Assignment
 
@@ -356,21 +368,16 @@ configure headroom priority map such that traffic with priorities 0-3 is
 assigned to PG0, and traffic with priorities 4-7 to PG1:
 
 ```
-$ mlnx_qos -i swp1 --prio_tc=0,0,0,0,1,1,1,1
+$ dcb etc set dev swp1 prio-tc {0..3}:0 {4..7}:1
 ```
 
-Use `mlnx_qos` again to inspect the current configuration:
+Use `dcb buffer` to inspect the buffer configuration:
 
 ```
-$ mlnx_qos -i swp1
-[...]
-Receive buffer size (bytes): 3072,3072,0,0,0,0,0,0,total_size=16416
-[...]
-PFC configuration:
-        priority    0   1   2   3   4   5   6   7
-        enabled     0   0   0   0   0   0   0   0
-        buffer      0   0   0   0   1   1   1   1   <-- priority map
-[...]
+$ dcb buffer show dev swp1
+prio-buffer 0:0 1:0 2:0 3:0 4:1 5:1 6:1 7:1            <-- priority map
+buffer-size 0:3Kb 1:3Kb 2:0b 3:0b 4:0b 5:0b 6:0b 7:0b
+total-size 16416b
 ```
 
 **Note:** The interface only allows showing the size of the first 8 PG buffers,
@@ -382,35 +389,29 @@ PFC configuration:
 #### TC Mode
 
 In TC mode, traffic scheduling is configured using [qdiscs](Queues-Management)
-and sizes of PG buffers are configured by hand using `mlnx_qos --buffer_size`:
+and sizes of PG buffers are configured by hand using `dcb buffer`:
 
 ```
-$ mlnx_qos -i swp1 --buffer_size=25000,25000,0,0,0,0,0,0
+$ dcb buffer set dev swp1 buffer-size all:0 0:25K 1:25K
 ```
 
 **Note:** There is a minimum allowed size for a used PG buffer. The system will
   always configure at least this minimum size, which is equal to [the Xoff
   threshold](#the-xoff-threshold).
 
-The priority map is also configured directly, through the `mlxsw --prio2buffer`
-command:
+The priority map is also configured directly, through the `dcb buffer` command:
 
 ```
-$ mlnx_qos -i swp1 --prio2buffer=0,0,0,0,1,1,1,1
+$ dcb buffer set dev swp1 prio-buffer {0..3}:0 {4..7}:1
 ```
 
-Use `mlnx_qos` again to inspect the current configuration:
+And to inspect the configuration:
 
 ```
-$ mlnx_qos -i swp1
-[...]
-Receive buffer size (bytes): 25056,25056,0,0,0,0,0,0,total_size=60384
-[...]
-PFC configuration:
-        priority    0   1   2   3   4   5   6   7
-        enabled     0   0   0   0   0   0   0   0
-        buffer      0   0   0   0   1   1   1   1   <-- priority map
-[...]
+$ dcb buffer show dev swp1
+prio-buffer 0:0 1:0 2:0 3:0 4:1 5:1 6:1 7:1
+buffer-size 0:25632b 1:25632b 2:0b 3:0b 4:0b 5:0b 6:0b 7:0b
+total-size 61536b
 ```
 
 **Note:** As [above](#dcb-mode), `total_size` is not a simple sum of shown PG
@@ -421,32 +422,22 @@ Configuring Lossless Traffic
 
 Packets which are not eligible to enter the shared buffer can stay in the
 headroom, if they are associated with a lossless flow. To configure a PG as
-lossless using Open LLDP, configure `enabled` attribute of `PFC` TLV using
-`lldptool`. For example, to enable PFC for priorities 1, 2 and 3, run:
+lossless use `dcb pfc` attribute `prio-pfc`. For example, to enable PFC for
+priorities 1, 2 and 3, run:
 
 ```
-$ lldptool -T -i swp1 -V PFC enabled=1,2,3
+$ dcb pfc set dev swp1 prio-pfc all:off 1:on 2:on 3:on
+$ dcb pfc show dev swp1 prio-pfc
+prio-pfc 0:off 1:on 2:on 3:on 4:off 5:off 6:off 7:off
 ```
 
 This command enables PFC for both Rx and Tx.
 
-The corresponding `mlnx_qos` command is `--pfc`. As an argument, pass a
-comma-separated list of 1s or 0s, 1s for the lossless priorities and 0s for
-lossy ones:
+In Open LLDP, this is configured through the `enabled` attribute of `PFC` TLV
+using `lldptool`:
 
 ```
-$ mlnx_qos -i swp1 --pfc=0,1,1,1,0,0,0,0    # PFC for priorities 1, 2, 3
-```
-
-Use `mlnx_qos` again to inspect the configuration:
-
-```
-$ mlnx_qos -i swp1
-[...]
-PFC configuration:
-        priority    0   1   2   3   4   5   6   7
-        enabled     0   1   1   1   0   0   0   0   <-- PFC enabled
-[...]
+$ lldptool -T -i swp1 -V PFC enabled=1,2,3
 ```
 
 **Note:** Setting a priority as lossless and mapping it to a PG buffer along
@@ -488,20 +479,17 @@ Even after sending the PFC packet, traffic will keep arriving until the
 transmitter receives and processes the PFC packet. This amount of traffic is
 known as the PFC delay allowance.
 
-In **DCB mode**, when using Open LLDP, the delay allowance can be set by using
-the PFC `delay` key:
+In **DCB mode**, the delay allowance can be configured through `dcb pfc`
+attribute `delay`:
+
+```
+$ dcb pfc set dev swp1 delay 32768
+```
+
+When using Open LLDP, this can be set by using the PFC `delay` key:
 
 ```
 $ lldptool -T -i swp1 -V PFC delay=32768
-```
-
-With `mlnx_qos`, the command `--cable_len` achieves the same:
-
-```
-$ mlnx_qos -i swp1 --cable_len=32767
-[...]
-Cable len: 32768
-[...]
 ```
 
 Maximum delay configurable through this interface is 65535 bit.
@@ -543,10 +531,12 @@ The resulting PG buffer:
 If packets continue to be dropped, then the delay value should be increased.
 The Xoff threshold is always autoconfigured.
 
-#### LLDP Configuration
+#### Remote End Configuration
 
 For PFC to work properly, both sides of the link need to be configured
-correctly. To do so, the willing bit needs to be set. Run:
+correctly. One can use `dcb pfc` on the remote end in the same way that it is
+used on the switch. However, if LLDP is used, it can take care of configuring
+the remote end. Run:
 
 ```
 $ lldptool -T -i swp1 -V PFC willing=no
@@ -604,7 +594,7 @@ setting, if too many PG buffers are used and MTU is too large, the configuration
 may not fit to the port headroom limits, and may be rejected. E.g.:
 
 ```
-$ lldptool -T -i swp1 -V ETS-CFG up2tc=0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7
+$ dcb ets set dev swp1 prio-tc 0:0 1:1 2:2 3:3 4:4 5:5 6:6 7:7
 $ ethtool -A swp1 autoneg off rx on tx on
 $ ip link set dev swp1 mtu 10000
 RTNETLINK answers: No buffer space available
@@ -617,7 +607,7 @@ Traffic Scheduling
 ------------------
 
 Enhanced Transmission Selection (ETS) is an 802.1q-standardized way of assigning
-available bandwidth to traffic scheduled to egress through a given port. Based
+available bandwidth to traffic lined up to egress through a given port. Based
 on priority (Switch priority in case of the HW datapath), each packet is put in
 one of several available queues, called traffic classes (TCs).
 
@@ -635,22 +625,21 @@ When the forwarding pipeline determines the egress port of a packet, Switch
 priority together with the priority map is used to decide which TC the packet
 should be put to.
 
-With Open LLDP, use the `ETS-CFG` TLV's `up2tc` field. E.g.:
+Use `dcb ets` attribute `prio-tc` to configure the priority map:
 
 ```
-$ lldptool -T -i swp1 -V ETS-CFG up2tc=0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7
-```
-
-With `mlnx_qos`, use the `--prio_tc` command. The argument is a list of TC
-indices (0 to 7), one for each priority, separated by commas:
-
-```
-$ mlnx_qos -i swp1 --prio_tc=0,1,2,3,4,5,6,7
+$ dcb pfc set dev swp1 prio-tc 0:0 1:1 2:2 3:3 4:4 5:5 6:6 7:7
 ```
 
 The above command creates 1:1 mapping from SP to TC. In addition, as explained
 [elsewhere](#dcb-mode), the command creates 1:1 mapping between SP and PG
 buffer.
+
+With Open LLDP, use the `ETS-CFG` TLV's `up2tc` field. E.g.:
+
+```
+$ lldptool -T -i swp1 -V ETS-CFG up2tc=0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7
+```
 
 #### Transmission Selection Algorithms
 
@@ -663,6 +652,12 @@ order of decreasing TC index. When there is no more traffic in any of the strict
 bands, bandwidth is distributed among the traffic from the ETS bands according
 to their configured weights.
 
+The TSAs can be configured through the `tc-tsa` attribute:
+
+```
+$ dcb ets set dev swp1 tc-tsa all:strict
+```
+
 With Open LLDP, TSAs are configured through the `ETS-CFG` TLV's `tsa` field. For
 example:
 
@@ -671,31 +666,26 @@ $ lldptool -T -i swp1 -V ETS-CFG                                                
         tsa=0:strict,1:strict,2:strict,3:strict,4:strict,5:strict,6:strict,7:strict
 ```
 
-With `mlnx_qos`, use the command `--tsa`. The argument is a list of TSAs
-separated by commas, one for each TC:
-
-```
-$ mlnx_qos -i swp1 --tsa=strict,strict,strict,strict,strict,strict,strict,strict
-```
-
 ETS is implemented in the ASIC using a [weighted round robin (WRR)][6]
 algorithm. The device requires that the sum of the weights used amounts to
 `100`. Otherwise, changes do not take effect. Thus when configuring TSAs to use
-ETS, it is typically also necessary to adjust bandwidth percentage allotment. In
-Open LLDP that is done through `ETS-CFG` TLV's `tcbw` field, whose argument is a
-list of bandwidth allotments, one for each TC:
+ETS, it is typically also necessary to adjust bandwidth percentage allotment.
+This is done through `dcb ets` attribute `tc-bw`:
+
+```
+$ dcb ets set dev swp1 tc-tsa all:ets tc-bw {0..3}:12 {4..7}:13
+$ dcb ets show dev swp1 tc-tsa tc-bw
+tc-tsa 0:ets 1:ets 2:ets 3:ets 4:ets 5:ets 6:ets 7:ets
+tc-bw 0:12 1:12 2:12 3:12 4:13 5:13 6:13 7:13
+```
+
+In Open LLDP that is done through `ETS-CFG` TLV's `tcbw` field, whose argument
+is a list of bandwidth allotments, one for each TC:
 
 ```
 $ lldptool -T -i swp1 -V ETS-CFG                            \
         tsa=0:ets,1:ets,2:ets,3:ets,4:ets,5:ets,6:ets,7:ets \
         tcbw=12,12,12,12,13,13,13,13
-```
-
-`mlnx_qos` similarly has a `--tcbw` command:
-
-```
-$ mlnx_qos -i swp1 --tsa=ets,ets,ets,ets,ets,ets,ets,ets \
-                   --tcbw=12,12,12,12,13,13,13,13
 ```
 
 #### Shared Buffer Configuration
@@ -710,9 +700,10 @@ it except through blunt tools such as Switch Lifetime Limit.
 It is therefore necessary to configure pool sizes and quotas in such a way that
 there is always room for high-priority traffic to be admitted.
 
-#### LLDP Configuration
+#### Remote End Configuration
 
-To allow neighbouring hosts to know about the ETS configuration, run:
+To allow neighbouring hosts to know about the ETS configuration when using LLDP,
+run:
 
 ```
 $ lldptool -T -i swp1 -V ETS-CFG enableTx=yes
@@ -744,9 +735,9 @@ well. If several priorities end up resolving to the same DSCP value (as they
 probably will), the highest DSCP is favored. For example:
 
 ```
-$ lldptool -T -i swp1 -V APP    app=3,5,26      # Configure 3->26
-$ lldptool -T -i swp1 -V APP    app=3,5,24      # Keep 3->26
-$ lldptool -T -i swp1 -V APP -d app=3,5,26      # Configure 3->24
+$ dcb app add dev swp1 dscp-prio 26:3      # Configure 3->26
+$ dcb app add dev swp1 dscp-prio 24:3      # Keep 3->26
+$ dcb app del dev swp1 dscp-prio 26:3      # Configure 3->24
 ```
 
 If there is no rule matching the priority of a packet, DSCP of that packet is
@@ -1199,7 +1190,11 @@ Further Resources
 6. man devlink
 7. man devlink-sb
 8. man devlink-trap
-9. [mlnx_qos manual][16]
+9. man dcb
+10. man dcb-app
+11. man dcb-buffer
+12. man dcb-ets
+13. man dcb-pfc
 
 [1]: https://en.wikipedia.org/wiki/IEEE_802.1p
 [2]: https://en.wikipedia.org/wiki/IEEE_802.1Q#Frame_format
@@ -1215,5 +1210,3 @@ Further Resources
 [12]: https://prometheus.io/docs/introduction/overview/
 [13]: https://github.com/Mellanox/wjh-linux/tree/master/devlink-exporter
 [14]: https://grafana.com/
-[15]: https://github.com/Mellanox/mlnx-tools/
-[16]: https://community.mellanox.com/s/article/mlnx-qos
