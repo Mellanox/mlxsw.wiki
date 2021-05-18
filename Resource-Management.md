@@ -208,13 +208,5 @@ recommended sets of partition sizes that can be configured:
 | Scale    | 64512  | 16128          | 32000         | 16384               | 137216      | 56320       |
 | IPv4 Max | 64512  | 16128          | 32000         | 16384               | 160768      | 32768       |
 
-The following features are independent of the KVD partitioning, but the numbers
-supported by the driver is set here for simplicity of reach:
-
-| Feature   | Amount |
-|:---------:|:------:|
-| ACL rules | 5631   |
-| MDB       | 6992   |
-
 **Note:** This is not relevant for Spectrum-2 as it only supports
 a single KVD memory pool.
