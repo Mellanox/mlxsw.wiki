@@ -397,6 +397,8 @@ $ ip link set dev <brdev> type bridge mcast_hash_max 8192
 **Note:** The max hash value must be a power of 2 (e.g. 128, 256), with the
 maximum being 8192.
 
+**Note:** `mlxsw` has a hard limit of at most 6992 offloaded MDB entries.
+
 #### Multicast Querier
 
 As explained in the previous section, multicast is enabled in the Linux

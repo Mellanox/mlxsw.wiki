@@ -49,6 +49,8 @@ If a failure is encountered (for example, due to lack of resources), the
 MFC entries are evacuated from the hardware, and routing is performed by
 the kernel instead.
 
+**Note:** `mlxsw` has a hard limit of at most 6992 offloaded MDB entries.
+
 Dynamic Routing
 ---------------
 
