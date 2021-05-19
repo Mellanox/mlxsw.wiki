@@ -88,6 +88,7 @@ and benefit from the underlying hardware.
 | [5.11](5.11-Release-notes) | Nexthop objects support, Q-in-Q, Q-in-VNI                                                                                  |
 | 5.12                       | Route offload notifications, ethtool lanes support                                                                         |
 | 5.13                       | Egress and flow-based sampling with extra metadata                                                                         |
+| 5.14                       | Inner layer 3 and custom multi-path hash policies                                                                          |
 
 Reporting Issues
 ----------------

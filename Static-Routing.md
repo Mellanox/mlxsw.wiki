@@ -34,6 +34,7 @@ Features by Version
 | **5.2**        | neighbour offload indication                                |
 | **5.11**       | Nexthop objects support                                     |
 | **5.12**       | Route offload notifications                                 |
+| **5.14**       | Inner layer 3 and custom multi-path hash policies           |
 
 Basic Settings
 --------------
@@ -286,11 +287,52 @@ If the sysctl is set to `1`, a 5-tuple is used: The source and
 destination IP addresses, the source and destination ports, and the IP
 protocol.
 
+If the sysctl is set to `2`, the kernel will compute the multi-path hash
+based on the packet's layer 3 fields or inner layer 3 fields, if
+available. The Spectrum ASIC cannot fall back to outer fields if inner
+fields are not available and will therefore use both outer and inner
+fields for the hash computation. This should not result in a discrepancy
+from the software data path because if several flows have matching inner
+fields, they will tend to have matching outer fields as well.
+
+If the sysctl is set to `3`, the fields used for the hash computation
+are determined by the `net.ipv{4,6}.fib_multipath_hash_fields` sysctls.
+These sysctls take a bitmask where each bit corresponds to a different
+field according to the following table:
+
+| Value  | Field                          |
+|:------ |:------------------------------ |
+| 0x0001 | Source IP address              |
+| 0x0002 | Destination IP address         |
+| 0x0004 | IP protocol                    |
+| 0x0008 | Flow Label (unused in IPv4)    |
+| 0x0010 | Source port                    |
+| 0x0020 | Destination port               |
+| 0x0040 | Inner source IP address        |
+| 0x0080 | Inner destination IP address   |
+| 0x0100 | Inner IP protocol              |
+| 0x0200 | Inner Flow Label               |
+| 0x0400 | Inner source port              |
+| 0x0800 | Inner destination port         |
+
+For example, to hash IPv6 traffic based on standard 5-tuple and flow
+label, run:
+
+```
+$ sysctl -wq net.ipv6.fib_multipath_hash_fields=0x3F
+$ sysctl -wq net.ipv6.fib_multipath_hash_policy=3
+```
+
 **Note:** When the sysctl is set to `0`, the kernel performs the
 multi-path hash for ICMP error packets according to the inner IP
 addresses. Currently, this is not supported by the device.
 
 **Note:** Layer 4 fields are not considered for fragmented packets.
+
+**Note:** When inner fields are enabled, they are enabled in the ASIC
+for both IPv4 and IPv6 packets, whereas in the kernel they are enabled
+based on the outer protocol. It is therefore important to ensure that
+the hash policies are configured the same for IPv4 and IPv6 packets.
 
 #### Nexthop Objects
 
