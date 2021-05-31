@@ -647,7 +647,8 @@ few specific cases:
 - No protocol matching is allowed.
 - Only `sample` and `mirred egress mirror` actions are supported.
 
-The [[Port Mirroring]] page discusses the mirred offload.
+The [[Port Mirroring]] and [[Packet Sampling]] pages discuss the
+`mirred` and `sample` offload, respectively.
 
 Filter Chains
 -------------
