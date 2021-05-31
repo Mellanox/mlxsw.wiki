@@ -650,6 +650,24 @@ few specific cases:
 The [[Port Mirroring]] and [[Packet Sampling]] pages discuss the
 `mirred` and `sample` offload, respectively.
 
+Ingress matchall rules are executed in the device before ingress flower
+rules. Similarly, egress matchall rules are executed in the device after
+egress flower rules. This ordering is enforced by the driver:
+
+```
+# tc filter add dev swp1 ingress prot ip pref 2 \
+	flower skip_sw src_ip 192.0.2.1 \
+	action drop
+# tc filter add dev swp1 ingress prot all pref 3 \
+	matchall skip_sw \
+	action sample rate 100 group 1 trunc 64
+Error: Failed to add behind existing flower rules.
+We have an error talking to the kernel
+# tc filter add dev swp1 ingress prot all pref 1 \
+	matchall skip_sw \
+	action sample rate 100 group 1 trunc 64
+```
+
 Filter Chains
 -------------
 
