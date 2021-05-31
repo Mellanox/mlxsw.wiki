@@ -84,6 +84,19 @@ Error: mlxsw_spectrum: Sampling already enabled on port.
 We have an error talking to the kernel
 ```
 
+The kernel implements rule replacement by first installing the new rule
+and then deleting the old one. Therefore, due to the above mentioned
+limitation, it is not possible to replace or change sampling rules:
+
+```
+# tc filter add dev swp1 ingress handle 0x1 \
+	matchall skip_sw action sample rate 100 group 1 trunc 64
+# tc filter replace dev swp1 ingress handle 0x1 \
+	matchall skip_sw action sample rate 100 group 2 trunc 64
+Error: mlxsw_spectrum: Sampling already enabled on port.
+We have an error talking to the kernel
+```
+
 Flow-Based Sampling
 -------------------
 
@@ -109,6 +122,21 @@ all must use the same sampling parameters (e.g., group, rate):
 # tc filter add dev swp2 egress				\
 	protocol ip flower skip_sw dst_ip 192.168.0.5	\
 	action sample rate 200 group 1 trunc 64
+Error: mlxsw_spectrum: Sampling parameters do not match for an existing sampling trigger.
+We have an error talking to the kernel
+```
+
+The kernel implements rule replacement by first installing the new rule
+and then deleting the old one. Therefore, due to the above mentioned
+limitation, it is not possible to replace or change sampling rules:
+
+```
+# tc filter add dev swp1 ingress handle 0x1		\
+	protocol ip flower skip_sw dst_ip 192.168.0.4	\
+	action sample rate 100 group 1 trunc 64
+# tc filter replace dev swp1 ingress handle 0x1		\
+	protocol ip flower skip_sw dst_ip 192.168.0.4	\
+	action sample rate 100 group 2 trunc 64
 Error: mlxsw_spectrum: Sampling parameters do not match for an existing sampling trigger.
 We have an error talking to the kernel
 ```
