@@ -628,7 +628,7 @@ should be put to.
 Use `dcb ets` attribute `prio-tc` to configure the priority map:
 
 ```
-$ dcb pfc set dev swp1 prio-tc 0:0 1:1 2:2 3:3 4:4 5:5 6:6 7:7
+$ dcb ets set dev swp1 prio-tc 0:0 1:1 2:2 3:3 4:4 5:5 6:6 7:7
 ```
 
 The above command creates 1:1 mapping from SP to TC. In addition, as explained
