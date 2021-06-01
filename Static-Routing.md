@@ -14,6 +14,7 @@
         1. [Blackhole Nexthops](#blackhole-nexthops)
         2. [Native Support for RFC 5549](#native-support-for-rfc-5549)
         3. [IPv6 Overlay Multi-path](#ipv6-overlay-multi-path)
+        4. [Resilient Next-Hop Groups](#resilient-next-hop-groups)
 1. [IPv6 Source-specific Routing](#ipv6-source-specific-routing)
 1. [Disabling ICMP Redirects](#disabling-icmp-redirects)
     1. [In Hosts](#in-hosts)
@@ -34,6 +35,7 @@ Features by Version
 | **5.2**        | neighbour offload indication                                |
 | **5.11**       | Nexthop objects support                                     |
 | **5.12**       | Route offload notifications                                 |
+| **5.13**       | Resilient next-hop groups                                   |
 | **5.14**       | Inner layer 3 and custom multi-path hash policies           |
 
 Basic Settings
@@ -456,6 +458,40 @@ hardware flags (e.g., `offload`, `trap`)
 **Note:** By default, since version 7.3, FRR will try to install routes
 using nexthop objects
 
+##### Resilient Next-Hop Groups
+
+Resilient groups are a type of next-hop group that is aimed at minimizing
+disruption in flow routing across changes to the group composition and
+weights of constituent next hops. Please see the [kernel documentation][12]
+for details on configuration and implementation.
+
+`mlxsw` will offload resilient next-hop groups if their number of buckets
+is as indicated in the following table:
+
+| ASIC       | Permitted sizes                                             |
+|:----------:|:----------------------------------------------------------- |
+| Spectrum-1 | 1..64, 512; optimal: 32 and 512                             |
+| Spectrum>1 | 1..128, 256, 512, 1024, 2048, 4096                          |
+
+**Note:** On Spectrum-1, the indicated sizes are all supported, but only 32
+  and 512 are stored optimally. Further power-of-two sizes, up to 4096, are
+  supported by the router block in the Spectrum-1 ASIC. However these will
+  not be permitted due to the `mlxsw` [KVDL allocation
+  strategy](Resource-Management#spectrums-resources).
+
+For offloaded groups, `mlxsw` will report activity of individual buckets in
+regular intervals, and will bounce proposals for bucket migration if the
+bucket became active since the last full activity report.
+
+An example of creating a resilient next-hop group:
+
+```
+# ip nexthop add id 1 via 192.0.2.2 dev swp1
+# ip nexthop add id 2 via 192.0.2.3 dev swp1
+# ip nexthop add id 10 group 1/2 type resilient \
+        buckets 64 idle_timer 60 unbalanced_timer 300
+```
+
 IPv6 Source-specific Routing
 ----------------------------
 
@@ -663,3 +699,4 @@ about routing setup in Linux.
 [9]: https://github.com/Mellanox/mlxsw/wiki/Packet-Drops-Monitoring
 [10]: https://github.com/Mellanox/mlxsw/wiki/L3-Tunneling
 [11]: https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/tree/tools/testing/selftests/net/forwarding/gre_multipath_nh.sh
+[12]: https://www.kernel.org/doc/html/latest/networking/nexthop-group-resilient.html
