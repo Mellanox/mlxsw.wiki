@@ -45,9 +45,9 @@ the same for L3 IPv6 multicast routes.  In a similar fashion to
 entry is currently offloaded or not using the `offload` keyword.
 
 If a failure is encountered (for example, due to lack of resources), the
-[abort mechanism](Static-Routing#abort-mechanism) is invoked, all the
-MFC entries are evacuated from the hardware, and routing is performed by
-the kernel instead.
+route will be marked with the flag "rt_offload_failed". It is also possible to
+get [notifications](Static-Routing#route-offload-notifications) to user-space
+in such cases.
 
 **Note:** `mlxsw` has a hard limit of at most 6992 offloaded MDB entries.
 

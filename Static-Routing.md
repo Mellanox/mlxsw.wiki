@@ -19,7 +19,6 @@
 1. [Disabling ICMP Redirects](#disabling-icmp-redirects)
     1. [In Hosts](#in-hosts)
     1. [In Routers](#in-routers)
-1. [Abort Mechanism](#abort-mechanism)
 1. [Route Offload Notifications](#route-offload-notifications)
 1. [Recommended Sysctl Configuration](#recommended-sysctl-configuration)
 1. [Further Resources](#further-resources)
@@ -36,7 +35,7 @@ Features by Version
 | **5.11**       | Nexthop objects support                                     |
 | **5.12**       | Route offload notifications                                 |
 | **5.13**       | Resilient next-hop groups                                   |
-| **5.14**       | Inner layer 3 and custom multi-path hash policies           |
+| **5.14**       | Inner layer 3 and custom multi-path hash policies, remove abort mechanism |
 
 Basic Settings
 --------------
@@ -503,9 +502,9 @@ possible to use the route with the most specific source prefix to route
 the packet.
 
 However, without resorting to ACLs, the ASIC performs routing solely
-based on the destination address. Therefore, upon the insertion of
-source-specific routes the [abort mechanism](#abort-mechanism) is
-invoked and forwarding is performed by the kernel.
+based on the destination address. Therefore, insertion of source-specific routes
+will be failed and the routes will be marked with the flag
+"rt_offload_failed".
 
 Disabling ICMP Redirects
 ------------------------
@@ -548,21 +547,6 @@ rule can be used:
 ```
 $ ip6tables -A OUTPUT -p icmpv6 --icmpv6-type redirect -j DROP
 ```
-
-Abort Mechanism
----------------
-
-It is possible for the insertion of a prefix route into the hardware to fail.
-The reason might be that maximal capacity is reached, missing feature, etc.
-In that case, the `abort` mechanism is initiated in kernel which leads to the
-removal of all routes from the hardware resulting in all the packets being
-processed in the kernel.
-
-**Note:** Currently, this process irreversible. One has to reboot the system
-to re-enable routes offloading to hardware.
-
-**Note:** There is an ongoing discussion regarding fixing the `abort`
-mechanism and make the behaviour more sane for the end user.
 
 Route Offload Notifications
 ---------------------------
