@@ -335,6 +335,11 @@ for both IPv4 and IPv6 packets, whereas in the kernel they are enabled
 based on the outer protocol. It is therefore important to ensure that
 the hash policies are configured the same for IPv4 and IPv6 packets.
 
+**Note:** The ASIC calculates the multi-path hash for a packet before
+ingress ACL. Therefore, [editing packet
+headers](ACLs#editing-packet-headers) on ingress with the `pedit` action
+does not affect the multi-path hash.
+
 #### Nexthop Objects
 
 Traditionally, when routes were programmed to the kernel they contained
