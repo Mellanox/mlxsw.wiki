@@ -365,8 +365,7 @@ differ.
 #### Since Linux 4.14
 
 - Forming encapsulating routes to two tunnels that have the same local address
-  and underlay VRF, leads to invocation of abort mechanism (see [[Static
-  Routing]])
+  and underlay VRF, leads to invocation of abort mechanism (see [[Static Routing]])
 - Nothings is offloaded until an encapsulating route is added (i.e. the
   decap-only flow is not supported)
 - Changes to configuration done after the tunnel is offloaded are not reflected.
