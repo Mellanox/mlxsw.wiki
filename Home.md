@@ -87,7 +87,7 @@ and benefit from the underlying hardware.
 | [5.10](5.10-Release-notes)  | Firmware fatal events using `devlink health`, Support for DCB buffer commands, Critical and emergency alarms, `transceiver_overheat` counter |
 | [5.11](5.11-Release-notes) | Nexthop objects support, Q-in-Q, Q-in-VNI                                                                                  |
 | [5.12](5.12-Release-notes) | Route offload notifications, ethtool lanes support                                                                         |
-| 5.13                       | Egress and flow-based sampling with extra metadata, Resilient next-hop groups                                              |
+| [5.13](5.13-Release-notes) | Egress and flow-based sampling with extra metadata, Resilient next-hop groups                                              |
 | 5.14                       | Inner layer 3 and custom multi-path hash policies                                                                          |
 
 Reporting Issues
