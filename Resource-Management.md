@@ -15,6 +15,7 @@ further visibility can be achieved in order to debug ASIC-wide issues.
     1. [Resource Parameters](#resource-parameters)
 4. [Dpipe Resource Interaction](#dpipe-resource-interaction)
 5. [Suggested Spectrum Resource Profiles](#suggested-spectrum-resource-profiles)
+6. [Resource Monitoring](#resource-monitoring)
 
 Spectrum's Resources
 --------------------
@@ -210,3 +211,50 @@ recommended sets of partition sizes that can be configured:
 
 **Note:** This is not relevant for Spectrum-2 as it only supports
 a single KVD memory pool.
+
+Resource Monitoring
+-------------------
+
+Resource consumption in Spectrum switches is possible through the
+[`resmon`][0] tool. The tool works by observing EMAD traffic between the
+driver and the firmware, and making note of messages that correspond to
+resource allocations and deallocations. It therefore has a model of KVD
+occupancy, and can show current consumption broken down according to the
+resource type:
+
+```
+$ systemctl start resmon
+$ devlink dev reload pci/0000:06:00.0
+$ resmon stats
+Resource                      Usage
+IPv4 LPM                      29 / 524288 (0%)
+IPv6 LPM                      35 / 524288 (0%)
+ATCAM                         12 / 524288 (0%)
+ACL Action Set                1008 / 524288 (0%)
+IPv4 Host Table               6 / 524288 (0%)
+IPv6 Host Table               0 / 524288 (0%)
+Adjacency Table               0 / 524288 (0%)
+FDB Entry                     74 / 524288 (0%)
+Total                         1164 / 524288 (0%)
+```
+
+`resmon` is supported on Spectrum-2 and above. On Spectrum-1, KVD linear is
+managed by the driver itself, and therefore the releases are never seen.
+`resmon` will therefore work on Spectrum-1, but the KVDL data will be
+misleading. One possibility is to exclude KVDL-based resources from
+tracking:
+
+```
+$ resmon start exclude resources kvdl
+```
+
+(Or `systemctl edit resmon.service` to create an override to the same
+effect.)
+
+See the [README][0], [resmon(8)][1], [resmon-start(8)][2] and
+[resmon-stats(8)][3] for further information
+
+[0]: ../blob/master/Debugging/libbpf-tools/resmon/README.md
+[1]: ../blob/master/Debugging/libbpf-tools/resmon/resmon.8.md
+[2]: ../blob/master/Debugging/libbpf-tools/resmon/resmon-start.8.md
+[3]: ../blob/master/Debugging/libbpf-tools/resmon/resmon-stats.8.md
