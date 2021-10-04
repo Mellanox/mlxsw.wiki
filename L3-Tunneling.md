@@ -9,9 +9,10 @@
 4. [Decap-only Tunnels](#decap-only-tunnels)
 5. [Configuration Changes](#configuration-changes)
 6. [Features and Limitations](#features-and-limitations)
+    1. [Since Linux 5.16](#since-linux-516)
     1. [Since Linux 5.5](#since-linux-55)
-    2. [Since Linux 4.15](#since-linux-415)
-    3. [Since Linux 4.14](#since-linux-414)
+    1. [Since Linux 4.15](#since-linux-415)
+    1. [Since Linux 4.14](#since-linux-414)
 7. [Further Resources](#further-resources)
 
 Introduction
@@ -83,6 +84,7 @@ offloaded to encapsulate packets.
 |:--------------:|:---------------------------------------------------------------- |
 | **4.15**       | Offload GRE tunnels.                                             |
 | **5.1**        | Spectrum-2 support.                                              |
+| **5.16**       | Offload GRE6 for Spectrum-2 and above.                           |
 
 Overlay Configuration
 ---------------------
@@ -334,17 +336,27 @@ Features and Limitations
 
 Only tunnels satisfying the following conditions are offloaded:
 
-- Only GRE tunnels (IPv4 underlay)
+- Only GRE tunnels
 - Both local and remote addresses shall be given (NBMA tunnels and LWT are
   currently not supported)
-- TTL and TOS shall both be `inherit` (note that the latter is not a default
-  setting in Linux)
+- TTL and TOS shall both be `inherit` (note that in Linux the default TTL value
+  for IPv6 tunnels is 64, unlike IPv4 tunnels where it is `inherit` by default.
+  TOS `inherit` is not a default setting in Linux for either tunnel type)
 - No two tunnels that share underlay VRF shall share a local address (i.e.
   dispatch based on tunnel key is not supported)
 - Sequence numbers and checksumming shall not be used
 
 The tunnel may have i-key and/or o-key set, and if it has both, the two may
 differ.
+
+#### Since Linux 5.16
+- GRE tunnels with IPv6 underlay can be offloaded for Spectrum-2 and above.
+  The type should be `ip6gre` and both TTL and TOS should be set to
+  `inherit`. For example, to add a GRE tunnel with IPv6 underlay, run:
+
+```
+sw $ ip link add name g1 type ip6gre local 2001:db8:3::1 remote 2001:db8:3::2 tos inherit ttl inherit
+```
 
 #### Since Linux 5.5
 
