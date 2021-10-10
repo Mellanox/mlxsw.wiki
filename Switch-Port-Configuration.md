@@ -17,7 +17,7 @@
 1. [Port Splitting](#port-splitting)
     1. [Splitting](#splitting)
     1. [Unsplitting](#unsplitting)
-1. [Port Module Information](#port-module-information)
+1. [Transceiver Module Information](#transceiver-module-information)
 1. [Further Resources](#further-resources)
 
 Features by Version
@@ -28,6 +28,7 @@ Features by Version
 | **4.6**        | Port splitting                                              |
 | **5.9**        | Link down reason                                            |
 | **5.12**       | ethtool lanes support                                       |
+| **5.14**       | Transceiver module EEPROM full read access                  |
 
 Port Identification
 -------------------
@@ -553,11 +554,11 @@ The handle `DEV/PORT_INDEX` of any of the split ports can be used when
 unsplitting. The `unsplit` command re-spawns the previously present front
 panel ports: `sw1p1` and `sw1p2`.
 
-Port Module Information
------------------------
+Transceiver Module Information
+------------------------------
 
-In order to access the SFP+/QSFP internal EEPROM info, use the `ethtool -m`
-command. For example:
+In order to access the transceiver module internal EEPROM info, use the
+`ethtool -m` command. For example:
 
 ```
 $ ethtool -m sw1p7
@@ -593,6 +594,144 @@ Module temperature                        : 0.00 degrees C / 32.00 degrees F
 Module voltage                            : 0.0000 V
 ```
 
+Since [kernel][11] [5.14][12], user space can request the kernel to
+retrieve specific module EEPROM pages that might not be available
+through the legacy IOCTL interface. For example, to retrieve Page 02h of
+a QSFP-DD (CMIS) module, run:
+
+```
+$ ethtool -m swp11 offset 128 length 128 page 2
+Offset          Values
+------          ------
+0x0080:         50 00 f6 00 4b 00 fb 00 8e 00 74 00 87 70 7a 48
+0x0090:         00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0x00a0:         00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0x00b0:         c3 c6 03 7b 7b 86 06 f2 1d 4a 08 c8 19 63 09 c4
+0x00c0:         c3 c6 02 85 7b 86 05 08 00 00 00 00 00 00 00 00
+0x00d0:         00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0x00e0:         00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0x00f0:         00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 e5
+```
+
+**Note:** [`ethtool`][8] version 5.13 is required to retrieve specific
+module EEPROM pages.
+
+This functionality is especially useful when used by `ethtool` to
+retrieve optional EEPROM pages which are then parsed and displayed. For
+example, without this functionality, `ethtool` could not have displayed
+diagnostic information from CMIS compliant modules, as this information
+resides in optional and banked EEPROM pages.
+
+```
+$ ethtool -m swp11
+	Identifier                                : 0x18 (QSFP-DD Double Density 8X Pluggable Transceiver (INF-8628))
+	Power class                               : 5
+	Max power                                 : 10.00W
+	Connector                                 : 0x23 (No separable connector)
+	Cable assembly length                     : 10.00m
+	Tx CDR bypass control                     : No
+	Rx CDR bypass control                     : No
+	Tx CDR                                    : Yes
+	Rx CDR                                    : Yes
+	Transmitter technology                    : 0x00 (850 nm VCSEL)
+	Laser wavelength                          : 850.000nm
+	Laser wavelength tolerance                : 10.000nm
+	Length (SMF)                              : 0.00km
+	Length (OM5)                              : 0m
+	Length (OM4)                              : 0m
+	Length (OM3 50/125um)                     : 0m
+	Length (OM2 50/125um)                     : 0m
+	Vendor name                               : INNOLIGHT
+	Vendor OUI                                : 44:7c:7f
+	Vendor PN                                 : C-DQ8FNM010-N00
+	Vendor rev                                : 2A
+	Vendor SN                                 : INKBUA280241B
+	Date code                                 : 201121__
+	Revision compliance                       : Rev. 4.0
+	Module State                              : 0x03 (ModuleReady)
+	LowPwrAllowRequestHW                      : Off
+	LowPwrRequestSW                           : Off
+	Module temperature                        : 56.18 degrees C / 133.13 degrees F
+	Module voltage                            : 3.2831 V
+	Laser tx bias current (Channel 1)         : 7.922 mA
+	Laser tx bias current (Channel 2)         : 7.636 mA
+	[...]
+	Laser tx bias current (Channel 16)        : 8.120 mA
+	Transmit avg optical power (Channel 1)    : 1.2861 mW / 1.09 dBm
+	Transmit avg optical power (Channel 2)    : 1.2385 mW / 0.93 dBm
+	[...]
+	Transmit avg optical power (Channel 16)   : 1.3090 mW / 1.17 dBm
+	Rcvr signal avg optical power (Channel 1) : 1.1158 mW / 0.48 dBm
+	Rcvr signal avg optical power (Channel 2) : 1.1329 mW / 0.54 dBm
+	[...]
+	Rcvr signal avg optical power (Channel 16) : 1.1536 mW / 0.62 dBm
+	Module temperature high alarm             : Off
+	Module temperature low alarm              : Off
+	Module temperature high warning           : Off
+	Module temperature low warning            : Off
+	Module voltage high alarm                 : Off
+	Module voltage low alarm                  : Off
+	Module voltage high warning               : Off
+	Module voltage low warning                : Off
+	Laser bias current high alarm   (Chan 1)  : Off
+	Laser bias current low alarm    (Chan 1)  : Off
+	Laser bias current high warning (Chan 1)  : Off
+	Laser bias current low warning  (Chan 1)  : Off
+	Laser tx power high alarm   (Channel 1)   : Off
+	Laser tx power low alarm    (Channel 1)   : Off
+	Laser tx power high warning (Channel 1)   : Off
+	Laser tx power low warning  (Channel 1)   : Off
+	Laser rx power high alarm   (Channel 1)   : Off
+	Laser rx power low alarm    (Channel 1)   : Off
+	Laser rx power high warning (Channel 1)   : Off
+	Laser rx power low warning  (Channel 1)   : Off
+	Laser bias current high alarm   (Chan 2)  : Off
+	Laser bias current low alarm    (Chan 2)  : Off
+	Laser bias current high warning (Chan 2)  : Off
+	Laser bias current low warning  (Chan 2)  : Off
+	Laser tx power high alarm   (Channel 2)   : Off
+	Laser tx power low alarm    (Channel 2)   : Off
+	Laser tx power high warning (Channel 2)   : Off
+	Laser tx power low warning  (Channel 2)   : Off
+	Laser rx power high alarm   (Channel 2)   : Off
+	Laser rx power low alarm    (Channel 2)   : Off
+	Laser rx power high warning (Channel 2)   : Off
+	Laser rx power low warning  (Channel 2)   : Off
+	[...]
+	Laser bias current high alarm   (Chan 16) : Off
+	Laser bias current low alarm    (Chan 16) : Off
+	Laser bias current high warning (Chan 16) : Off
+	Laser bias current low warning  (Chan 16) : Off
+	Laser tx power high alarm   (Channel 16)  : Off
+	Laser tx power low alarm    (Channel 16)  : Off
+	Laser tx power high warning (Channel 16)  : Off
+	Laser tx power low warning  (Channel 16)  : Off
+	Laser rx power high alarm   (Channel 16)  : Off
+	Laser rx power low alarm    (Channel 16)  : Off
+	Laser rx power high warning (Channel 16)  : Off
+	Laser rx power low warning  (Channel 16)  : Off
+	Laser bias current high alarm threshold   : 14.996 mA
+	Laser bias current low alarm threshold    : 4.496 mA
+	Laser bias current high warning threshold : 12.998 mA
+	Laser bias current low warning threshold  : 5.000 mA
+	Laser output power high alarm threshold   : 5.0118 mW / 7.00 dBm
+	Laser output power low alarm threshold    : 0.0891 mW / -10.50 dBm
+	Laser output power high warning threshold : 3.1622 mW / 5.00 dBm
+	Laser output power low warning threshold  : 0.1778 mW / -7.50 dBm
+	Module temperature high alarm threshold   : 80.00 degrees C / 176.00 degrees F
+	Module temperature low alarm threshold    : -10.00 degrees C / 14.00 degrees F
+	Module temperature high warning threshold : 75.00 degrees C / 167.00 degrees F
+	Module temperature low warning threshold  : -5.00 degrees C / 23.00 degrees F
+	Module voltage high alarm threshold       : 3.6352 V
+	Module voltage low alarm threshold        : 2.9696 V
+	Module voltage high warning threshold     : 3.4672 V
+	Module voltage low warning threshold      : 3.1304 V
+	Laser rx power high alarm threshold       : 5.0118 mW / 7.00 dBm
+	Laser rx power low alarm threshold        : 0.0645 mW / -11.90 dBm
+	Laser rx power high warning threshold     : 3.1622 mW / 5.00 dBm
+	Laser rx power low warning threshold      : 0.1288 mW / -8.90 dBm
+```
+
 Further Resources
 -----------------
 
@@ -617,3 +756,5 @@ Further Resources
 [8]: https://git.kernel.org/pub/scm/network/ethtool/ethtool.git
 [9]: https://docs.mellanox.com/display/sn3000um
 [10]: https://docs.mellanox.com/display/SS
+[11]: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=7dc85b599ae17fb705ffae1b7321ace4b3056aeb
+[12]: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=c3dcb4b6c41965648769ca47060f6abe8dee8a37
