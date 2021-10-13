@@ -449,8 +449,6 @@ Besides enabling PFC, [Shared Buffers](#shared-buffers) need to be configured
 suitably as well. Packets associated with a lossless flow can only stay in the
 headroom if the following conditions hold:
 
-* The pool associated with PFC PGs and TCs is static.
-
 * The per-Port and per-{Port, TC} quotas of the egress port are set to the
   maximum allowed value.
 
