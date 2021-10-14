@@ -642,11 +642,13 @@ Besides the [usual counters](#statistics-1), RED supports the following values:
 * `dropped` - On RED this counter includes the number of packets early-dropped
   on the UC TC. (No packets are early-dropped on BUM TCs.)
 
-* `marked` - The number of packets that were ECN-marked.
+* `marked` - Since Linux kernel 5.16, and only on Spectrum-3 and above, this
+  statistic reports the number of packets that were ECN-marked on the TC where
+  the RED qdisc is installed.
 
   Up until and including Linux kernel 5.6 this counter reports global number of
   all ECN-marked packets (despite being reported at a particular band). In 5.7
-  this global counter will be moved to ethtool's `ecn_marked` counter.
+  this global counter was moved to ethtool's `ecn_marked` counter.
 
 * `overlimits` - The number of packets that were early-dropped or ECN-marked
   (with the caveat mentioned at `marked` above).
