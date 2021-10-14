@@ -51,6 +51,7 @@ can be found [here][2] and in the TC man page.
 | **5.6**        | ETS qdisc as root, RED and TBF as children of ETS or PRIO   |
 | **5.7**        | FIFO stats offload, RED nodrop mode                         |
 | **5.9**        | `early_drop` qevent with actions `mirred` and `trap`        |
+| **5.16**       | RED `mark` qevent with action `mirred`                      |
 
 #### Qdiscs: Brief Introduction
 
@@ -180,14 +181,19 @@ following conditions are satisfied:
 The following qevents are supported:
 
 - [RED `early_drop`](#qevents-1)
+- [RED `mark`](#qevents-1)
 
 The following actions are supported:
 
 - [`mirred egress mirror`](Port-Mirroring), which configures a SPAN, RSPAN or
   ERSPAN session to which the matching packets are directed.
-- [`trap`](Packet-Drops-Monitoring#monitoring-hardware-originated-drops), which
-  mirrors the impacted packet to the CPU. The trap under which the packet is
-  reported depends on the qevent.
+
+- [`trap`](ACLs#trapping-packets-to-cpu), which transfers the impacted packet to
+  the CPU. This action is only offloaded on drop-like qevents. The trap under
+  which the packet is
+  [reported](Packet-Drops-Monitoring#monitoring-hardware-originated-drops)
+  depends on the qevent. This action is only offloaded with RED `early_drop`
+  qevent.
 
 #### Configuring Qevents
 
@@ -656,7 +662,9 @@ The following qevents can be offloaded for RED qdisc:
 
 - `early_drop` - Filters at the configured block are invoked on packets that are
   early-dropped by the RED algorithm. Packets trapped by this qevent are
-  reported under the `early_drop` trap.
+  [reported](Packet-Drops-Monitoring#monitoring-hardware-originated-drops) under
+  the `early_drop` trap.
+- `mark` - Filters at the `mark` qevent are invoked on ECN-marked packets.
 
 #### Example
 

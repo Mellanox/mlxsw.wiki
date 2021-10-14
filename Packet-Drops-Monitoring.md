@@ -40,7 +40,8 @@ software or hardware data path.
 | **5.5**        | Layer 3 drops and exceptions                               |
 | **5.6**        | Tunnel drops and exceptions                                |
 | **5.7**        | ACL drops, Packet trap policers                            |
-| **5.9**        | Mirroring of early-dropped packets                         |
+| **5.9**        | Monitoring of early-dropped packets                        |
+| **5.16**       | Mirroring of ECN-marked packets                            |
 
 **Note:** `devlink-trap` support is available in `iproute2` version 5.4
 and onwards. Please refer to [these][14] [sections][15] for instructions
@@ -526,8 +527,8 @@ the information:
 ##### Monitoring Buffer Drops
 
 On Spectrum-2 and above, `mlxsw` can configure mirroring of packets dropped
-due to buffer pressure. This feature is configured through filters attached to
-[qevent](Queues-Management#qevents) blocks.
+due to buffer pressure and ECN-marked packets. This feature is configured
+through filters attached to [qevent](Queues-Management#qevents) blocks.
 
 Further Resources
 -----------------
