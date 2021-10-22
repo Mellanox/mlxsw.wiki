@@ -18,6 +18,7 @@
     1. [Example](#example-1)
 1. [Leaf Qdiscs](#leaf-qdiscs)
     1. [Statistics](#statistics-1)
+    1. [Combining Leaf Qdiscs](#combining-leaf-qdiscs)
 1. [pFIFO, bFIFO](#pfifo-bfifo)
     1. [FIFO Parameters](#fifo-parameters)
     1. [UC and BUM Traffic Classes](#uc-and-bum-traffic-classes)
@@ -52,6 +53,7 @@ can be found [here][2] and in the TC man page.
 | **5.7**        | FIFO stats offload, RED nodrop mode                         |
 | **5.9**        | `early_drop` qevent with actions `mirred` and `trap`        |
 | **5.16**       | RED `mark` qevent with action `mirred`                      |
+| **5.16**       | [Multi-level qdisc offload](#combining-leaf-qdiscs)         |
 
 #### Qdiscs: Brief Introduction
 
@@ -450,6 +452,8 @@ TC itself.
 - A RED child will enable RED or ECN for the UC TC associated with the band.
 - A TBF child will configure shaper for the pair of BUM and UC TCs associated
   with the band.
+- A FIFO child does not enable any functionality, but will be offloaded for the
+  purpose of providing per-band statistics.
 
 Additionally, each PRIO and ETS class, unless overridden, contains a FIFO qdisc
 child. Those are not shown by default in the "tc qdisc show" output, but can be
@@ -498,34 +502,87 @@ The reported counters are:
   number of packets always includes only the SW datapath, because the
   corresponding counters are not available on Spectrum ASICs.
 
+#### Combining Leaf Qdiscs
+
+RED and TBF qdiscs are classful, with each instance having one child. By
+default, that child is an invisible FIFO qdisc, but it is possible to replace
+the child form another qdisc. This way, it is possible to configure a complex of
+several qdiscs, where all the qdiscs in the complex affect and are affected by
+the traffic on the same TC.
+
+Beginning with Linux 5.16, the following configurations are offloadable, so long
+as each qdisc in the complex is offloadable in isolation:
+
+- FIFO
+- RED-FIFO
+- TBF-FIFO
+- RED-TBF-FIFO
+- TBF-RED-FIFO
+
+These qdisc complexes can then appear in one of two context:
+
+- On their own under root. Thus e.g. RED would be a root qdisc, TBF its child,
+  and FIFO the ultimate leaf. In that case, the complex configures traffic on TC
+  0 (and BUM TC 8), and qdiscs therein show statistics for TC 0 as well.
+
+- Attached to an ETS or PRIO band. In that case, the complex configures traffic
+  on the TCs corresponding to the band where it is attached. Individual qdiscs
+  then show statistics for that TC as well.
+
+For example, consider the following configuration:
+
+```
+# tc qdisc replace dev swp1 root handle 1: ets strict 3 priomap 2 2 2 1 1 1 0 0
+# tc qdisc replace dev swp1 parent 1:1 handle 11: red limit 1M avpkt 1K
+# tc qdisc replace dev swp1 parent 11:1 handle 111: tbf limit 1M burst 128K rate 400Mbit
+# tc qdisc replace dev swp1 parent 111:1 handle 1111: bfifo limit 1M
+# tc qdisc show dev swp1
+qdisc ets 1: root refcnt 2 offloaded bands 3 strict 3 priomap 2 2 2 1 1 1 0 0 2 2 2 2 2 2 2 2
+qdisc red 11: parent 1:1 offloaded limit 1Mb min 87381b max 256Kb
+qdisc tbf 111: parent 11:1 offloaded rate 400Mbit burst 131050b lat 18.4ms
+qdisc bfifo 1111: parent 111:1 offloaded limit 1Mb
+```
+
+Which can be illustrated as follows:
+
+```
++ swp1
+  + ETS
+    + band 0
+      + RED
+        + TBF
+          + FIFO
+    + band 1
+    + band 2
+```
+
+In this case, both RED and TBF are configured on band 0, and correspondingly RED
+is configured on TC 7, and a shaper on TCs 7 and 15. RED, TBF and FIFO also all
+show statistics from TCs 7 and 15.
+
+**Note:** Up until and including Linux 5.15, only the root qdisc and its
+  children (if any) were offloaded.
+
 pFIFO, bFIFO
 ------------
 
 pFIFO or bFIFO qdiscs are by default attached to newly-created qdisc classes and
 classful qdiscs. These default qdiscs have a handle of 0:0, and will only be
-shown by `tc qdisc show` when an `invisible` flag is passed. They can also be
-created explicitly with non-null handle, in which case they are normally shown.
+shown by `tc qdisc show` when an `invisible` flag is passed. A pFIFO or bFIFO
+qdisc can also be created explicitly with non-null handle, in which case it is
+normally shown.
 
-The difference between pFIFO and bFIFO is that pFIFO limits the queue length by
-number of packets, whereas bFIFO by number of bytes. From the perspective of
-`mlxsw`, these two qdisc kinds are equivalent.
-
-There are also related but distinct qdiscs, pFIFO-head_drop, and pFIFO-fast.
-These are not offloaded.
-
-`mlxsw` offloads FIFO under the following circumstances:
-
-- If it has a handle of 0:0: when it is a direct child of an offloaded PRIO or
-  ETS qdisc.
-- If it has a valid handle: when is a root qdisc, or is a child of an offloaded
-  root qdisc.
-
-When a FIFO qdisc is offloaded, its stats reflect HW datapath traffic.
+**Note:** Linux also supports related but distinct qdiscs pFIFO-head_drop and
+pFIFO-fast. These are not offloaded.
 
 #### FIFO Parameters
 
 No FIFO parameters are offloaded and there are no mandatory SW-datapath
 parameters.
+
+In the software datapath, the parameter `limit` is used for configuration of the
+queue size. In the hardware datapath, queue limits are configured through
+[shared buffer](Quality-of-Service#shared-buffers).
 
 #### UC and BUM Traffic Classes
 
@@ -596,9 +653,6 @@ the probability to drop a packet is 1 (See figure below).
 
 The drops due to the RED algorithm are called early drops. They differ from tail
 drops, which are caused by shared buffer quota exhaustion.
-
-RED is meant to be configured on one of the ETS or PRIO bands, but can be set as
-root qdisc as well. When RED is used as a root qdisc, it enables RED on TC 0.
 
 #### RED Parameters
 
@@ -693,9 +747,6 @@ TBF
 The TBF queuing discipline implements a shaper based on [Token Bucket][6]
 algorithm.
 
-TBF is meant to be configured on one of the ETS or PRIO bands, but can be set as
-root qdisc as well.
-
 #### TBF Parameters
 
 The following parameters are offloaded:
@@ -728,8 +779,6 @@ Note that besides the shaper configured through TBF, `mlxsw` also automatically
 adds a minimum shaper of 200Mbps at a BUM TC. Thus any BUM traffic is guaranteed
 to get at least 200Mbps. Only on top of that does the TBF shaper apply to the
 combination of both traffic types.
-
-When used as a root qdisc, TBF enables shaper for UC TC 0 and BUM TC 8.
 
 #### Statistics
 
