@@ -2,6 +2,7 @@
 1. [Features by Version](#features-by-version)
 1. [Basic Settings](#basic-settings)
 1. [Router Interfaces](#router-interfaces)
+    1. [Router Interface MAC Addresses](#router-interface-mac-addresses)
     1. [IPv6 Addresses and Interface Down](#ipv6-addresses-and-interface-down)
     1. [Bridge Layer 3 Configuration](#bridge-layer-3-configuration)
 1. [Nexthop Routes](#nexthop-routes)
@@ -36,6 +37,7 @@ Features by Version
 | **5.12**       | Route offload notifications                                 |
 | **5.13**       | Resilient next-hop groups                                   |
 | **5.14**       | Inner layer 3 and custom multi-path hash policies, remove abort mechanism |
+| **5.16**       | Multiple router interface MAC prefixes support              |
 
 Basic Settings
 --------------
@@ -89,8 +91,35 @@ For each address and its broadcast and network addresses, traps are inserted
 into the hardware which cause the appropriate packets to be delivered to the
 kernel.
 
-**Note:** MAC addresses of all the router interfaces must have the same
-38 MSBs.
+#### Router Interface MAC Addresses
+
+Spectrum ASICs require that all router interfaces use only a limited
+number of unique MAC address prefixes (so called MAC profiles). The
+following table shows how many MAC profiles a given ASIC supports, and
+how long the MAC prefix under consideration is:
+
+| ASIC       | Profiles | Profile prefix length |
+|:----------:|:-------- |:--------------------- |
+| Spectrum-1 | 1        | 38 bits               |
+| Spectrum>1 | 4        | 36 bits               |
+
+Thus e.g. on Spectrum-2, MAC addresses of router interfaces have to
+satisfy the condition that when 36 most significant bits are taken from
+each router interface, the result is at most four distinct values.
+
+**Note:** Prior to kernel 5.16, `mlxsw` only supported 1 MAC profile
+regardless of the ASIC generation.
+
+The maximum number of profiles and current occupancy of the router
+interface MAC profiles can be queried from the kernel using `devlink
+resource`:
+
+```
+$ devlink resource show pci/0000:06:00.0
+pci/0000:06:00.0:
+...
+  name rif_mac_profiles size 4 occ 0 unit entry dpipe_tables none
+```
 
 #### IPv6 Addresses and Interface Down
 
