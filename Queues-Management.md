@@ -33,6 +33,7 @@
 1. [TBF](#tbf)
     1. [TBF Parameters](#tbf-parameters)
     1. [UC and BUM Traffic Classes](#uc-and-bum-traffic-classes-2)
+    1. [Port Shaper](#port-shaper)
     1. [Statistics](#statistics-4)
     1. [Example](#example-4)
 
@@ -53,7 +54,7 @@ can be found [here][2] and in the TC man page.
 | **5.7**        | FIFO stats offload, RED nodrop mode                         |
 | **5.9**        | `early_drop` qevent with actions `mirred` and `trap`        |
 | **5.16**       | RED `mark` qevent with action `mirred`                      |
-| **5.16**       | [Multi-level qdisc offload](#combining-leaf-qdiscs)         |
+| **5.16**       | [Multi-level qdisc offload](#combining-leaf-qdiscs), [Port Shaper](#port-shaper) |
 
 #### Qdiscs: Brief Introduction
 
@@ -238,8 +239,8 @@ There are correspondingly two components that are present in every ETS qdisc:
 bands describe the traffic classes, and priomap describes the classification
 function.
 
-ETS is meant to be used as a root qdisc on front panel port interfaces. It will
-not be offloaded otherwise.
+ETS will be offloaded when configured on a front panel port interface as a root
+qdisc or as a child of a [port shaper TBF](#port-shaper).
 
 #### ETS Bands
 
@@ -519,11 +520,14 @@ as each qdisc in the complex is offloadable in isolation:
 - RED-TBF-FIFO
 - TBF-RED-FIFO
 
-These qdisc complexes can then appear in one of two context:
+These qdisc complexes can then appear in one of three context:
 
 - On their own under root. Thus e.g. RED would be a root qdisc, TBF its child,
   and FIFO the ultimate leaf. In that case, the complex configures traffic on TC
   0 (and BUM TC 8), and qdiscs therein show statistics for TC 0 as well.
+
+- Attached under a [port shaper TBF](#port-shaper), which is the same case as
+  above.
 
 - Attached to an ETS or PRIO band. In that case, the complex configures traffic
   on the TCs corresponding to the band where it is attached. Individual qdiscs
@@ -780,6 +784,27 @@ adds a minimum shaper of 200Mbps at a BUM TC. Thus any BUM traffic is guaranteed
 to get at least 200Mbps. Only on top of that does the TBF shaper apply to the
 combination of both traffic types.
 
+#### Port Shaper
+
+Beginning with [Linux 5.16][7], when TBF is installed as a root qdisc, it acts
+as a port shaper, and thus configures the traffic flowing through the whole
+port, instead of affecting individual TCs.
+
+When in a root position, TBF does not limit installation of other qdiscs. It is
+therefore possible to configure ETS as a child of a port-shaper TBF:
+
+```
++ swp1
+  + TBF (port shaper)
+    + ETS
+      + band 0
+        + RED
+          + TBF (TC shaper)
+            + FIFO
+      + band 1
+      + band 2
+```
+
 #### Statistics
 
 The show command will show the current configuration including TBF's statistics.
@@ -820,3 +845,4 @@ Further Resources
 [4]: https://en.wikipedia.org/wiki/Random_early_detection
 [5]: https://en.wikipedia.org/wiki/Explicit_Congestion_Notification
 [6]: https://en.wikipedia.org/wiki/Token_bucket
+[7]: https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/commit/?id=d57beb0e1418181faf9042ed9c98f17fd32f99b8
