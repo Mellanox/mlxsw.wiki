@@ -766,7 +766,7 @@ The following parameters are offloaded:
   |:-----------:|:-----------:|
   | Spectrum-1  | 2K .. 2G    |
   | Spectrum-2  | 128K .. 2G  |
-  | Spectrum-3  | 2K .. 2G    |
+  | Spectrum-3  | 128K .. 2G  |
 
 The following parameter is not offloaded, but is mandatory for the software
 datapath:
