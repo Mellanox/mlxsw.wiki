@@ -9,6 +9,7 @@
     1. [Bridge MAC Address](#bridge-mac-address)
 1. [Use with VLAN-aware Bridges](#use-with-vlan-aware-bridges)
 1. [VXLAN Learning](#vxlan-learning)
+1. [VXLAN Flags](#vxlan-flags)
 1. [Neighbour Suppression](#neighbour-suppression)
 1. [VXLAN Routing](#vxlan-routing)
     1. [Asymmetric Routing](#asymmetric-routing)
@@ -28,6 +29,7 @@ to stretch an L2 network across multiple racks.
 
 Initial VXLAN support appeared in kernel 3.7. Since kernel 4.20 it is
 possible to offload the VXLAN forwarding plane to the Spectrum ASIC.
+Starting from kernel 5.17 VXLAN with IPv6 underlay is also supported.
 
 Use with VLAN-unaware Bridges
 -----------------------------
@@ -246,6 +248,33 @@ $ ip link set dev br0 type bridge ageing_time 1000
 ```
 
 The above will set the ageing time to 10 seconds.
+
+VXLAN Flags
+-----------
+
+Spectrum ASICs use a zero UDP checksum for encapsulated packets and do
+not validate the checksum of decapsulated packets.
+
+On the other hand, the Linux VXLAN implementation calculates UDP
+checksum for encapsulated packets and in some cases validates the
+checksum of decapsulated packets.
+
+To align Linux and ASIC behavior, the flags below should be used.
+
+##### IPv4 VXLAN:
+
+- `noudpcsum` - means that UDP checksum will not be calculated for transmitted
+  packets over IPv4
+
+##### IPv6 VXLAN:
+
+- `noudp6zerocsumtx` - means that UDP checksum will not be calculated for
+  transmitted packets over IPv6
+
+- `noudp6zerocsumrx` - means that incoming UDP packets over IPv6 with
+  zero checksum field will not be dropped. This is relevant only for
+  IPv6, according to [RFC 2460][6] - "IPv6 receivers must discard UDP
+  packets containing a zero checksum"
 
 Neighbour Suppression
 ---------------------
@@ -651,6 +680,7 @@ Features and Limitations
 | **5.1**        | Spectrum-2 support, FDB vetoing                                      |
 | **5.11**       | Q-in-VNI Spectrum-2 support, no dual VXLAN bridge                    |
 | **5.13**       | Q-in-VNI Spectrum-2 support, VxLAN with an 802.1ad bridge and VxLAN with an 802.1d bridge can coexist |
+| **5.17**       | Support for VXLAN with IPv6 underlay                                 |
 
 #### Limitations
 
@@ -664,7 +694,7 @@ Features and Limitations
 
 - A source IP must be specified for the VXLAN tunnel
 
-- Only IPv4 underlay is supported and in the default VRF (i.e., main table)
+- VXLAN can be used only in the default VRF (i.e., main table)
 
 - TOS must be inherited from the overlay packet. In case overlay packet
   is not an IP packet, 0 is used
@@ -685,6 +715,14 @@ Features and Limitations
 
 - A bridge with VXLAN device(s) enslaved will not be offloaded unless a
   physical port (or its upper) is also enslaved to the bridge
+
+- Learning and neighbour suppression are not supported with IPv6
+  underlay
+
+- VXLAN routing over IPv6 underlay is not supported in Spectrum-1
+
+##### Till Linux 5.16 (include)
+- Only IPv4 underlay is supported
 
 Valid configuration example:
 
@@ -721,3 +759,4 @@ Further Resources
 [3]: https://tools.ietf.org/html/draft-ietf-bess-evpn-inter-subnet-forwarding-05
 [4]: https://git.kernel.org/pub/scm/linux/kernel/git/davem/net-next.git/tree/tools/testing/selftests/net/forwarding/vxlan_asymmetric.sh
 [5]: https://git.kernel.org/pub/scm/linux/kernel/git/davem/net-next.git/tree/tools/testing/selftests/net/forwarding/vxlan_symmetric.sh
+[6]: https://datatracker.ietf.org/doc/html/rfc2460

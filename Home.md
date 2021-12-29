@@ -90,6 +90,7 @@ and benefit from the underlying hardware.
 | [5.13](5.13-Release-notes) | Egress and flow-based sampling with extra metadata, Resilient next-hop groups                                              |
 | [5.14](5.14-Release-notes) | Inner layer 3 and custom multi-path hash policies, transceiver module EEPROM full read access                              |
 | 5.16                       | GRE6 for Spectrum-2 and above, Mirroring ECN-marked packets, Multi-level qdisc offload, Port shaper, transceiver module reset and power mode policy, Support for multiple router interface MAC prefixes |
+| 5.17                       | VXLAN with IPv6 underlay                                                                                                   |
 
 Reporting Issues
 ----------------
