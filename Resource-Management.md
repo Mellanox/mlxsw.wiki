@@ -251,6 +251,11 @@ $ resmon start exclude resources kvdl
 (Or `systemctl edit resmon.service` to create an override to the same
 effect.)
 
+In addition, on Spectrum-1, the KVD hash is split between the KVD hash
+single and KVD hash double. Therefore, the maximum capacity of each
+resource is not the size of the KVD as in Spectrum-2 and above, but the
+size of the KVD partition where the resource is stored.
+
 See the [README][0], [resmon(8)][1], [resmon-start(8)][2] and
 [resmon-stats(8)][3] for further information
 
