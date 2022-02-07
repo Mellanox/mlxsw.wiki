@@ -62,6 +62,7 @@ Closely related are then filters.
 | **5.8**        | Action pedit tcp / udp sport / dport                        |
 | **5.9**        | Action police                                               |
 | **5.13**       | Action sample                                               |
+| **5.18**       | Action pedit ip / ip6 src / dst                             |
 
 #### Filters
 
@@ -535,6 +536,14 @@ The following protocols and fields are offloaded:
   ```
   # tc filter add dev swp6 ingress prot ip flower skip_sw \
        action pedit ex munge ip dsfield set 0 retain 0x3
+  ```
+
+- IPv4 and IPv6 `src` and `dst` fields on Spectrum-2 and above. Only
+  full mask (e.g. 0xffffffff for IPv4 addresses) is supported.
+
+  ```
+  # tc filter add dev swp6 ingress prot ip flower skip_sw \
+       action pedit ex munge ip src set 198.51.100.1
   ```
 
 - TCP and UDP fields `sport` resp. `dport` on Spectrum-2 and above. Only

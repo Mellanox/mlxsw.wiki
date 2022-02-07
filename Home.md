@@ -92,6 +92,7 @@ and benefit from the underlying hardware.
 | [5.15](5.15-Release-notes) | None |
 | 5.16                       | GRE6 for Spectrum-2 and above, Mirroring ECN-marked packets, Multi-level qdisc offload, Port shaper, transceiver module reset and power mode policy, Support for multiple router interface MAC prefixes |
 | 5.17                       | VXLAN with IPv6 underlay                                                                                                   |
+| 5.18                       | TC pedit IPv4 / IPv6 src / dst                                                                                             |
 
 Reporting Issues
 ----------------
