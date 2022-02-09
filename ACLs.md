@@ -538,6 +538,13 @@ The following protocols and fields are offloaded:
        action pedit ex munge ip dsfield set 0 retain 0x3
   ```
 
+  To change IPv6 DSCP:
+
+  ```
+  # tc filter add dev swp6 ingress prot ipv6 flower skip_sw \
+       action pedit ex munge ip6 traffic_class set $((dscp << 2)) retain 0xfc
+  ```
+
 - IPv4 and IPv6 `src` and `dst` fields on Spectrum-2 and above. Only
   full mask (e.g. 0xffffffff for IPv4 addresses) is supported.
 
