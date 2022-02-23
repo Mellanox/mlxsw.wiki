@@ -13,6 +13,7 @@ further visibility can be achieved in order to debug ASIC-wide issues.
 2. [Spectrum-2's Resources](#spectrum-2s-resources)
 3. [Resource](#resource)
     1. [Resource Parameters](#resource-parameters)
+    1. [TCAM](#tcam)
 4. [Dpipe Resource Interaction](#dpipe-resource-interaction)
 5. [Suggested Spectrum Resource Profiles](#suggested-spectrum-resource-profiles)
 6. [Resource Monitoring](#resource-monitoring)
@@ -154,6 +155,15 @@ configuration is invalid (`kvd` is marked as having an invalid size).
 
 **Note:** Resource show and set commands are not supported on Spectrum-2 as it
 only supports a single KVD memory pool.
+
+#### TCAM
+
+The device supports two types of `TCAM` (Ternary Content-Addressable Memory),
+`ATCAM` (Algorithmic `TCAM`) and `CTCAM` (Circuit `TCAM`). The second one
+is not part of the KVD and therefore is not displayed in `resmon`.
+There is no `ATCAM` in Spectrum-1, only `CTCAM`, so `ATCAM` resource is not
+relevant for Spectrum-1. In addition, when identical TC rules are inserted,
+they are pushed to the `CTCAM` so `resmon` cannot monitor them.
 
 Dpipe Resource Interaction
 --------------------------
