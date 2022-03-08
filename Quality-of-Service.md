@@ -388,8 +388,9 @@ total-size 16416b
 
 #### TC Mode
 
-In TC mode, traffic scheduling is configured using [qdiscs](Queues-Management)
-and sizes of PG buffers are configured by hand using `dcb buffer`:
+When egress traffic scheduling is configured using
+[qdiscs](Queues-Management), the port transitions to TC mode. In this
+mode, the sizes of PG buffers are configured by hand using `dcb buffer`:
 
 ```
 $ dcb buffer set dev swp1 buffer-size all:0 0:25K 1:25K
@@ -416,6 +417,9 @@ total-size 61536b
 
 **Note:** As [above](#dcb-mode), `total_size` is not a simple sum of shown PG
 sizes.
+
+**Note:** Configuration of the sizes of PG buffers and priority map
+while the port is in DCB mode is forbidden.
 
 Configuring Lossless Traffic
 ----------------------------
