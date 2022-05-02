@@ -2,7 +2,14 @@
 
 1. [Link Statistics](#link-statistics)
 1. [CPU Hit Statistics](#cpu-hit-statistics)
+1. [L3 HW Statistics](#l3-hw-statistics)
 1. [`ethtool` Statistics](#ethtool-statistics)
+
+#### Features by Version
+
+| Kernel Version |                                                             |
+|:--------------:|:----------------------------------------------------------- |
+| **5.18**       | [L3 HW Statistics](#l3-hw-statistics)                       |
 
 Link Statistics
 ---------------
@@ -59,6 +66,64 @@ Interface        RX Pkts/Rate    TX Pkts/Rate    RX Data/Rate    TX Data/Rate
                  RX Errs/Drop    TX Errs/Drop    RX Over/Rate    TX Coll/Rate
 swp6                  29 0            30 0          3136 0          3256 0
                        0 0             0 0             0 0             0 0
+```
+
+L3 HW Statistics
+----------------
+
+The Spectrum ASIC permits installation of traffic counters on [router
+interfaces](Static-Routing#router-interfaces). As of Linux 5.18, installation of
+these counters is possible through the mechanism of "L3 HW statistics". These
+can be enabled on any device, but `mlxsw` will only actually install the
+counters on netdevices for which it has a corresponding router interface. Use
+`ip stats` to configure L3 HW stats:
+
+```
+# ip -br address show dev swp2
+swp2             UP             192.0.2.2/28 fe80::1e34:daff:fec6:356b/64
+# ip stats set dev swp2 l3_stats on
+```
+
+To see whether the counter was installed (`used`), inspect group offload,
+subgroup hw_stats_info in `ip stats`:
+
+```
+# ip stats show dev swp2 group offload subgroup hw_stats_info
+57: swp2: group offload subgroup hw_stats_info
+    l3_stats on used on
+```
+
+To read the stats, use group offload, subgroup l3_stats. This also shows whether
+the stats are installed at the moment:
+
+```
+# ip stats show dev swp2 group offload subgroup l3_stats
+57: swp2: group offload subgroup l3_stats on used on
+    RX: bytes packets errors dropped   mcast
+        22416     267     13       0       1
+    TX: bytes packets errors dropped
+        22344     266      0       0
+```
+
+The stats do not go away when the router interface disappears:
+
+```
+# ip -br address show dev swp2
+swp2             DOWN
+# ip stats show dev swp2 group offload subgroup l3_stats
+57: swp2: group offload subgroup l3_stats on used off
+    RX: bytes packets errors dropped   mcast
+        27792     331     16       0       1
+    TX: bytes packets errors dropped
+        27720     330      0       0
+```
+
+Only when the counter is disabled again will the statistics be wiped:
+
+```
+# ip stats set dev swp2 l3_stats off
+# ip stats show dev swp2 group offload subgroup l3_stats
+57: swp2: group offload subgroup l3_stats off used off
 ```
 
 `ethtool` Statistics
