@@ -1052,7 +1052,7 @@ pci/0000:01:00.0:
   sb 0 pool 10 type egress size 256032 thtype dynamic cell_size 96
 ```
 
-Spectrum-2
+Spectrum-2:
 
 ```
 $ devlink sb pool show
@@ -1068,6 +1068,24 @@ pci/0000:06:00.0:
   sb 0 pool 8 type egress size 41746464 thtype static cell_size 144
   sb 0 pool 9 type ingress size 256032 thtype dynamic cell_size 144
   sb 0 pool 10 type egress size 256032 thtype dynamic cell_size 144
+```
+
+Spectrum-3:
+
+```
+$ devlink sb pool show
+pci/0000:07:00.0:
+  sb 0 pool 0 type ingress size 60561360 thtype dynamic cell size 144
+  sb 0 pool 1 type ingress size 0 thtype static cell size 144
+  sb 0 pool 2 type ingress size 0 thtype static cell size 144
+  sb 0 pool 3 type ingress size 0 thtype static cell size 144
+  sb 0 pool 4 type egress size 60561360 thtype dynamic cell size 144
+  sb 0 pool 5 type egress size 0 thtype static cell size 144
+  sb 0 pool 6 type egress size 0 thtype static cell size 144
+  sb 0 pool 7 type egress size 0 thtype static cell size 144
+  sb 0 pool 8 type egress size 60817536 thtype static cell size 144
+  sb 0 pool 9 type ingress size 256032 thtype dynamic cell size 144
+  sb 0 pool 10 type egress size 256032 thtype dynamic cell size 144
 ```
 
 Control Plane Policing (CoPP)
