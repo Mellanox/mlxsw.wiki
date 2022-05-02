@@ -368,7 +368,7 @@ configure headroom priority map such that traffic with priorities 0-3 is
 assigned to PG0, and traffic with priorities 4-7 to PG1:
 
 ```
-$ dcb etc set dev swp1 prio-tc {0..3}:0 {4..7}:1
+$ dcb ets set dev swp1 prio-tc {0..3}:0 {4..7}:1
 ```
 
 Use `dcb buffer` to inspect the buffer configuration:
