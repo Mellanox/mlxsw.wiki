@@ -9,6 +9,7 @@
 
 **Network Interface Configuration**
 * [[Switch Port Configuration]]
+* [[Netdevice Statistics]]
 * [[Persistent Configuration]]
 * [[Quality of Service]]
 * [[Queues Management]]
