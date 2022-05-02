@@ -252,6 +252,14 @@ preference, use the `pref` option:
 When several filters have the same preference, they are evaluated in the order
 of their addition.
 
+To reduce the number of lookups, it is recommended to configure filters
+that share the same mask with the same preference. For example, if N
+flower filters that match on the desintation IP address are configured
+with N different preferneces, a packet can incur up to N lookups despite
+the fact that only a single filter can match. When all the filters are
+configured with the same prefernece, a packet will incur a single
+lookup.
+
 #### Matching on Protocol
 
 Unless otherwise specified, the added filters match on packets regardless of
