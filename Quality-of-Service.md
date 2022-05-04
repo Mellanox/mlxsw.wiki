@@ -41,6 +41,7 @@ supported by the ASIC and how they affect the previously described path.
     1. [Pool Occupancy](#pool-occupancy)
     1. [Handling of BUM Traffic](#handling-of-bum-traffic)
     1. [Default Shared Buffer Configuration](#default-shared-buffer-configuration)
+    1. [Descriptor Buffers](#descriptor-buffers)
 1. [Control Plane Policing (CoPP)](#control-plane-policing-copp)
     1. [Monitoring Using Prometheus](#monitoring-using-prometheus)
 1. [Further Resources](#further-resources)
@@ -1087,6 +1088,31 @@ pci/0000:07:00.0:
   sb 0 pool 9 type ingress size 256032 thtype dynamic cell size 144
   sb 0 pool 10 type egress size 256032 thtype dynamic cell size 144
 ```
+
+#### Descriptor Buffers
+
+The shared buffers described above are used for storing of traffic payload.
+Besides that, Spectrum machines have a separate resource for packet metadata, or
+"descriptors". Descriptor buffer configuration is not exposed. All traffic is
+currently configured to use descriptor pool 14. As of Linux 5.19, `mlxsw`
+configures this pool to be "infinite", meaning all the available chip resources
+can be used by traffic. Prior to 5.19, the default configuration has been used,
+which was actually smaller.
+
+Lack of descriptor buffer space can be observed as packets being rejected for
+"no buffer space", e.g. the `tc_no_buffer_discard_uc_tc` `ethtool` counters,
+without the corresponding pressure in the byte pools, as reported by `devlink sb
+occupancy`. A workload that would cause such exhaustion is traffic pressure
+caused by a flow with many small packets.
+
+The descriptor pool size is chip-dependent and the following table shows the
+number of descriptors available:
+
+| ASIC       | Descriptors |
+|:---------- |:-----------:|
+| Spectrum-1 |       81920 |
+| Spectrum-2 |      136960 |
+| Spectrum-3 |      204800 |
 
 Control Plane Policing (CoPP)
 -----------------------------
