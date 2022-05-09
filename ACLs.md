@@ -291,16 +291,33 @@ datapath, where both `protocol ip` and `protocol 802.1q` would match.
 
 #### Specifying Multiple Actions
 
-One filter can perform several actions on the matched packets. Formally, there
-is a `pipe` control action to connect the actions together, but practically just
-listing the actions one after another is all that needs to be done. For example,
-to change VLAN and redirect the packet, one would do:
+One filter can perform several actions on the matched packets. For some of
+the tc actions, such as `tc-vlan`, the default control action is `pipe`,
+which means that when no control action is specified, listing the actions one
+after another is all that needs to be done. For example, to change VLAN and
+redirect the packet, one would do:
 
 ```
 # tc filter add dev swp6 ingress flower     \
      action vlan modify id 85               \
      action mirred egress redirect dev swp8
 ```
+
+For other tc actions, such as `tc-pedit`, the default control action is `pass`,
+and therefore in order to connect a few actions together, `pipe` control action
+needs to be specified between every two actions. For example, to set both the
+source and destination IP of all packets sourced from swp6 and destined to
+223.0.2.2, one would do:
+
+```
+tc filter add dev swp6 egress prot ip flower dst_ip 223.0.2.2 skip_hw	\
+     action pedit ex munge ip src set 1.1.1.1 pipe			\
+     action pedit ex munge ip dst set 8.8.8.8
+```
+
+In order to avoid relying on the default behavior of various tc actions, it is
+recommended to always specify the `pipe` control action when the intention is
+to stitch actions together.
 
 Flower Classifier
 -----------------
