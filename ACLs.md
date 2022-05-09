@@ -310,7 +310,7 @@ source and destination IP of all packets sourced from swp6 and destined to
 223.0.2.2, one would do:
 
 ```
-tc filter add dev swp6 egress prot ip flower dst_ip 223.0.2.2 skip_hw	\
+# tc filter add dev swp6 egress prot ip flower dst_ip 223.0.2.2 skip_hw	\
      action pedit ex munge ip src set 1.1.1.1 pipe			\
      action pedit ex munge ip dst set 8.8.8.8
 ```
