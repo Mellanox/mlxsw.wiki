@@ -37,7 +37,6 @@
 
 **Debugging**
 * [[Hardware Messages Monitoring]]
-* [[Pipeline Debugging (DPIPE)]]
 * [[SOS Report]]
 * [[Firmware Dump]]
 * [[Packet Drops Monitoring]]
