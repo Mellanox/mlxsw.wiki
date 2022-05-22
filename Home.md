@@ -45,8 +45,9 @@ mlxsw
 Mellanox Technologies is the first hardware vendor to use the switchdev
 API to offload the kernel's forwarding plane to a real ASIC. Mellanox's
 current switchdev-based solution is focused on the 100Gb/s Spectrum ASIC
-switches ([SN2000 Series][2]) and the 200Gb/s Spectrum-2 ASIC switches
-([SN3000][3] [Series][4]).
+switches ([SN2000 Series][2]), the 200Gb/s Spectrum-2 ASIC switches
+([SN3000 Series][3]), the 400Gb/s Spectrum-3 ASIC switches ([SN4000 Series][4]) and the
+800Gb/s Spectrum-4 ASIC switches.
 
 This is achieved by using an [upstream driver][5] in the Linux kernel. A
 user can simply buy a switch, install Linux on it like any other server
@@ -91,7 +92,7 @@ and benefit from the underlying hardware.
 | [5.14](5.14-Release-notes) | Inner layer 3 and custom multi-path hash policies, transceiver module EEPROM full read access                              |
 | [5.15](5.15-Release-notes) | None |
 | [5.16](5.16-Release-notes) | GRE6 for Spectrum-2 and above, Mirroring ECN-marked packets, Multi-level qdisc offload, Port shaper, transceiver module reset and power mode policy, Support for multiple router interface MAC prefixes |
-| 5.17                       | VXLAN with IPv6 underlay                                                                                                   |
+| [5.17](5.17-Release-notes) | VXLAN with IPv6 underlay |
 | 5.18                       | TC pedit IPv4 / IPv6 src / dst, [L3 HW Statistics](Netdevice-Statistics#l3-hw-statistics)                                  |
 
 Reporting Issues
@@ -100,7 +101,7 @@ Reporting Issues
 To report issues in the Wiki please send an email to: `mlxsw [at] nvidia [dot] com`
 
 [1]: https://www.kernel.org/doc/Documentation/networking/switchdev.txt
-[2]: http://www.mellanox.com/page/products_dyn?product_family=251&mtag=sn2000
-[3]: http://www.mellanox.com/related-docs/prod_eth_switches/BR_SN3000_Series.pdf
-[4]: https://www.mellanox.com/page/products_dyn?product_family=280&mtag=sn3000_label&ssn=vshr483slg0scg7266se5ar843
+[2]: https://network.nvidia.com/files/doc-2020/br-sn2000-series.pdf
+[3]: https://network.nvidia.com/files/doc-2020/br-sn3000-series.pdf
+[4]: https://network.nvidia.com/files/doc-2020/br-sn4000-series.pdf
 [5]: https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/tree/drivers/net/ethernet/mellanox/mlxsw
