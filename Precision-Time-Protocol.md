@@ -10,6 +10,7 @@
 1. [Low-level Details](#low-level-details)
     1. [PTP Hardware Clock (PHC)](#ptp-hardware-clock-phc)
     1. [Hardware Timestamping](#hardware-timestamping)
+        1. [Limitations in Spectrum-2 and Above](#limitations-in-spectrum-2-and-above)
 1. [Issues and Interactions](#issues-and-interactions)
     1. [PIM](#pim)
     1. [Socket Buffer](#socket-buffer)
@@ -51,6 +52,7 @@ installed.
 |:--------------:|:---------------------------------------------------------------- |
 | **5.3**        | Support PTP in master, slave or BC role on Spectrum-1.           |
 | **5.4**        | `ethtool` counters for garbage-collected packets and timestamps. |
+| **5.20**       | Spectrum-2 support.                                              |
 
 Configuring PTP
 ---------------
@@ -408,6 +410,43 @@ On the `tcpdump` terminal you should see something like this:
 The timestamps from 2019 are the software ones. The packets could be from
 another control protocol, or just data plane traffic that was trapped to the
 CPU. The timestamps from 2001 are from the HW clock.
+
+##### Limitations in Spectrum-2 and Above
+
+On Spectrum-2 and newer ASICs, user cannot enable timestamping only in ingress
+or egress. The following configuration is not supported:
+
+```
+# hwstamp_ctl -i swp6 -r 12 -t 0
+current settings:
+tx_type 0
+rx_filter 0
+SIOCSHWTSTAMP failed: Invalid argument
+```
+
+The Spectrum-2 and newer ASICs act as a transparent clock between front panel
+ports and the reference plane, which lies at the host interface ("CPU port").
+When timestamping is enabled on a port, this also enables adjustment of the
+correction field in timestamped packets. However, it only makes sense to enable
+the transparent clock globally. Therefore when timestamping is enabled on one
+of the ports, PTP packets from _all_ ports will have their correction field
+updated. Correspondingly, PTP packets from all ports will also get the timestamp
+attached.
+
+On Spectrum-2 and newer ASICs, `mlxsw` permits timestamping of any PTP event
+packets. Due to the global nature of the setting, when timestamping of any PTP
+event is requested, all PTP event packets are timestamped. Correspondingly,
+`HWTSTAMP_FILTER_SOME` (the value 2) is returned through the API:
+
+```
+# hwstamp_ctl -i swp6 -r 4 -t 1
+current settings:
+tx_type 0
+rx_filter 0
+new settings:
+tx_type 1
+rx_filter 2
+```
 
 Issues and Interactions
 -----------------------
