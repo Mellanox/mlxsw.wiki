@@ -9,6 +9,7 @@
 4. [Decap-only Tunnels](#decap-only-tunnels)
 5. [Configuration Changes](#configuration-changes)
 6. [Features and Limitations](#features-and-limitations)
+    1. [Since Linux 6.2](#since-linux-62)
     1. [Since Linux 5.16](#since-linux-516)
     1. [Since Linux 5.5](#since-linux-55)
     1. [Since Linux 4.15](#since-linux-415)
@@ -85,6 +86,7 @@ offloaded to encapsulate packets.
 | **4.15**       | Offload GRE tunnels.                                             |
 | **5.1**        | Spectrum-2 support.                                              |
 | **5.16**       | Offload GRE6 for Spectrum-2 and above.                           |
+| **6.2**        | Offload GRE6 for Spectrum-1.                                     |
 
 Overlay Configuration
 ---------------------
@@ -348,6 +350,11 @@ Only tunnels satisfying the following conditions are offloaded:
 
 The tunnel may have i-key and/or o-key set, and if it has both, the two may
 differ.
+
+#### Since Linux 6.2
+- GRE tunnels with IPv6 underlay can be offloaded to Spectrum-1. Each
+  router interface (RIF) representing an `ip6gre` tunnel consumes two
+  RIF entries.
 
 #### Since Linux 5.16
 - GRE tunnels with IPv6 underlay can be offloaded for Spectrum-2 and above.

@@ -95,6 +95,7 @@ and benefit from the underlying hardware.
 | [5.17](5.17-Release-notes) | VXLAN with IPv6 underlay |
 | [5.18](5.18-Release-notes) | TC pedit IPv4 / IPv6 src / dst, [L3 HW Statistics](Netdevice-Statistics#l3-hw-statistics) |
 | 6.0                        | PTP support for Spectrum-2 and above, Scalability improvements - more router interfaces (RIFs) are supported and lower number of {Port, VID}→FID mappings are used |
+| 6.2                        | GRE6 for Spectrum-1                                                                                                        |
 
 Reporting Issues
 ----------------
