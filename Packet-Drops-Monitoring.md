@@ -513,11 +513,11 @@ statistics from the kernel and pass them over HTTP to the server.
 While `devlink-exporter` can export packets and bytes statistics,
 sometimes more fine-grained statistics are required. For example, in
 case per-{flow, trap} statistics are required, it is possible to use
-[`ebpf_exporter`][18] as described [here][19].
+[`trapagg-exporter`][18] as described [here][19].
 
 The exporter will install an eBPF program in the kernel which will
 efficiently provide per-{flow, trap} statistics to user space via an
-eBPF map. Please refer to [this section][20] for more details.
+eBPF map.
 
 As with `devlink-exporter`, it is possible to use Grafana to visualize
 the information:
@@ -556,7 +556,6 @@ Further Resources
 [15]: Installing-a-New-Kernel#installing-from-source
 [16]: https://www.wireshark.org/docs/wsdg_html_chunked/ChSrcObtain.html
 [17]: https://www.wireshark.org/docs/wsdg_html_chunked/ChSrcBuildFirstTime.html#_building_on_unix
-[18]: https://github.com/cloudflare/ebpf_exporter
-[19]: https://github.com/Mellanox/wjh-linux/tree/master/trapagg
-[20]: https://github.com/Mellanox/wjh-linux/tree/master/trapagg#details
+[18]: https://github.com/Mellanox/mlxsw/blob/master/Debugging/libbpf-tools/src/trapagg-exporter.py
+[19]: https://github.com/Mellanox/mlxsw/blob/master/Debugging/libbpf-tools/src/trapagg_example.txt
 [21]: https://github.com/nhorman/dropwatch/pull/17
