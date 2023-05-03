@@ -476,7 +476,9 @@ goes below the threshold, a PFC packet is transmitted telling the other side to
 resume transmission (Xon) again.
 
 The Xon/Xoff threshold is autoconfigured and always equal to 2*(MTU rounded up
-to [cell size](#buffer-size-granularity)).
+to [cell size](#buffer-size-granularity)). Furthermore, 8-lane ports (regardless
+of the negotiated number of lanes) use two buffers among which the configured
+value is split, and the Xoff threshold size thus needs to be doubled again.
 
 Even after sending the PFC packet, traffic will keep arriving until the
 transmitter receives and processes the PFC packet. This amount of traffic is
