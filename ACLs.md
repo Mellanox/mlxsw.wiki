@@ -12,6 +12,7 @@
 1. [Flower Classifier](#flower-classifier)
    1. [Masked Matches](#masked-matches)
    1. [Matching on Ingress Device](#matching-on-ingress-device)
+   1. [Matching on Layer 2 Miss](#matching-on-layer-2-miss)
    1. [Matching on VLAN ID](#matching-on-vlan-id)
    1. [Matching on L3 Protocol](#matching-on-l3-protocol)
    1. [Matching on L4 Protocol](#matching-on-l4-protocol)
@@ -63,6 +64,7 @@ Closely related are then filters.
 | **5.9**        | Action police                                               |
 | **5.13**       | Action sample                                               |
 | **5.18**       | Action pedit ip / ip6 src / dst                             |
+| **6.5**        | Flower key l2_miss                                          |
 
 #### Filters
 
@@ -368,6 +370,20 @@ panel port.
 
 ```
 # tc filter add dev swp7 egress flower indev swp6 action drop
+```
+
+#### Matching on Layer 2 Miss
+
+The key `l2_miss` can be used to match on layer 2 miss in the bridge
+driver's FDB / MDB. When 1, match on packets that encountered a layer 2
+miss. When 0, match on packets that were forwarded using an FDB / MDB
+entry. Note that broadcast packets do not encounter a miss since a
+lookup is not performed for them. The key can be used to implement
+non-DF (Designated Forwarder) filtering in EVPN multi-homing, as
+explained [here][5].
+
+```
+# tc filter add dev swp7 egress flower l2_miss 1 action drop
 ```
 
 #### Matching on VLAN ID
@@ -932,3 +948,4 @@ documentation)
 [2]: https://en.wikipedia.org/wiki/EtherType
 [3]: https://people.netfilter.org/pablo/netdev0.1/papers/Linux-Traffic-Control-Classifier-Action-Subsystem-Architecture.pdf
 [4]: https://www.kernel.org/doc/html/latest/networking/devlink/devlink-resource.html
+[5]: https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next.git/commit/?id=e180a33cf4636721de9c3e694aaad31e77fcdeb1
