@@ -329,6 +329,7 @@ keys used for matching are supported. The list of supported keys is as follows:
 
 - [`indev`](#matching-on-ingress-device) -- Match on the port that the packet
   ingressed through.
+- [`l2_miss`](#matching-on-layer-2-miss)
 - `src_mac`, `dst_mac` -- Match on the MAC address.
 - `vlan_ethtype`, `vlan_prio`, [`vlan_id`](#matching-on-vlan-id) -- Match on
   802.1Q header.
