@@ -97,6 +97,7 @@ and benefit from the underlying hardware.
 | 6.0                        | PTP support for Spectrum-2 and above, Scalability improvements - more router interfaces (RIFs) are supported and lower number of {Port, VID}→FID mappings are used |
 | 6.2                        | GRE6 for Spectrum-1, Spectrum-4 800Gb/s support |
 | 6.5                        | tc-flower matching on layer 2 miss |
+| 6.6                        | tc-flower port range matching |
 
 Reporting Issues
 ----------------

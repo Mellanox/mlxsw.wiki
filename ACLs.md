@@ -65,6 +65,7 @@ Closely related are then filters.
 | **5.13**       | Action sample                                               |
 | **5.18**       | Action pedit ip / ip6 src / dst                             |
 | **6.5**        | Flower key l2_miss                                          |
+| **6.6**        | Flower port range matching                                  |
 
 #### Filters
 
@@ -341,7 +342,7 @@ keys used for matching are supported. The list of supported keys is as follows:
 - [`ip_proto`](#matching-on-l4-protocol) -- Match on L4 protocol or IPv6 next
   header.
 - [`src_port`, `dst_port`](#matching-on-l4-protocol) -- Match on TCP or UDP
-  ports.
+  ports. Including range matching.
 - [`tcp_flags`](#matching-on-l4-protocol)
 
 #### Masked Matches
@@ -441,6 +442,30 @@ It also enables further matching on L4-specific keys. E.g. matching on the keys
 Note that matching on `ip_proto` itself is not possible until the packet is
 otherwise matched as IPv4 or IPv6, either through [matching on
 protocol](#matching-on-protocol), or by using `vlan_ethtype` flower key.
+
+It is possible to match on a range of source or destination ports by
+specifying the value of the `src_port` and `dst_port` keys as a range.
+For example:
+
+```
+# tc filter add dev swp1 ingress protocol ipv6 pref 10 \
+     flower skip_sw ip_proto tcp dst_port 3333-4444    \
+     action drop
+```
+
+Port range matching is implemented in the device using dedicated port
+range registers, which are limited in number. To overcome this
+limitation, the driver reuses a port range register across different
+filters if the filters match on the same range ({min, max}) and the same
+port type (source / destination).
+
+The maximum number of port range registers as well as their current
+occupancy can be queried using "devlink-resource":
+
+```
+# devlink resource show $(devlink dev) | grep 'port_range'
+  name port_range_registers size 16 occ 2 unit entry dpipe_tables none
+```
 
 **Note:** `ip_proto` match for IPv6 is not supported for following next header
 values: routing, fragment, destination, authentication, esp, mobility,
