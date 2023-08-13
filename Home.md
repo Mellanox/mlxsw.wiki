@@ -94,7 +94,7 @@ and benefit from the underlying hardware.
 | [5.16](5.16-Release-notes) | GRE6 for Spectrum-2 and above, Mirroring ECN-marked packets, Multi-level qdisc offload, Port shaper, transceiver module reset and power mode policy, Support for multiple router interface MAC prefixes |
 | [5.17](5.17-Release-notes) | VXLAN with IPv6 underlay, Initial Spectrum-4 support |
 | [5.18](5.18-Release-notes) | TC pedit IPv4 / IPv6 src / dst, [L3 HW Statistics](Netdevice-Statistics#l3-hw-statistics) |
-| 6.0                        | PTP support for Spectrum-2 and above, Scalability improvements - more router interfaces (RIFs) are supported and lower number of {Port, VID}→FID mappings are used |
+| [6.0](6.0-Release-notes)   | PTP support for Spectrum-2 and above, Scalability improvements - more router interfaces (RIFs) are supported and lower number of {Port, VID}→FID mappings are used |
 | 6.2                        | GRE6 for Spectrum-1, Spectrum-4 800Gb/s support |
 | 6.5                        | tc-flower matching on layer 2 miss |
 | 6.6                        | tc-flower port range matching |
