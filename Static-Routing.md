@@ -11,6 +11,7 @@
     1. [IPv6 ECMP Routes](#ipv6-ecmp-routes)
     1. [Linkdown Nexthops](#linkdown-nexthops)
     1. [Multi-path Hash Policy](#multi-path-hash-policy)
+    1. [Multi-path Hash Seed](#multi-path-hash-seed)
     1. [Nexthop Objects](#nexthop-objects)
         1. [Blackhole Nexthops](#blackhole-nexthops)
         2. [Native Support for RFC 5549](#native-support-for-rfc-5549)
@@ -38,6 +39,7 @@ Features by Version
 | **5.13**       | Resilient next-hop groups                                   |
 | **5.14**       | Inner layer 3 and custom multi-path hash policies, remove abort mechanism |
 | **5.16**       | Multiple router interface MAC prefixes support              |
+| **6.11**       | Multipath seed configuration                                |
 
 Basic Settings
 --------------
@@ -368,6 +370,32 @@ the hash policies are configured the same for IPv4 and IPv6 packets.
 ingress ACL. Therefore, [editing packet
 headers](ACLs#editing-packet-headers) on ingress with the `pedit` action
 does not affect the multi-path hash.
+
+#### Multi-path Hash Seed
+
+Besides the header fields indicated by the multipath hash policy, the
+resulting hash used for next-hop selection depends on an initial value
+called seed.
+
+By default, the SW datapath uses a random seed value, and for the HW
+datapath, `mlxsw` derives the seed from the device MAC address. In order
+to either avoid undesirable polarization in next-hop selection, or to
+cause two machines to forward traffic consistently, it may be necessary
+to adjust the seed by hand. Do that through the
+`net.ipv4.fib_multipath_hash_seed` sysctl:
+
+```
+$ sysctl -wq net.ipv4.fib_multipath_hash_seed=0x12345678
+```
+
+The configured seed value influences both IPv4 and IPv6 forwarding, in
+SW as well as HW datapaths. However the in-ASIC hashing algorithm
+differs from the one used by the Linux kernel, so the same traffic will
+in general hit different next hops in SW datapath than in HW datapath,
+even for the same seed.
+
+Setting the seed value to `0` reverts the seed used for multipath hashes
+to its default initial value, in SW as well as HW datapaths.
 
 #### Nexthop Objects
 
