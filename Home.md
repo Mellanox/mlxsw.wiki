@@ -98,6 +98,7 @@ and benefit from the underlying hardware.
 | [6.2](6.2-Release-notes)   | GRE6 for Spectrum-1, Spectrum-4 800Gb/s support |
 | [6.5](6.5-Release-notes)   | tc-flower matching on layer 2 miss |
 | [6.6](6.6-Release-notes)   | tc-flower port range matching |
+| [6.7](6.7-Release-notes)   | None |
 | 6.11                       | Hash seed configuration for multipath routing |
 
 Reporting Issues
