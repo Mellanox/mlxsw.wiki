@@ -99,6 +99,7 @@ and benefit from the underlying hardware.
 | [6.5](6.5-Release-notes)   | tc-flower matching on layer 2 miss |
 | [6.6](6.6-Release-notes)   | tc-flower port range matching |
 | [6.7](6.7-Release-notes)   | None |
+| [6.8](6.8-Release-notes)   | PCI reset, Compressed-FID Flooding mode |
 | 6.11                       | Hash seed configuration for multipath routing |
 
 Reporting Issues
