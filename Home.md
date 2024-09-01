@@ -101,6 +101,7 @@ and benefit from the underlying hardware.
 | [6.7](6.7-Release-notes)   | None |
 | [6.8](6.8-Release-notes)   | PCI reset, Compressed-FID Flooding mode |
 | [6.9](6.9-Release-notes)   | Nexthop group statistics |
+| [6.10](6.10-Release-notes) | Improve events processing performance |
 | 6.11                       | Hash seed configuration for multipath routing |
 
 Reporting Issues
