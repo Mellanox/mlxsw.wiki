@@ -43,13 +43,11 @@ mlxsw
 -----
 
 Mellanox Technologies is the first hardware vendor to use the switchdev
-API to offload the kernel's forwarding plane to a real ASIC. Mellanox's
-current switchdev-based solution is focused on the 100Gb/s Spectrum ASIC
-switches ([SN2000 Series][2]), the 200Gb/s Spectrum-2 ASIC switches
-([SN3000 Series][3]), the 400Gb/s Spectrum-3 ASIC switches ([SN4000 Series][4]) and the
-800Gb/s Spectrum-4 ASIC switches.
+API to offload the kernel's forwarding plane to a real ASIC. Mellanox's/Nvidia's
+current switchdev-based solution is focused on Spectrum ASICs, supported
+generations are detailed [below](#features-by-version).
 
-This is achieved by using an [upstream driver][5] in the Linux kernel. A
+This is achieved by using an [upstream driver][2] in the Linux kernel. A
 user can simply buy a switch, install Linux on it like any other server
 and benefit from the underlying hardware.
 
@@ -110,7 +108,4 @@ Reporting Issues
 To report issues in the Wiki please send an email to: `mlxsw [at] nvidia [dot] com`
 
 [1]: https://www.kernel.org/doc/Documentation/networking/switchdev.txt
-[2]: https://network.nvidia.com/files/doc-2020/br-sn2000-series.pdf
-[3]: https://network.nvidia.com/files/doc-2020/br-sn3000-series.pdf
-[4]: https://network.nvidia.com/files/doc-2020/br-sn4000-series.pdf
-[5]: https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/tree/drivers/net/ethernet/mellanox/mlxsw
+[2]: https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/tree/drivers/net/ethernet/mellanox/mlxsw
