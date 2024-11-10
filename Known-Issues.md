@@ -21,3 +21,4 @@
 | SN3700                | At 200GbE speed, traffic drop occurs between SN3700 and IXIA                                                        |
 | SN3700                | 200GbE optical cables are not supported                                                                             |
 | Clock                 | clocksource refined-jiffies is broken, clock is stuck. Many commands are impacted - sleep, date, ping, etc. To solve it - edit /etc/default/grub, add "tsc=reliable clocksource=tsc" to GRUB_CMDLINE_LINUX |
+| SN5600                | When connecting NVIDIA-to-NVIDIA in PAM4 (system default) using DAC, Auto-Neg should always be enabled.             |
