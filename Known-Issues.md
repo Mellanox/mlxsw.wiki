@@ -3,7 +3,6 @@
 
 | Category		| Description				                                                                              |
 |:----------------------|:--------------------------------------------------------------------------------------------------------------------|
-| Network configuration | **Order of operations:** Network configuration should be done bottom-up, teardown should be done top-down           |
 | ACL                   | ACL key size: Rules that match on L2 fields and the complete IPv6 header cannot be specified                        |
 | Multicast snooping    | MDB records mapped to the same multicast MAC will share the same MDB record in the device.                          |
 |                       | Deleting such records from the bridge driver will result in the following error being printed to the kernel log: "Unable to remove port from MC DB" |
