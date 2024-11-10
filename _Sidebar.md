@@ -1,9 +1,7 @@
 **General information**
+* [[Installation]]
 * [[Supported Hardware And Firmware]]
 * [[Known Issues]]
-
-**Installation**
-* [[Installation]]
 
 **System Maintenance**
 * [[Installing a New Kernel]]
