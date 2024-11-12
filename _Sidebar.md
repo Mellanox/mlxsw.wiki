@@ -1,6 +1,6 @@
 **General information**
 * [[Installation]]
-* [[Supported Hardware And Firmware]]
+* [[Supported Hardware and Firmware]]
 * [[Known Issues]]
 
 **System Maintenance**
