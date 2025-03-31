@@ -1,9 +1,7 @@
-By default, the switch comes pre-installed with [ONIE][1], which "defines an
-open 'install environment' for bare metal network switches." However, [PXE][2]
-installation is also possible. This document describes both methods.
-
-**Note:** Installing using PXE uninstalls ONIE, which might be required by
-other operating systems.
+By default, the switch comes pre-installed with [ONIE][1], which
+"defines an open 'install environment' for bare metal network switches"
+This document describes Fedora installation using ONIE and how to
+install ONIE.
 
 ##### Table of Contents
 1. [Getting the Installation Files](#getting-the-installation-files)
@@ -12,9 +10,6 @@ other operating systems.
     1. [Preparing the Installation](#preparing-the-installation)
     1. [Performing the Installation](#performing-the-installation)
     1. [Uninstalling](#uninstalling)
-1. [Installing with PXE](#installing-with-pxe)
-    1. [Preparing the Installation](#preparing-the-installation-1)
-    1. [Performing the Installation](#performing-the-installation-1)
 1. [Customizing the Installation](#customizing-the-installation)
 1. [Post Installation Updates](#post-installation-updates)
 1. [Installing ONIE](#installing-onie)
@@ -31,10 +26,8 @@ Getting the Installation Files
 For Fedora, an installation tarball is available [here][3].
 The following files are included in the provided tarball:
 
-* The operating system ONIE installer, if using ONIE -
-  `Fedora-ONIE-installer.bin`
-* Two auto-install files ([kickstart][4]) for ONIE and PXE -
-  `install-onie.ks` and `install-pxe.ks`
+* The operating system ONIE installer - `Fedora-ONIE-installer.bin`
+* Auto-install file ([kickstart][4]) for ONIE - `install-onie.ks`
 * Recent Fedora ISO
 
 Note that the Fedora ISO image is there to ease the installation process;
@@ -126,59 +119,6 @@ Reboot the switch and select `ONIE` in the GRUB menu:
 Then select `ONIE: Uninstall OS`. This removes the partitions used by the
 OS, but keeps ONIE installed, so that a new OS can be installed using
 it.
-
-Installing with PXE
--------------------
-
-The instructions below assume that a configured PXE server is already available
-on the network and that the installation files are available over HTTP.
-However, [other methods][7] are possible.
-
-#### Preparing the Installation
-
-As with the ONIE installation, the extracted contents of the ISO file and the
-kickstart file (e.g. `install-pxe.ks`) should all be accessible through an HTTP
-server.
-
-To extract the contents from the ISO file, first mount it. Run:
-
-```
-$ mount -o loop,ro -t iso9660 /path/file.iso /path/iso/directory
-```
-
-And copy the contents over to the HTTP server directory. Run:
-
-```
-$ cp -r /path/iso/directory /path/http/server
-```
-
-In addition, the kernel executable and the initrd image should be copied
-over to the PXE server. Run:
-
-```
-$ cp /path/iso/directory/images/pxeboot/{initrd.img,vmlinuz} /tftpboot/directory/
-```
-
-Next, edit the auto-install file to point to the HTTP server:
-
-* In the kickstart file, edit the `url` command to point to the
-  extracted ISO directory.
-* add the following lines to the file `/tftpboot/pxelinux.cfg/default`
-  on the PXE server:
-
-```
-LABEL MY_LABEL
-        kernel directory/vmlinuz
-        append initrd=directory/initrd.img inst.ks=http://server/path/install-pxe.ks console=ttyS0,115200n8 modprobe.blacklist=mlxsw_spectrum
-```
-
-#### Performing the Installation
-
-Make sure network boot is enabled in the BIOS (Ctrl+b) and reboot the switch.
-Once up, select the recently configured PXE label (e.g. `MY_LABEL`) and the
-automated installation should begin.
-
-Once done, the switch reboots into the newly installed system.
 
 Customizing the Installation
 ----------------------------
@@ -334,12 +274,10 @@ will be:
 ```
 
 [1]: http://onie.org/
-[2]: https://en.wikipedia.org/wiki/Preboot_Execution_Environment
 [3]: http://switchdev.mellanox.com/releases/
 [4]: https://github.com/rhinstaller/pykickstart/blob/master/docs/kickstart-docs.rst
 [5]: https://getfedora.org/server/download/
 [6]: https://github.com/opencomputeproject/onie/wiki/Quick-Start-Guide
-[7]: https://github.com/rhinstaller/pykickstart/blob/master/docs/kickstart-docs.rst#install
 [8]: https://github.com/rhinstaller/pykickstart/blob/master/docs/kickstart-docs.rst
 [9]: https://github.com/opencomputeproject/onie/blob/master/contrib/debian-iso/README.md
 [10]: http://switchdev.mellanox.com/onie/
