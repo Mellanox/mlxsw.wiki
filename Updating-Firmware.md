@@ -24,10 +24,8 @@ date.
 To check the current firmware version, run:
 
 ```
-$ ethtool -i <DEV>
+$ devlink dev info
 ```
-
-Where `DEV` is any switch port interface.
 
 Upon driver initialization, the current firmware version used by the
 device is validated against the minimum version supported by the
