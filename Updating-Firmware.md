@@ -30,9 +30,9 @@ $ ethtool -i <DEV>
 Where `DEV` is any switch port interface.
 
 Upon driver initialization, the current firmware version used by the
-device is validated against the specific version supported by the
-driver. If the current version is different, the driver flashes its own
-firmware version.
+device is validated against the minimum version supported by the
+driver. If the current version is older, the driver will try to flash
+the minimum supported version.
 
 Note that in-driver firmware flashing requires both the firmware and the
 kernel to be in a sufficiently up-to-date version, and if either the
