@@ -1,6 +1,5 @@
 ##### Table of Contents
 1. [In-Driver Firmware Flashing](#in-driver-firmware-flashing)
-    1. [Flashing an ad hoc firmware version](#flashing-an-ad-hoc-firmware-version)
 2. [External Tool Firmware Flashing](#external-tool-firmware-flashing)
     1. [Getting the Firmware](#getting-the-firmware)
     2. [Updating Firmware](#updating-firmware)
@@ -40,70 +39,6 @@ respectively, then in-driver firmware flashing fails.
 **Note:** In-driver firmware flashing is performed using `*.mfa2` files,
 whereas flashing using external tools (described below) is performed
 using `*.mfa` files.
-
-#### Flashing an ad hoc firmware version
-
-The ability to flash an ad hoc firmware version is mostly to be used
-when a firmware version is used for debugging and testing purposes. The
-driver is instructed not to flash the bundled firmware in this case. In
-order to use that firmware version permanently, it should bundled with a
-new mlxsw driver. In rare cases it is possible to keep this ad hoc
-firmware version in production, but it requires some modification. See
-the example below.
-
-This option is supported from kernel 4.20 and corresponding `iproute2`
-version.
-
-Example:
-- Query the devlink parameters supported by the device
-
-```
-$ devlink dev param show
-pci/0000:03:00.0:
-  name fw_load_policy type generic
-    values:
-      cmode driverinit value driver
-```
-
-- Flash new firmware using `ethtool`
-
-  Where the ad hoc firmware file is a relative path to the
-  `/lib/firmware` directory.
-
-```
-$ ethtool -f enp3s0np1 mellanox/mlxsw_spectrum-13.1703.4.mfa2
-```
-
-- Toggle parameter
-
-```
-$ devlink dev param set pci/0000:03:00.0 name fw_load_policy value flash cmode driverinit
-```
-
-- Driver reload via devlink
-
-```
-$ devlink dev reload pci/0000:03:00.0
-```
-
-- Query firmware version to validate correct firmware version is used
-
-```
-$ ethtool -i enp3s0np1
-driver: mlxsw_spectrum
-version: 1.0
-firmware-version: 13.1703.4
-expansion-rom-version:
-bus-info: 0000:03:00.0
-supports-statistics: yes
-supports-test: no
-supports-eeprom-access: no
-supports-register-dump: no
-supports-priv-flags: no
-```
-
-As long as the firmware version is not bundled with the mlxsw driver,
-all the above steps should be done after each reboot.
 
 External Tool Firmware Flashing
 -------------------------------
