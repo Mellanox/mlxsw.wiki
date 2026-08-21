@@ -105,7 +105,7 @@ and benefit from the underlying hardware.
 Reporting Issues
 ----------------
 
-To report issues in the Wiki please send an email to: `mlxsw [at] nvidia [dot] com`
+To report issues in the Wiki please send an email to: `mlxsw@nvidia.com`
 
 [1]: https://www.kernel.org/doc/Documentation/networking/switchdev.txt
 [2]: https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/tree/drivers/net/ethernet/mellanox/mlxsw
